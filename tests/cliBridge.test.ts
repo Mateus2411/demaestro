@@ -164,4 +164,50 @@ describe('CliBridge', () => {
     expect(res.ok).toBe(true)
     expect(Date.now() - started).toBeGreaterThanOrEqual(200)
   })
+
+  describe('page', () => {
+    const pagePortal = { id: 'p1', name: 'Docs', url: 'https://example.com' }
+    const askRenderer = () => vi.fn().mockResolvedValue({ agents: [], notes: [], portals: [pagePortal] })
+
+    it('resolves the portal by name and runs a page action', async () => {
+      const controller = { run: vi.fn().mockResolvedValue({ ok: true }) }
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, controller as any)
+      const res = await bridge.handle(baseReq('page', { action: 'snapshot', target: 'Docs' }))
+      expect(res.ok).toBe(true)
+      expect(controller.run).toHaveBeenCalledWith(
+        pagePortal,
+        expect.objectContaining({ action: 'snapshot', portalId: 'p1' })
+      )
+    })
+
+    it('lists portals without a controller', async () => {
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0')
+      const res = await bridge.handle(baseReq('page', { action: 'list' }))
+      expect(res.ok).toBe(true)
+      expect(res.data).toEqual([pagePortal])
+    })
+
+    it('rejects unknown page actions', async () => {
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0')
+      const res = await bridge.handle(baseReq('page', { action: 'eval', target: 'Docs' }))
+      expect(res.ok).toBe(false)
+      expect(res.error).toMatch(/inválid/i)
+    })
+
+    it('rejects page actions when disabled', async () => {
+      const settings = { ...DEFAULT_SETTINGS, pageControlEnabled: false }
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0', new MessageBus(), () => settings)
+      const res = await bridge.handle(baseReq('page', { action: 'snapshot', target: 'Docs' }))
+      expect(res.ok).toBe(false)
+      expect(res.error).toMatch(/desabilitad/i)
+    })
+
+    it('reports controller errors in Portuguese', async () => {
+      const controller = { run: vi.fn().mockRejectedValue(new Error('origem não permitida')) }
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, controller as any)
+      const res = await bridge.handle(baseReq('page', { action: 'snapshot', target: 'Docs' }))
+      expect(res.ok).toBe(false)
+      expect(res.error).toContain('origem não permitida')
+    })
+  })
 })

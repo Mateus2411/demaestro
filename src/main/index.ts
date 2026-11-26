@@ -12,6 +12,7 @@ import { CliBridge } from './cliBridge'
 import { MessageBus } from './messageBus'
 import { loadWorkspace, saveWorkspace } from './workspace'
 import { loadSettings, saveSettings } from './settings'
+import { PageController } from './pageController'
 
 let mainWindow: BrowserWindow | null = null
 let pty: PtyManager
@@ -19,6 +20,7 @@ let server: { port: number; close(): void } | null = null
 let token = ''
 let settings: AppSettings = DEFAULT_SETTINGS
 const bus = new MessageBus()
+const pageController = new PageController(() => mainWindow, () => settings)
 bus.on('message', (message) => sendToRenderer('bus:message', message))
 const pending = new Map<string, (value: any) => void>()
 
@@ -54,6 +56,11 @@ function registerIpc() {
     saveSettings(settings)
   })
   ipcMain.handle('bus:preload', () => pathToFileURL(join(__dirname, '../preload/webview.js')).href)
+
+  ipcMain.handle('page:attach', (_event, portalId: unknown, webContentsId: unknown) =>
+    pageController.attach(String(portalId), Number(webContentsId))
+  )
+  ipcMain.handle('page:detach', (_event, portalId: unknown) => pageController.detach(String(portalId)))
   ipcMain.handle('bus:subscribe', (_event, input: { origin?: unknown; channel?: unknown }) => {
     if (!settings.busEnabled) return false
     const channel = typeof input?.channel === 'string' ? input.channel.trim() : ''
@@ -144,7 +151,7 @@ app.whenReady().then(async () => {
   pty.on('status', (e: { id: string; status: TerminalStatus }) => sendToRenderer('pty:status', e))
 
   registerIpc()
-  const bridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings)
+  const bridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings, pageController)
   server = await startServer(token, (req: CliRequest) => bridge.handle(req))
   createWindow()
 

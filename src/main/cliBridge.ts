@@ -3,6 +3,8 @@ import { DEFAULT_SETTINGS } from '../shared/types'
 import type { PtyManager } from './pty'
 import { stripAnsi, tailLines } from './buffers'
 import { MessageBus } from './messageBus'
+import type { PageController } from './pageController'
+import { normalizePageAction } from '../shared/pageActions'
 
 type AskRenderer = (action: string, payload: any) => Promise<any>
 
@@ -12,7 +14,8 @@ export class CliBridge {
     private askRenderer: AskRenderer,
     private appVersion: string,
     private bus: MessageBus = new MessageBus(),
-    private getSettings: () => AppSettings = () => DEFAULT_SETTINGS
+    private getSettings: () => AppSettings = () => DEFAULT_SETTINGS,
+    private pageController?: PageController
   ) {}
 
   async handle(req: CliRequest): Promise<CliResponse> {
@@ -155,6 +158,41 @@ export class CliBridge {
 
         const message = this.bus.publish({ from, to: String(target), channel: String(target), text: String(text) })
         return { ok: true, data: message }
+      }
+
+      case 'page': {
+        const action = String(this.arg(req, 'action') ?? 'list').toLowerCase()
+        const renderer = await this.askRenderer('list', {})
+        const portals: PortalSummary[] = Array.isArray(renderer?.portals) ? renderer.portals : []
+        if (action === 'list') return { ok: true, data: portals }
+        if (this.getSettings().pageControlEnabled === false) {
+          return { ok: false, error: 'controle de portal desabilitado nas configurações' }
+        }
+
+        const target = this.arg(req, 'target') ?? this.arg(req, 'portal') ?? this.arg(req, 'alvo')
+        const resolved = this.resolveTarget(portals, String(target ?? ''), 'portal')
+        if (!resolved.item) {
+          return {
+            ok: false,
+            error: String(resolved.error)
+              .replace(/^ambiguous portal:/, 'portal ambíguo:')
+              .replace(/^portal not found:/, 'portal não encontrado:')
+          }
+        }
+
+        const pageAction = normalizePageAction({
+          ...this.stripKeys(req.args, ['action', 'target', 'portal', 'alvo', 'json']),
+          action,
+          portalId: resolved.item.id
+        })
+        if (!pageAction) return { ok: false, error: 'ação de página inválida' }
+        if (!this.pageController) return { ok: false, error: 'controle de portal indisponível' }
+
+        try {
+          return { ok: true, data: await this.pageController.run(resolved.item, pageAction) }
+        } catch (error) {
+          return { ok: false, error: error instanceof Error ? error.message : String(error) }
+        }
       }
 
       case 'reply': {
