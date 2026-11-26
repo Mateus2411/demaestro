@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
 import type { PresetId } from '@shared/types'
 import { PRESETS, PRESET_IDS } from '@shared/types'
+import { useSettings } from '../settings'
 
 export interface NewTerminalDialogProps {
   open: boolean
@@ -11,7 +12,7 @@ export interface NewTerminalDialogProps {
 
 export default function NewTerminalDialog({ open, onClose, onCreate }: NewTerminalDialogProps) {
   const [title, setTitle] = useState('')
-  const [preset, setPreset] = useState<PresetId>('shell')
+  const [preset, setPreset] = useState<PresetId>(() => useSettings.getState().settings.defaultPreset)
   const [cwd, setCwd] = useState('')
 
   if (!open) return null
@@ -21,7 +22,7 @@ export default function NewTerminalDialog({ open, onClose, onCreate }: NewTermin
     onCreate({ title: title.trim() || PRESETS[preset].label, preset, cwd: cwd.trim() || null })
     setTitle('')
     setCwd('')
-    setPreset('shell')
+    setPreset(useSettings.getState().settings.defaultPreset)
     onClose()
   }
 

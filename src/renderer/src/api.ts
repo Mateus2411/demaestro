@@ -15,6 +15,7 @@ interface Bridge {
   sendCliResponse(e: CliResponse & { requestId: string }): void
   busPreload(): Promise<string>
   busPublish(input: BusPublishInput): Promise<BusMessage | null>
+  busSubscribe(input: { origin: string; channel: string }): Promise<boolean>
   onBusMessage(cb: (m: BusMessage) => void): () => void
 }
 
@@ -35,5 +36,6 @@ export const api: Bridge = {
   sendCliResponse: (e) => bridge.sendCliResponse(e),
   busPreload: () => bridge.busPreload(),
   busPublish: (input) => bridge.busPublish(input),
+  busSubscribe: (input) => bridge.busSubscribe(input),
   onBusMessage: (cb) => bridge.onBusMessage(cb)
 }

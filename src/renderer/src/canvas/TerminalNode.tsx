@@ -7,21 +7,29 @@ import { api } from '../api'
 import { useWorkspace } from '../store'
 import { NodeShell } from './NodeShell'
 import { Icon } from './Icons'
-import { terminalOptions } from './terminalTheme'
+import { terminalOptionsFor } from './terminalTheme'
+import { useSettings } from '../settings'
+import type { Terminal as XtermTerminal } from '@xterm/xterm'
+import type { FitAddon as XtermFitAddon } from '@xterm/addon-fit'
 import { PRESETS } from '@shared/types'
 import type { TerminalNode as TNode } from '@shared/types'
 
 export function TerminalNode({ node }: { node: TNode | any }) {
   const n = node as TNode
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const termRef = useRef<XtermTerminal | null>(null)
+  const fitRef = useRef<XtermFitAddon | null>(null)
+  const fontSize = useSettings((s) => s.settings.terminalFontSize)
 
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
     const id = n.id
 
-    const term = new Terminal(terminalOptions)
+    const term = new Terminal(terminalOptionsFor(useSettings.getState().settings.terminalFontSize))
     const fit = new FitAddon()
+    termRef.current = term
+    fitRef.current = fit
     term.loadAddon(fit)
     try {
       const webgl = new WebglAddon()
@@ -69,10 +77,18 @@ export function TerminalNode({ node }: { node: TNode | any }) {
       window.removeEventListener('demaestro-data:' + id, handleWin)
       window.removeEventListener('demaestro:edit-node', handleEdit)
       resizeObserver.disconnect()
+      termRef.current = null
+      fitRef.current = null
       term.dispose()
       void api.ptyKill(id)
     }
   }, [n.id])
+
+  useEffect(() => {
+    if (!termRef.current) return
+    termRef.current.options.fontSize = fontSize
+    try { fitRef.current?.fit() } catch { /* ignore */ }
+  }, [fontSize])
 
   return (
     <NodeShell node={node}>

@@ -23,6 +23,7 @@ const bridge = {
   sendCliResponse: (response: unknown) => ipcRenderer.send('cli:response', response),
   busPreload: () => ipcRenderer.invoke('bus:preload'),
   busPublish: (input: unknown) => ipcRenderer.invoke('bus:publish', input),
+  busSubscribe: (input: unknown) => ipcRenderer.invoke('bus:subscribe', input),
   onBusMessage: (cb: AnyFn) => listener('bus:message', cb)
 }
 

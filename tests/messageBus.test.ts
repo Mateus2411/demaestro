@@ -20,6 +20,14 @@ describe('MessageBus', () => {
     expect(bus.get(first.id)?.text).toBe('oi')
   })
 
+  it('does not leak the original channel when replying', () => {
+    const bus = new MessageBus()
+    const first = bus.publish({ from: 'portal-1', to: 'term-1', channel: 'geral', text: 'oi' })
+    const answer = bus.reply(first.id, 'recebido')
+    expect(answer?.channel).toBeUndefined()
+    expect(bus.inbox('geral').map((m) => m.text)).toEqual(['oi'])
+  })
+
   it('ignores empty targets and text', () => {
     const bus = new MessageBus()
     expect(() => bus.publish({ from: 'cli', to: '', text: 'oi' })).toThrow()

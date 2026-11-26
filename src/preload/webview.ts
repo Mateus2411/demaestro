@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { BusMessage } from '@shared/types'
+import { shouldNotifyPage } from '@shared/busDelivery'
 
 let nodeId = ''
 const subscriptions = new Set<string>()
@@ -26,22 +27,27 @@ const bridge = {
     })
   },
   onMessage(cb: (msg: BusMessage) => void, channel?: string) {
-    if (typeof channel === 'string' && channel.trim()) {
-      const name = channel.trim()
+    const name = typeof channel === 'string' ? channel.trim() : ''
+    if (name) {
       subscriptions.add(name)
       ipcRenderer.sendToHost('demaestro:subscribe', { from: nodeId, channel: name })
     }
 
     const handler = (_event: unknown, msg: BusMessage) => {
-      if (!msg || typeof msg !== 'object') return
-      if (typeof channel === 'string' && channel.trim()) {
-        if (msg.channel === channel.trim()) cb(msg)
-      } else if (msg.to === nodeId || (msg.channel && subscriptions.has(msg.channel))) {
-        cb(msg)
-      }
+      if (shouldNotifyPage(msg, nodeId, name, subscriptions)) cb(msg)
     }
     ipcRenderer.on('demaestro:message', handler)
-    return () => ipcRenderer.removeListener('demaestro:message', handler)
+
+    let closed = false
+    return () => {
+      if (closed) return
+      closed = true
+      ipcRenderer.removeListener('demaestro:message', handler)
+      if (name) {
+        subscriptions.delete(name)
+        ipcRenderer.sendToHost('demaestro:unsubscribe', { from: nodeId, channel: name })
+      }
+    }
   }
 }
 

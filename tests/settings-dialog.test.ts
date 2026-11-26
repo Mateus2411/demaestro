@@ -14,6 +14,11 @@ describe('settings dialog', () => {
     expect(html).toContain('aria-modal="true"')
   })
 
+  it('moves focus to the first control when opened', () => {
+    const html = renderToStaticMarkup(createElement(SettingsDialog, { open: true, onClose: () => {} }))
+    expect(html).toContain('autofocus=""')
+  })
+
   it('renders nothing when closed', () => {
     expect(renderToStaticMarkup(createElement(SettingsDialog, { open: false, onClose: () => {} }))).toBe('')
   })

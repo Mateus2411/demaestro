@@ -1,4 +1,5 @@
 import type { BusMessage } from '@shared/types'
+import { normalizeOrigin } from '@shared/origins'
 
 export interface PortalApi {
   reload(): void
@@ -7,6 +8,7 @@ export interface PortalApi {
   loadUrl(url: string): void
   accepts(msg: BusMessage): boolean
   postMessage(msg: BusMessage): void
+  getOrigin?(): string
 }
 
 type PortalMap = Map<string, PortalApi>
@@ -32,9 +34,16 @@ export const portals = {
   get(id: string): PortalApi | undefined {
     return store.get(id)
   },
-  deliver(msg: BusMessage): void {
+  async deliver(
+    msg: BusMessage,
+    allowed?: (origin: string) => boolean | Promise<boolean>
+  ): Promise<void> {
     for (const api of store.values()) {
       if (!api.accepts(msg)) continue
+      if (allowed) {
+        const origin = normalizeOrigin(api.getOrigin?.() ?? api.getUrl?.() ?? '')
+        if (!(await allowed(origin))) continue
+      }
       try {
         api.postMessage(msg)
       } catch (error) {

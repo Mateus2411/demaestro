@@ -154,4 +154,14 @@ describe('CliBridge', () => {
     expect(res.ok).toBe(true)
     expect(res.data).toEqual([])
   })
+
+  it('inbox uses the configured reply timeout when wait is omitted', async () => {
+    const bus = new MessageBus()
+    const settings = { ...DEFAULT_SETTINGS, busReplyTimeout: 250 }
+    const started = Date.now()
+    const bridge = new CliBridge(makePty() as any, vi.fn().mockResolvedValue({ agents: [], portals: [] }), '1.0.0', bus, () => settings)
+    const res = await bridge.handle(baseReq('inbox', { target: 'self' }))
+    expect(res.ok).toBe(true)
+    expect(Date.now() - started).toBeGreaterThanOrEqual(200)
+  })
 })

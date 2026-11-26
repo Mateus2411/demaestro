@@ -22,5 +22,10 @@ describe('webview bridge', () => {
     expect(config).toContain("webview: resolve(__dirname, 'src/preload/webview.ts')")
     expect(main).toContain('allowedOrigins')
     expect(main).toContain('bus:publish')
+    expect(main).toContain('bus:subscribe')
+  })
+  it('unsubscribes from the host when a page listener is removed', () => {
+    expect(preload).toContain("'demaestro:unsubscribe'")
+    expect(portal).toContain("'demaestro:unsubscribe'")
   })
 })

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useWorkspace } from '../store'
 import { clampZoom } from './geometry'
-import { gridOpacity } from './visualMath'
+import { effectiveGridOpacity } from './visualMath'
+import { useSettings } from '../settings'
 import { nodeComponent } from './nodeRegistry'
 import Connections from './Connections'
 
@@ -11,6 +12,7 @@ export function Canvas() {
   const nodes = workspace.nodes
   const connectFrom = useWorkspace((s) => s.connectFrom)
   const setViewport = useWorkspace((s) => s.setViewport)
+  const showGrid = useSettings((s) => s.settings.showGrid)
 
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [spacePressed, setSpacePressed] = useState(false)
@@ -83,7 +85,7 @@ export function Canvas() {
   const canvasClass = `canvas${panning ? ' panning' : ''}${connectFrom ? ' connect-mode' : ''}`
   const gridSize = 16 * viewport.zoom
   const canvasStyle = {
-    '--grid-opacity': gridOpacity(viewport.zoom),
+    '--grid-opacity': effectiveGridOpacity(viewport.zoom, showGrid),
     '--grid-size': `${gridSize}px`,
     '--grid-x': `${viewport.x % gridSize}px`,
     '--grid-y': `${viewport.y % gridSize}px`

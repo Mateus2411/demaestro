@@ -37,7 +37,6 @@ export class MessageBus extends EventEmitter {
     return this.publish({
       from: original.to,
       to: original.from,
-      channel: original.channel,
       text
     })
   }

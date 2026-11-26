@@ -178,7 +178,8 @@ export class CliBridge {
         const limit = Number.isFinite(requestedLines) && requestedLines > 0
           ? Math.min(Math.floor(requestedLines), 500)
           : 50
-        const requestedWait = Number(this.arg(req, 'wait') ?? 0)
+        const configuredWait = Number(this.getSettings().busReplyTimeout)
+        const requestedWait = Number(this.arg(req, 'wait') ?? (Number.isFinite(configuredWait) ? configuredWait : 0))
         const wait = Number.isFinite(requestedWait) ? Math.min(Math.max(requestedWait, 0), 60000) : 0
         const deadline = Date.now() + wait
 

@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { PRESET_IDS } from '@shared/types'
+import { useEffect, useRef, useState } from 'react'
+import { PRESETS, PRESET_IDS } from '@shared/types'
 import type { PresetId, ThemeMode } from '@shared/types'
 import { useSettings } from '../settings'
 
@@ -15,9 +15,13 @@ function parseOrigins(value: string): string[] {
 export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const settings = useSettings((s) => s.settings)
   const setSettings = useSettings((s) => s.setSettings)
+  const [fontSize, setFontSize] = useState(String(settings.terminalFontSize))
+  const [timeout, setTimeoutValue] = useState(String(settings.busReplyTimeout))
+  const themeRef = useRef<HTMLSelectElement | null>(null)
 
   useEffect(() => {
     if (!open) return
+    themeRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }
@@ -25,7 +29,18 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [open, onClose])
 
+  useEffect(() => {
+    setFontSize(String(settings.terminalFontSize))
+    setTimeoutValue(String(settings.busReplyTimeout))
+  }, [settings.terminalFontSize, settings.busReplyTimeout])
+
   if (!open) return null
+
+  const commitNumber = (value: string, min: number, max: number, key: 'terminalFontSize' | 'busReplyTimeout') => {
+    const n = Number(value)
+    if (!value.trim() || !Number.isFinite(n)) return
+    setSettings({ [key]: Math.min(max, Math.max(min, Math.round(n))) })
+  }
 
   return (
     <div className="dialog-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
@@ -38,9 +53,11 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             <label htmlFor="settings-theme">Tema</label>
             <select
               id="settings-theme"
+              ref={themeRef}
               className="dialog-select"
               value={settings.theme}
               onChange={(event) => setSettings({ theme: event.target.value as ThemeMode })}
+              autoFocus
             >
               <option value="light">Claro</option>
               <option value="dark">Escuro</option>
@@ -72,8 +89,9 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               type="number"
               min={10}
               max={20}
-              value={settings.terminalFontSize}
-              onChange={(event) => setSettings({ terminalFontSize: Number(event.target.value) })}
+              value={fontSize}
+              onChange={(event) => setFontSize(event.target.value)}
+              onBlur={(event) => commitNumber(event.target.value, 10, 20, 'terminalFontSize')}
             />
           </div>
           <div className="settings-row">
@@ -84,7 +102,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               value={settings.defaultPreset}
               onChange={(event) => setSettings({ defaultPreset: event.target.value as PresetId })}
             >
-              {PRESET_IDS.map((preset) => <option key={preset} value={preset}>{preset}</option>)}
+              {PRESET_IDS.map((id) => <option key={id} value={id}>{PRESETS[id].label}</option>)}
             </select>
           </div>
         </div>
@@ -118,8 +136,9 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               type="number"
               min={100}
               max={60000}
-              value={settings.busReplyTimeout}
-              onChange={(event) => setSettings({ busReplyTimeout: Number(event.target.value) })}
+              value={timeout}
+              onChange={(event) => setTimeoutValue(event.target.value)}
+              onBlur={(event) => commitNumber(event.target.value, 100, 60000, 'busReplyTimeout')}
             />
           </div>
         </div>

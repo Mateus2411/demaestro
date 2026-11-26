@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { parseArgv, main } from '../cli/omaestri.mjs';
+import { parseArgv, main, printResult } from '../cli/omaestri.mjs';
 
 describe('parseArgv', () => {
   it('parses ask with flags', () => {
@@ -79,5 +79,17 @@ describe('no connection', () => {
 
     exitSpy.mockRestore();
     errSpy.mockRestore();
+  });
+});
+
+describe('printResult', () => {
+  it('prints inbox messages with id, sender and text', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    printResult('inbox', {}, [{ id: 'abc123', from: 'web', to: 'self', text: 'oi', ts: 1700000000000 }]);
+    const out = log.mock.calls.map((call) => String(call[0])).join('\n');
+    expect(out).toContain('abc123');
+    expect(out).toContain('web');
+    expect(out).toContain('oi');
+    log.mockRestore();
   });
 });

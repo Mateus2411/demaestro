@@ -240,7 +240,7 @@ async function request(conn, command, args) {
   return json.data;
 }
 
-function printResult(command, args, data) {
+export function printResult(command, args, data) {
   if (args && args.json) {
     console.log(JSON.stringify(data, null, 2));
     return;
@@ -250,6 +250,14 @@ function printResult(command, args, data) {
     return;
   }
   if (data === null || data === undefined) return;
+
+  if (command === 'inbox' && Array.isArray(data)) {
+    for (const m of data) {
+      const when = new Date(Number(m.ts)).toLocaleTimeString('pt-BR');
+      console.log(`${m.id}  ${when}  ${m.from} -> ${m.to}: ${m.text}`);
+    }
+    return;
+  }
 
   if (command === 'list') {
     const agents = Array.isArray(data.agents) ? data.agents : [];

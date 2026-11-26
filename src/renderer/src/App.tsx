@@ -11,6 +11,7 @@ import { ZoomControls } from './canvas/ZoomControls'
 import { Minimap } from './canvas/Minimap'
 import { SettingsDialog } from './canvas/SettingsDialog'
 import { portals } from './canvas/portalRegistry'
+import { originAllowed } from '@shared/origins'
 import { createCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
 import { handlePortal } from './cliHandlers/portals'
@@ -33,6 +34,7 @@ function summarize(store: StoreState) {
 export default function App() {
   const [minimapOpen, setMinimapOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const openSettings = () => setSettingsOpen(true)
@@ -47,13 +49,23 @@ export default function App() {
     })
 
     void api.loadSettings().then((loaded) => {
-      if (alive && loaded) useSettings.getState().setSettings(loaded)
+      if (alive && loaded) {
+        useSettings.getState().setSettings(loaded)
+        applyTheme(loaded)
+      }
+    }).catch(() => {}).finally(() => {
+      if (alive) setReady(true)
     })
     applyTheme(useSettings.getState().settings)
+    let settingsTimer: ReturnType<typeof setTimeout> | undefined
+    const saveSettings = () => {
+      void api.saveSettings(useSettings.getState().settings).catch(() => {})
+    }
     const offSettings = useSettings.subscribe((state, previous) => {
       if (state.settings === previous.settings) return
       applyTheme(state.settings)
-      void api.saveSettings(state.settings)
+      clearTimeout(settingsTimer)
+      settingsTimer = setTimeout(saveSettings, 200)
     })
 
     const offData = api.onPtyData(({ id, data }) => {
@@ -65,7 +77,9 @@ export default function App() {
       useWorkspace.getState().updateNode(id, { status })
     })
 
-    const offBus = api.onBusMessage((message) => portals.deliver(message))
+    const offBus = api.onBusMessage((message) => {
+      void portals.deliver(message, (origin) => originAllowed(origin, useSettings.getState().settings.allowedOrigins))
+    })
 
     const offCli = api.onCliRequest(async ({ requestId, action, payload }) => {
       const store = useWorkspace.getState()
@@ -95,7 +109,7 @@ export default function App() {
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
       if (event.ctrlKey && event.key === ',') {
         event.preventDefault()
-        setSettingsOpen(true)
+        setSettingsOpen((open) => !open)
       } else if (event.key === 'Delete' || event.key === 'Backspace') {
         if (!store.selectedId) return
         event.preventDefault()
@@ -132,12 +146,16 @@ export default function App() {
       offCli()
       offBus()
       offSettings()
+      clearTimeout(settingsTimer)
+      saveSettings()
       unsubscribe()
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('beforeunload', flush)
       clearTimeout(timer)
     }
   }, [])
+
+  if (!ready) return null
 
   return (
     <div className="app">

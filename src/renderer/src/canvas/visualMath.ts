@@ -31,6 +31,10 @@ export function gridOpacity(zoom: number): number {
   return (zoom - 0.25) / 0.25
 }
 
+export function effectiveGridOpacity(zoom: number, showGrid: boolean): number {
+  return showGrid ? gridOpacity(zoom) : 0
+}
+
 export function formatZoom(zoom: number): string {
   return `${Math.round(zoom * 100)}%`
 }

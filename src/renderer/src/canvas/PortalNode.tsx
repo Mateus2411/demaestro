@@ -27,11 +27,6 @@ export function PortalNode({ node }: { node: CanvasNode }) {
   }, [])
 
   useEffect(() => {
-    if (!busPreload) return
-    try { webviewRef.current?.reload?.() } catch { /* ignore */ }
-  }, [busPreload])
-
-  useEffect(() => {
     const api = {
       reload: () => {
         try { webviewRef.current?.reload?.() } catch { /* ignore */ }
@@ -90,7 +85,13 @@ export function PortalNode({ node }: { node: CanvasNode }) {
           origin
         })
       } else if (event.channel === 'demaestro:subscribe') {
-        if (channel) subscriptionsRef.current.add(channel)
+        if (channel) {
+          void api.busSubscribe({ origin, channel }).then((allowed) => {
+            if (allowed) subscriptionsRef.current.add(channel)
+          }).catch(() => {})
+        }
+      } else if (event.channel === 'demaestro:unsubscribe') {
+        if (channel) subscriptionsRef.current.delete(channel)
       }
     }
     view.addEventListener?.('ipc-message', onIpc)
@@ -132,7 +133,7 @@ export function PortalNode({ node }: { node: CanvasNode }) {
       <webview
         ref={webviewRef}
         className="portal-webview"
-        src={portal.url}
+        src={busPreload ? portal.url : 'about:blank'}
         preload={busPreload}
         allowpopups={false}
       />

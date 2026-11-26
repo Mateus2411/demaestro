@@ -32,3 +32,7 @@ export const terminalOptions: ITerminalOptions = {
   theme: TERMINAL_THEME,
   allowTransparency: false
 }
+
+export function terminalOptionsFor(fontSize: number): ITerminalOptions {
+  return { ...terminalOptions, fontSize }
+}
