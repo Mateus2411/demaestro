@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS, PRESET_IDS } from './types'
+import { normalizeVaultPath } from './obsidian'
 import type { AppSettings, PresetId, ThemeMode } from './types'
 
 const THEMES: ThemeMode[] = ['light', 'dark', 'system']
@@ -41,6 +42,7 @@ export function normalizeSettings(raw: unknown): AppSettings {
     pageControlEnabled: typeof value.pageControlEnabled === 'boolean'
       ? value.pageControlEnabled
       : DEFAULT_SETTINGS.pageControlEnabled,
-    pageActionTimeout: boundedNumber(value.pageActionTimeout, 500, 30000, DEFAULT_SETTINGS.pageActionTimeout)
+    pageActionTimeout: boundedNumber(value.pageActionTimeout, 500, 30000, DEFAULT_SETTINGS.pageActionTimeout),
+    obsidianVaultPath: normalizeVaultPath(value.obsidianVaultPath)
   }
 }

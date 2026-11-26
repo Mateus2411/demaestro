@@ -7,7 +7,7 @@ describe('settings', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       theme: 'light', showGrid: true, terminalFontSize: 13, defaultPreset: 'shell',
       busEnabled: true, allowedOrigins: ['*'], busReplyTimeout: 10000,
-      pageControlEnabled: true, pageActionTimeout: 5000
+      pageControlEnabled: true, pageActionTimeout: 5000, obsidianVaultPath: ''
     })
   })
 
@@ -46,5 +46,10 @@ describe('settings', () => {
       .toMatchObject({ pageControlEnabled: true, pageActionTimeout: 500 })
     expect(normalizeSettings({ pageControlEnabled: false, pageActionTimeout: 9999 }).pageActionTimeout).toBe(9999)
     expect(normalizeSettings({ pageActionTimeout: 99999 }).pageActionTimeout).toBe(30000)
+  })
+
+  it('normalizes the Obsidian vault path', () => {
+    expect(normalizeSettings({ obsidianVaultPath: '  "C:\\Vault"  ' }).obsidianVaultPath).toBe('C:\\Vault')
+    expect(normalizeSettings({ obsidianVaultPath: 42 }).obsidianVaultPath).toBe('')
   })
 })

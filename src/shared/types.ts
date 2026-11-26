@@ -32,6 +32,7 @@ export interface AppSettings {
   busReplyTimeout: number
   pageControlEnabled: boolean
   pageActionTimeout: number
+  obsidianVaultPath: string
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -43,7 +44,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   allowedOrigins: ['*'],
   busReplyTimeout: 10000,
   pageControlEnabled: true,
-  pageActionTimeout: 5000
+  pageActionTimeout: 5000,
+  obsidianVaultPath: ''
 }
 
 export interface Frame {
@@ -73,6 +75,7 @@ export interface NoteNode extends BaseNode {
   content: string
   stack: string | null
   mode: 'edit' | 'preview'
+  vaultPath?: string | null
 }
 
 export interface PortalNode extends BaseNode {
