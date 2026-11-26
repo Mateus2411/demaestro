@@ -170,7 +170,10 @@ export class CliBridge {
         }
 
         const target = this.arg(req, 'target') ?? this.arg(req, 'portal') ?? this.arg(req, 'alvo')
-        const resolved = this.resolveTarget(portals, String(target ?? ''), 'portal')
+        if (target === undefined || target === null || !String(target).trim()) {
+          return { ok: false, error: 'portal ausente' }
+        }
+        const resolved = this.resolveTarget(portals, String(target), 'portal')
         if (!resolved.item) {
           return {
             ok: false,
@@ -189,7 +192,9 @@ export class CliBridge {
         if (!this.pageController) return { ok: false, error: 'controle de portal indisponível' }
 
         try {
-          return { ok: true, data: await this.pageController.run(resolved.item, pageAction) }
+          const data = await this.pageController.run(resolved.item, pageAction)
+          if (data.result?.error) return { ok: false, error: String(data.result.error) }
+          return { ok: true, data }
         } catch (error) {
           return { ok: false, error: error instanceof Error ? error.message : String(error) }
         }

@@ -26,7 +26,7 @@ export interface PageRunResult {
 }
 
 const ACTIONS: PageActionName[] = ['snapshot', 'find', 'click', 'fill', 'press']
-const KEYS = ['Enter', 'Tab', 'Escape', 'Space']
+const KEYS = ['Enter']
 
 function trimmed(value: unknown, maxLength: number): string | null {
   if (typeof value !== 'string') return null
@@ -111,6 +111,7 @@ const stable = (el) => {
   return parts.join(' > ')
 }
 const describe = (el) => ({ tag: el.tagName.toLowerCase(), text: txt(el).slice(0, 300), selector: stable(el) })
+const isContainer = (el, content) => Array.from(el.children).some((child) => txt(child) === content)
 const target = (selector, index) => {
   const list = Array.from(document.querySelectorAll(selector))
   return list.length ? list[Math.min(index || 0, list.length - 1)] : null
@@ -157,13 +158,15 @@ export function buildPageScript(req: PageActionRequest): string {
   switch (req.action) {
     case 'snapshot':
       body = `
-  const nodes = (sel) => Array.from(document.querySelectorAll(sel)).filter(visible).slice(0, 40).map(describe)
-  const heading = document.querySelector('h1, h2, [role="heading"]')
+  const roots = ${req.selector ? `Array.from(document.querySelectorAll(${selector}))` : '[document.body || document.documentElement]'}
+  const nodes = (sel) => roots.flatMap((root) => Array.from(root.querySelectorAll(sel))).filter(visible).slice(0, 40).map(describe)
+  const headingSource = roots[0] && typeof roots[0].querySelector === 'function' ? roots[0] : document
+  const heading = headingSource.querySelector('h1, h2, [role="heading"]')
   return {
     title: document.title,
     url: location.href,
     heading: heading ? txt(heading) : '',
-    text: txt(document.body || document.documentElement).slice(0, ${JSON.stringify(PAGE_LIMITS.snapshot)}),
+    text: roots.map((root) => txt(root)).join(' ').slice(0, ${JSON.stringify(req.max ?? PAGE_LIMITS.snapshot)}),
     buttons: nodes('button, [role="button"], input[type="button"], input[type="submit"]'),
     links: nodes('a[href]'),
     inputs: nodes('input, textarea, select, [contenteditable="true"]'),
@@ -171,17 +174,20 @@ export function buildPageScript(req: PageActionRequest): string {
   }`
       break
     case 'find': {
-      const scope = req.selector ? `document.querySelector(${selector}) || document.body` : 'document.body'
+      const roots = req.selector ? `Array.from(document.querySelectorAll(${selector}))` : '[document.body || document.documentElement]'
       body = `
-  const root = ${scope}
+  const roots = ${roots}
   const matches = []
+  const seen = new Set()
   const need = ${term}.toLowerCase()
-  if (root) {
-    for (const el of Array.from(root.querySelectorAll('*'))) {
+  for (const root of roots) {
+    for (const el of [root, ...Array.from(root.querySelectorAll('*'))]) {
       if (matches.length >= ${max}) break
-      if (!visible(el)) continue
+      if (seen.has(el) || !visible(el)) continue
+      seen.add(el)
       const content = txt(el)
       if (!content || !content.toLowerCase().includes(need)) continue
+      if (el === document.body || el === document.documentElement || isContainer(el, content)) continue
       matches.push(describe(el))
     }
   }
@@ -210,7 +216,16 @@ export function buildPageScript(req: PageActionRequest): string {
   return state(el)`
   }
 
-  return `(() => {${HELPERS}\n${body}\n})()`
+  return `(() => {${HELPERS}
+try {
+${body}
+} catch (error) {
+  const message = error instanceof SyntaxError
+    ? 'seletor inválido'
+    : 'falha na ação: ' + String(error && error.message ? error.message : error)
+  return { error: message, url: location.href, title: document.title }
+}
+})()`
 }
 
 export function normalizePageResult(raw: unknown, maxChars: number): Record<string, unknown> {

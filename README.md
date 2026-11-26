@@ -72,7 +72,7 @@ omaestri page press "Docs" "#busca" Enter
 
 `snapshot` devolve título, URL, texto visível e listas de botões, links, campos e formulários; `find` devolve até 100 correspondências com seletor estável; `click`, `fill` e `press` devolvem o estado logo após a ação. Use `--json` para saída estruturada. `fill` usa o setter nativo e dispara eventos de `input`/`change`, funcionando em campos controlados por React/Vue; `press ... Enter` submete o formulário quando possível.
 
-As ações são pré-definidas — o terminal nunca envia código JavaScript arbitrário. A origem atual do webview é validada a cada comando contra `allowedOrigins` (com allowlist explícita, inclua `null` para páginas `file://`). `Ctrl+,` controla `Permitir controle de portais` e `Timeout de ação` (500–30000 ms, padrão 5 s). A v1 enxerga apenas o frame principal; iframes não são percorridos.
+As ações são pré-definidas — o terminal nunca envia código JavaScript arbitrário. A origem atual do webview é validada a cada comando contra `allowedOrigins` (com allowlist explícita, inclua `null` para páginas `file://`). `Ctrl+,` controla `Permitir controle de portais` e `Timeout de ação` (500–30000 ms, padrão 5 s). O timeout encerra a espera do CLI, mas não interrompe uma ação já enviada à página. A v1 enxerga apenas o frame principal; iframes não são percorridos.
 
 ## Atalhos do canvas
 

@@ -209,5 +209,22 @@ describe('CliBridge', () => {
       expect(res.ok).toBe(false)
       expect(res.error).toContain('origem não permitida')
     })
+
+    it('requires an explicit portal target', async () => {
+      const controller = { run: vi.fn().mockResolvedValue({ ok: true }) }
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, controller as any)
+      const res = await bridge.handle(baseReq('page', { action: 'click', selector: '#ok' }))
+      expect(res.ok).toBe(false)
+      expect(res.error).toMatch(/portal ausente/i)
+      expect(controller.run).not.toHaveBeenCalled()
+    })
+
+    it('reports an action error as failure', async () => {
+      const controller = { run: vi.fn().mockResolvedValue({ result: { error: 'elemento não encontrado' } }) }
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, controller as any)
+      const res = await bridge.handle(baseReq('page', { action: 'click', target: 'Docs', selector: '#ok' }))
+      expect(res.ok).toBe(false)
+      expect(res.error).toContain('elemento não encontrado')
+    })
   })
 })

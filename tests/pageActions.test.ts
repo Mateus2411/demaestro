@@ -43,6 +43,29 @@ describe('pageActions', () => {
     expect(find).toContain('selector')
   })
 
+  it('honors snapshot selector and max', () => {
+    const snapshot = buildPageScript({ portalId: 'p1', action: 'snapshot', selector: 'main', max: 500 })
+    expect(snapshot).toContain('"main"')
+    expect(snapshot).toContain('slice(0, 500)')
+  })
+
+  it('reports invalid selectors in Portuguese', () => {
+    const script = buildPageScript({ portalId: 'p1', action: 'snapshot' })
+    expect(script).toContain('seletor inválido')
+  })
+
+  it('searches every matching scope and prefers specific elements', () => {
+    const find = buildPageScript({ portalId: 'p1', action: 'find', term: 'ola', selector: 'main' })
+    expect(find).toContain('querySelectorAll("main")')
+    expect(find).toContain('isContainer')
+  })
+
+  it('only accepts Enter for press', () => {
+    expect(normalizePageAction({ action: 'press', portalId: 'p1', selector: '#q', text: 'Enter' })).not.toBeNull()
+    expect(normalizePageAction({ action: 'press', portalId: 'p1', selector: '#q', text: 'Tab' })).toBeNull()
+    expect(normalizePageAction({ action: 'press', portalId: 'p1', selector: '#q', text: 'Escape' })).toBeNull()
+  })
+
   it('generates syntactically valid scripts for every action', () => {
     const requests = [
       { portalId: 'p1', action: 'snapshot' },

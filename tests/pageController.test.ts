@@ -70,6 +70,16 @@ describe('PageController', () => {
     expect(guest.executeJavaScript).not.toHaveBeenCalled()
   })
 
+  it('rejects file:// origin when the allowlist is explicit', async () => {
+    const guest = makeGuest({ getURL: () => 'file:///tmp/pagina.html' })
+    fromId.mockReturnValue(guest)
+    const controller = makeController({ allowedOrigins: ['https://permitido.test'] })
+    controller.attach('p1', 7)
+
+    await expect(controller.run(portal, snapshot)).rejects.toThrow(/origem/i)
+    expect(guest.executeJavaScript).not.toHaveBeenCalled()
+  })
+
   it('uses a user gesture only for write actions', async () => {
     const guest = makeGuest()
     fromId.mockReturnValue(guest)
