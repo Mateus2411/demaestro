@@ -20,6 +20,8 @@
   --note-header: rgba(255, 214, 10, .28);
   --note-text: #3a3320;
   --terminal-bg: #1c1c1e;
+  --tooltip-bg: #1d1d1f;
+  --tooltip-text: #fff;
   --shadow-node: 0 3px 10px rgba(0, 0, 0, .15);
   --shadow-float: 0 2px 8px rgba(0, 0, 0, .08);
   --radius-node: 10px;
@@ -52,6 +54,8 @@
   --note-bg: #3a3520;
   --note-header: rgba(255, 214, 10, .2);
   --note-text: #f4edcf;
+  --tooltip-bg: #0b0d10;
+  --tooltip-text: #eef1f5;
   --shadow-node: 0 3px 10px rgba(0, 0, 0, .5);
   --shadow-float: 0 2px 8px rgba(0, 0, 0, .4);
 }
@@ -75,6 +79,8 @@
     --note-bg: #3a3520;
     --note-header: rgba(255, 214, 10, .2);
     --note-text: #f4edcf;
+    --tooltip-bg: #0b0d10;
+    --tooltip-text: #eef1f5;
     --shadow-node: 0 3px 10px rgba(0, 0, 0, .5);
     --shadow-float: 0 2px 8px rgba(0, 0, 0, .4);
   }
@@ -82,36 +88,41 @@
 
 :root[data-theme="dark"] .sidebar-plus,
 :root[data-theme="dark"] .sidebar-search,
-:root[data-theme="dark"] .workspace-card,
-:root[data-theme="system"] .sidebar-plus,
-:root[data-theme="system"] .sidebar-search,
-:root[data-theme="system"] .workspace-card {
+:root[data-theme="dark"] .workspace-card {
   background: rgba(255, 255, 255, .06);
 }
 :root[data-theme="dark"] .sidebar-plus:hover,
-:root[data-theme="dark"] .sidebar-settings:hover,
-:root[data-theme="system"] .sidebar-plus:hover,
-:root[data-theme="system"] .sidebar-settings:hover { background: rgba(255, 255, 255, .12); }
+:root[data-theme="dark"] .sidebar-settings:hover { background: rgba(255, 255, 255, .12); }
 :root[data-theme="dark"] .workspace-badge,
 :root[data-theme="dark"] .toolbar-divider,
 :root[data-theme="dark"] .btn-secondary,
-:root[data-theme="dark"] .preset-card:hover,
-:root[data-theme="system"] .workspace-badge,
-:root[data-theme="system"] .toolbar-divider,
-:root[data-theme="system"] .btn-secondary,
-:root[data-theme="system"] .preset-card:hover { background: rgba(255, 255, 255, .08); }
+:root[data-theme="dark"] .preset-card:hover { background: rgba(255, 255, 255, .08); }
 :root[data-theme="dark"] .toolbar-icon:hover,
 :root[data-theme="dark"] .context-action:hover,
 :root[data-theme="dark"] .dock-icon:hover,
-:root[data-theme="dark"] .portal-button:hover,
-:root[data-theme="system"] .toolbar-icon:hover,
-:root[data-theme="system"] .context-action:hover,
-:root[data-theme="system"] .dock-icon:hover,
-:root[data-theme="system"] .portal-button:hover { background: rgba(255, 255, 255, .08); }
-:root[data-theme="dark"] .minimap,
-:root[data-theme="system"] .minimap { background: rgba(0, 0, 0, .6); }
-:root[data-theme="dark"] .empty-card:hover,
-:root[data-theme="system"] .empty-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] .portal-button:hover { background: rgba(255, 255, 255, .08); }
+:root[data-theme="dark"] .minimap { background: rgba(0, 0, 0, .6); }
+:root[data-theme="dark"] .empty-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] .btn-primary { color: #0a1420; }
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .sidebar-plus,
+  :root[data-theme="system"] .sidebar-search,
+  :root[data-theme="system"] .workspace-card { background: rgba(255, 255, 255, .06); }
+  :root[data-theme="system"] .sidebar-plus:hover,
+  :root[data-theme="system"] .sidebar-settings:hover { background: rgba(255, 255, 255, .12); }
+  :root[data-theme="system"] .workspace-badge,
+  :root[data-theme="system"] .toolbar-divider,
+  :root[data-theme="system"] .btn-secondary,
+  :root[data-theme="system"] .preset-card:hover { background: rgba(255, 255, 255, .08); }
+  :root[data-theme="system"] .toolbar-icon:hover,
+  :root[data-theme="system"] .context-action:hover,
+  :root[data-theme="system"] .dock-icon:hover,
+  :root[data-theme="system"] .portal-button:hover { background: rgba(255, 255, 255, .08); }
+  :root[data-theme="system"] .minimap { background: rgba(0, 0, 0, .6); }
+  :root[data-theme="system"] .empty-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+  :root[data-theme="system"] .btn-primary { color: #0a1420; }
+}
 
 * { box-sizing: border-box; }
 html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
@@ -225,7 +236,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 [data-tip]::after {
   content: attr(data-tip); position: absolute; top: calc(100% + 7px); left: 50%;
   transform: translateX(-50%); padding: 4px 7px; border-radius: 5px;
-  background: var(--text); color: #fff; font-size: 10px; line-height: 1.2;
+  background: var(--tooltip-bg); color: var(--tooltip-text); font-size: 10px; line-height: 1.2;
   white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 120ms ease 500ms;
 }
 [data-tip]:hover::after { opacity: 1; }

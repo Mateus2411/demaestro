@@ -31,7 +31,29 @@ omaestri note create "Spec" --stack Design --content "texto"
 omaestri portal create https://example.com --title "Docs"
 ```
 
-Use `omaestri <comando> --help` para ver as opções de cada comando.
+Use `omaestri <comando> --help` para ver as opções de cada comando. `Ctrl+,` abre as configurações gerais (tema, grade, fonte do terminal, preset padrão, bus e origens permitidas).
+
+## Comunicação entre terminais e portais
+
+O bus local entrega mensagens entre terminais do canvas, portais web e o CLI. O alvo pode ser o nome/id de um terminal, o nome/id de um portal ou um canal livre.
+
+```powershell
+omaestri list
+omaestri send "TerminalB" "olá"
+omaestri send "Portal1" "qual é o título da página?"
+omaestri inbox --wait 10000
+omaestri reply <id> "recebido"
+```
+
+Em uma página web aberta em um portal com origem permitida:
+
+```js
+window.demaestro.send('oi', 'geral')
+window.demaestro.onMessage((m) => console.log(m.text), 'geral')
+window.demaestro.reply(m.id, 'resposta')
+```
+
+As origens permitidas são configuradas em Configurações (`Ctrl+,`), uma por linha. O padrão é `allowedOrigins: ['*']`, que aceita qualquer origem; use uma lista explícita como `https://exemplo.com` para restringir. O bus pode ser desativado em Configurações.
 
 ## Atalhos do canvas
 
