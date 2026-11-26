@@ -339,7 +339,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background: var(--surface-solid); border: .5px solid var(--border);
   border-radius: 5px; color: var(--text-secondary); font-size: 11px;
 }
-.portal-webview { display: block; width: 100%; height: calc(100% - 34px); border: 0; background: #fff; }
+.portal-node .node-body { display: flex; flex-direction: column; }
+.portal-webview {
+  position: absolute; left: 0; right: 0; top: 34px; bottom: 0;
+  width: 100%; height: auto; border: 0; background: var(--surface-solid);
+}
 
 /* Ropes */
 .rope-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
