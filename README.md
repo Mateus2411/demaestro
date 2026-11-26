@@ -28,6 +28,7 @@ omaestri list
 omaestri ask "Codex" "analise este projeto"
 omaestri check "Codex"
 omaestri interrupt "Codex"
+omaestri rename "Codex" "Orquestrador"
 omaestri note create "Spec" --stack Design --content "texto"
 omaestri portal create https://example.com --title "Docs"
 ```
@@ -35,6 +36,19 @@ omaestri portal create https://example.com --title "Docs"
 `ask` espera o terminal ficar idle e devolve o que apareceu nele — inclusive uma resposta escrita com `cat`/`echo`. Essa resposta também é publicada no bus com `from` = terminal consultado e `to` = quem chamou, então `omaestri inbox` no terminal principal a encontra. Se o alvo estiver preso num spinner/loop, `ask` devolve um erro dizendo que está ocupado: use `omaestri interrupt <terminal>` (Ctrl+C) para liberar e reenvie, ou `omaestri ask <terminal> "texto" --interrupt` para interromper e perguntar num único comando.
 
 Use `omaestri <comando> --help` para ver as opções de cada comando. `Ctrl+,` abre/fecha as configurações gerais (tema, grade, fonte do terminal, preset padrão, bus, origens permitidas, timeout de resposta e controle de portais).
+
+## Nomes/papéis das janelas
+
+Cada janela (terminal, nota ou portal) tem um nome, usado por `list`, `ask`, `send`, `check` e `interrupt`. Renomeie com duplo clique no título, com `F2`, com o ícone "Renomear" na barra de contexto ou pelo CLI:
+
+```powershell
+omaestri rename "Terminal antigo" "Orquestrador"
+omaestri rename --target 475d --title "Searcher"
+omaestri rename "Revisor"   # dentro de um terminal: renomeia a si mesmo
+omaestri rename "@me" "Coletor"
+```
+
+O alvo aceita id, nome, prefixo e case-insensitive; nomes ambíguos geram erro. O campo de nome sugere papéis como `Orquestrador`, `Searcher`, `Pesquisador`, `Executor`, `Revisor` e `Coletor`, mas aceita qualquer texto de até 80 caracteres. Depois de renomear, o novo nome já funciona como alvo dos outros comandos.
 
 ## Comunicação entre terminais e portais
 
