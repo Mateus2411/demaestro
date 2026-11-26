@@ -4,6 +4,7 @@ type IconName =
   | 'cursor' | 'terminal' | 'note' | 'portal' | 'link' | 'close'
   | 'chevron-left' | 'chevron-right' | 'reload' | 'map' | 'minus' | 'plus'
   | 'copy' | 'trash' | 'folder' | 'globe'
+  | 'search' | 'panel' | 'target' | 'layers'
 
 interface IconMeta {
   label: string
@@ -26,7 +27,11 @@ export const ICON_META: Record<IconName, IconMeta> = {
   copy: { label: 'Duplicar', path: 'M8 8 h11 v11 H8 Z M5 16 H4 V5 h11 v1' },
   trash: { label: 'Excluir', path: 'M5 7 h14 M9 7 V4.5 h6 V7 M6.5 7 l1 12.5 h9 L17.5 7 M10 10.5 v6 M14 10.5 v6' },
   folder: { label: 'Diretório', path: 'M3 7 h6 l2 2 h10 v10 H3 Z' },
-  globe: { label: 'Endereço', path: 'M12 3 a9 9 0 1 0 0 18 a9 9 0 0 0 0 -18 Z M3.5 12 h17 M12 3 c3 3 3 15 0 18 M12 3 c-3 3 -3 15 0 18' }
+  globe: { label: 'Endereço', path: 'M12 3 a9 9 0 1 0 0 18 a9 9 0 0 0 0 -18 Z M3.5 12 h17 M12 3 c3 3 3 15 0 18 M12 3 c-3 3 -3 15 0 18' },
+  search: { label: 'Buscar', path: 'M10.5 4 a6.5 6.5 0 1 0 0 13 a6.5 6.5 0 0 0 0 -13 Z M15.5 15.5 L20 20' },
+  panel: { label: 'Painel', path: 'M4 5 h16 v14 H4 Z M9 5 v14' },
+  target: { label: 'Restaurar zoom', path: 'M12 3 v4 M12 17 v4 M3 12 h4 M17 12 h4 M12 8 a4 4 0 1 0 0 8 a4 4 0 0 0 0 -8 Z' },
+  layers: { label: 'Camadas', path: 'M12 3 L3 8 l9 5 9 -5 Z M3 12 l9 5 9 -5 M3 16 l9 5 9 -5' }
 }
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {

@@ -3,6 +3,7 @@ import { api } from './api'
 import { useWorkspace } from './store'
 import { Canvas } from './canvas/Canvas'
 import { Toolbar } from './canvas/Toolbar'
+import { WorkspaceSidebar } from './canvas/WorkspaceSidebar'
 import { ContextToolbar } from './canvas/ContextToolbar'
 import { EmptyState } from './canvas/EmptyState'
 import { ZoomControls } from './canvas/ZoomControls'
@@ -113,6 +114,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <WorkspaceSidebar />
       <Toolbar />
       <ContextToolbar />
       <Canvas />

@@ -8,7 +8,8 @@ describe('visual system', () => {
   it('defines the Maestri light canvas tokens', () => {
     for (const token of [
       '--bg-canvas: #fff',
-      '--grid: #ececee',
+      '--grid: #f1f1f1',
+      '--sidebar-bg: #eaf4fb',
       '--surface: rgba(255, 255, 255, .78)',
       '--text: #1d1d1f',
       '--accent: #0a84ff',
@@ -17,6 +18,29 @@ describe('visual system', () => {
     ]) {
       expect(css, `missing ${token}`).toContain(token)
     }
+  })
+
+  it('centers floating pills without the entrance animation overriding the offset', () => {
+    for (const selector of ['.toolbar', '.context-toolbar']) {
+      const rule = css.match(new RegExp(`${selector} \\{[\\s\\S]*?\\}`))?.[0] ?? ''
+      expect(rule).toContain('translate: -50% 0;')
+      expect(rule).not.toContain('transform: translateX(-50%)')
+    }
+  })
+
+  it('uses a neutral workspace badge', () => {
+    const badge = css.match(/\.workspace-badge \{[\s\S]*?\}/)?.[0] ?? ''
+    expect(badge).toContain('background: rgba(0, 0, 0, .08)')
+    expect(badge).toContain('color: var(--text-secondary)')
+  })
+
+  it('styles the workspace sidebar and the inline controls dock', () => {
+    expect(css).toContain('.workspace-sidebar {')
+    expect(css).toContain('.sidebar-traffic-lights')
+    expect(css).toContain('.sidebar-search')
+    expect(css).toContain('.workspace-badge')
+    expect(css).toContain('.dock-icon')
+    expect(css).toContain('flex-direction: row')
   })
 
   it('removes the old dark canvas palette', () => {
@@ -33,7 +57,7 @@ describe('visual system', () => {
 
   it('provides labelled icons for every toolbar action', async () => {
     const { ICON_META } = await import('../src/renderer/src/canvas/Icons')
-    for (const name of ['cursor', 'terminal', 'note', 'portal', 'link', 'close', 'map', 'minus', 'plus', 'copy', 'trash', 'folder', 'globe']) {
+    for (const name of ['cursor', 'terminal', 'note', 'portal', 'link', 'close', 'map', 'minus', 'plus', 'copy', 'trash', 'folder', 'globe', 'search', 'panel', 'target', 'layers']) {
       expect(ICON_META[name as keyof typeof ICON_META]?.label, `missing icon ${name}`).toBeTruthy()
     }
   })
