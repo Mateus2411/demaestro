@@ -18,6 +18,13 @@ export interface PageActionRequest {
   max?: number
 }
 
+export interface PageRunResult {
+  portal: { id: string; name: string; url: string }
+  origin: string
+  action: PageActionName
+  result: Record<string, unknown>
+}
+
 const ACTIONS: PageActionName[] = ['snapshot', 'find', 'click', 'fill', 'press']
 const KEYS = ['Enter', 'Tab', 'Escape', 'Space']
 
