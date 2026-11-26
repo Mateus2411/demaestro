@@ -12,7 +12,8 @@ import { Minimap } from './canvas/Minimap'
 import { SettingsDialog } from './canvas/SettingsDialog'
 import { portals } from './canvas/portalRegistry'
 import { originAllowed } from '@shared/origins'
-import { isSettingsShortcut } from '@shared/shortcuts'
+import { isRenameShortcut, isSettingsShortcut } from '@shared/shortcuts'
+import { NODE_NAME_SUGGESTIONS } from '@shared/nodeNames'
 import { createCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
 import { handleNode } from './cliHandlers/nodes'
@@ -123,6 +124,12 @@ export default function App() {
       }
       const target = event.target as HTMLElement | null
       if (target && (['INPUT', 'TEXTAREA', 'SELECT', 'WEBVIEW'].includes(target.tagName) || target.isContentEditable)) return
+      if (isRenameShortcut(event)) {
+        if (!store.selectedId) return
+        event.preventDefault()
+        window.dispatchEvent(new CustomEvent('demaestro:rename-node'))
+        return
+      }
       if (event.key === 'Delete' || event.key === 'Backspace') {
         if (!store.selectedId) return
         event.preventDefault()
@@ -182,6 +189,9 @@ export default function App() {
         <ZoomControls minimapOpen={minimapOpen} onToggleMinimap={() => setMinimapOpen((open) => !open)} />
       </div>
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <datalist id="demaestro-node-names">
+        {NODE_NAME_SUGGESTIONS.map((name) => <option key={name} value={name} />)}
+      </datalist>
     </div>
   )
 }

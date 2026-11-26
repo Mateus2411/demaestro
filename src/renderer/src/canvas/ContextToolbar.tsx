@@ -20,6 +20,15 @@ export function ContextToolbar() {
       <span className="context-title">{node.title}</span>
       <button
         type="button"
+        className="context-action"
+        title="Renomear selecionado (F2)"
+        aria-label="Renomear selecionado (F2)"
+        onClick={() => window.dispatchEvent(new CustomEvent('demaestro:rename-node'))}
+      >
+        <Icon name="text" size={14} />
+      </button>
+      <button
+        type="button"
         className={`context-action${connectFrom === node.id ? ' active' : ''}`}
         title="Conectar este nó"
         aria-label="Conectar este nó"

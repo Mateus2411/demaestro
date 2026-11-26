@@ -3,6 +3,7 @@ import { useWorkspace } from '../store'
 import { snapFrame } from './geometry'
 import { Icon } from './Icons'
 import type { CanvasNode, NodeType } from '@shared/types'
+import { normalizeNodeTitle } from '@shared/nodeNames'
 import { MIN_NODE_H, MIN_NODE_W } from '@shared/types'
 
 interface NodeShellProps {
@@ -49,7 +50,7 @@ export function NodeShell({ node, children }: NodeShellProps) {
   }
 
   function commitTitle() {
-    const title = titleDraft.trim()
+    const title = normalizeNodeTitle(titleDraft)
     if (title && title !== node.title) useWorkspace.getState().updateNode(node.id, { title })
     else setTitleDraft(node.title)
     setEditingTitle(false)
@@ -151,6 +152,8 @@ export function NodeShell({ node, children }: NodeShellProps) {
           <input
             className="node-title-input"
             value={titleDraft}
+            list="demaestro-node-names"
+            maxLength={80}
             onChange={(e) => setTitleDraft(e.target.value)}
             onBlur={commitTitle}
             onKeyDown={(e) => {
