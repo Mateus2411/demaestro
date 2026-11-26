@@ -32,7 +32,7 @@ omaestri note create "Spec" --stack Design --content "texto"
 omaestri portal create https://example.com --title "Docs"
 ```
 
-`ask` espera o terminal ficar idle. Se o alvo estiver preso num spinner/loop, ele devolve um erro dizendo que está ocupado: use `omaestri interrupt <terminal>` (Ctrl+C) para liberar e reenvie, ou `omaestri ask <terminal> "texto" --interrupt` para interromper e perguntar num único comando.
+`ask` espera o terminal ficar idle e devolve o que apareceu nele — inclusive uma resposta escrita com `cat`/`echo`. Essa resposta também é publicada no bus com `from` = terminal consultado e `to` = quem chamou, então `omaestri inbox` no terminal principal a encontra. Se o alvo estiver preso num spinner/loop, `ask` devolve um erro dizendo que está ocupado: use `omaestri interrupt <terminal>` (Ctrl+C) para liberar e reenvie, ou `omaestri ask <terminal> "texto" --interrupt` para interromper e perguntar num único comando.
 
 Use `omaestri <comando> --help` para ver as opções de cada comando. `Ctrl+,` abre/fecha as configurações gerais (tema, grade, fonte do terminal, preset padrão, bus, origens permitidas, timeout de resposta e controle de portais).
 

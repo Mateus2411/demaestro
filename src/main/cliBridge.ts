@@ -8,6 +8,8 @@ import { normalizePageAction } from '../shared/pageActions'
 
 type AskRenderer = (action: string, payload: any) => Promise<any>
 
+const ASK_RELAY_LIMIT = 4000
+
 export class CliBridge {
   constructor(
     private pty: PtyManager,
@@ -73,6 +75,11 @@ export class CliBridge {
               ok: false,
               error: `terminal ocupado (${status}); interrompa com "omaestri interrupt ${id}" e reenvie`
             }
+          }
+        } else {
+          const caller = String(req.terminalId || 'cli')
+          if (caller !== id && this.busEnabled()) {
+            this.bus.publish({ from: id, to: caller, text: out.slice(0, ASK_RELAY_LIMIT) })
           }
         }
         return { ok: true, data: out }

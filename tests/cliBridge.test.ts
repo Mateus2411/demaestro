@@ -63,6 +63,23 @@ describe('CliBridge', () => {
     expect(res.error).toContain('interrupt')
   })
 
+  it('ask publishes the captured answer to the caller inbox', async () => {
+    const bus = new MessageBus()
+    const pty = makePty({
+      list: vi.fn().mockReturnValue([{ id: 't1', status: 'idle' }]),
+      since: vi.fn().mockReturnValue('hello world')
+    })
+    const askRenderer = vi.fn().mockResolvedValue({
+      agents: [{ id: 't1', name: 'B', status: 'idle', preset: 'opencode' }], notes: [], portals: []
+    })
+    const bridge = new CliBridge(pty as any, askRenderer, '1.0.0', bus)
+    const res = await bridge.handle(baseReq('ask', { target: 'B', prompt: 'oi' }))
+    expect(res.ok).toBe(true)
+    expect(bus.inbox('term-self')).toEqual([
+      expect.objectContaining({ from: 't1', to: 'term-self', text: 'hello world' })
+    ])
+  })
+
   it('ask --interrupt stops the target before typing', async () => {
     const pty = makePty({
       list: vi.fn().mockReturnValue([{ id: 't1', status: 'idle' }]),
