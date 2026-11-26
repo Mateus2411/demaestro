@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useWorkspace } from '../store'
 import { NodeShell } from './NodeShell'
 import type { CanvasNode, NoteNode as NoteNodeType } from '@shared/types'
@@ -64,6 +64,14 @@ export function NoteNode({ node }: { node: CanvasNode }) {
   const note = node as NoteNodeType
   const updateNode = useWorkspace((s) => s.updateNode)
   const [editing, setEditing] = useState(false)
+
+  useEffect(() => {
+    const edit = () => {
+      if (useWorkspace.getState().selectedId === note.id) setEditing(true)
+    }
+    window.addEventListener('demaestro:edit-node', edit)
+    return () => window.removeEventListener('demaestro:edit-node', edit)
+  }, [note.id])
 
   return (
     <NodeShell node={node}>

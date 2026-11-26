@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useWorkspace } from '../store'
 import { snapFrame } from './geometry'
 import { Icon } from './Icons'
@@ -24,6 +24,17 @@ export function NodeShell({ node, children }: NodeShellProps) {
   const [dragging, setDragging] = useState(false)
   const [editingTitle, setEditingTitle] = useState(false)
   const [titleDraft, setTitleDraft] = useState(node.title)
+
+  useEffect(() => {
+    const rename = () => {
+      if (useWorkspace.getState().selectedId === node.id) {
+        setTitleDraft(node.title)
+        setEditingTitle(true)
+      }
+    }
+    window.addEventListener('demaestro:rename-node', rename)
+    return () => window.removeEventListener('demaestro:rename-node', rename)
+  }, [node.id, node.title])
 
   const isSelected = selectedId === node.id
 

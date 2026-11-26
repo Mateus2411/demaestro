@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useWorkspace } from '../store'
 import NewTerminalDialog from './NewTerminalDialog'
 import { Icon } from './Icons'
-import { createCanvasNode, duplicateNode } from './createNode'
+import { createCanvasNode } from './createNode'
 import type { CreateNodeOptions } from './createNode'
 import type { CanvasNode, PresetId } from '@shared/types'
 
@@ -35,27 +35,9 @@ export function Toolbar() {
     else store.setConnectFrom(store.selectedId ?? store.workspace.nodes[0]?.id ?? null)
   }
 
-  function duplicateSelected() {
-    const store = useWorkspace.getState()
-    if (!store.selectedId) return
-    const current = store.workspace.nodes.find((n) => n.id === store.selectedId)
-    if (!current) return
-    const copy = duplicateNode(current, store.workspace.nodes)
-    store.addNode(copy)
-    store.select(copy.id)
-  }
-
-  function deleteSelected() {
-    const store = useWorkspace.getState()
-    const selectedId = store.selectedId
-    if (!selectedId) return
-    store.removeNode(selectedId)
-    store.select(null)
-    if (store.connectFrom === selectedId) store.setConnectFrom(null)
-  }
-
-  function resetView() {
-    useWorkspace.getState().setViewport({ x: 0, y: 0, zoom: 1 })
+  function dispatchEditIntent(eventName: 'demaestro:rename-node' | 'demaestro:edit-node') {
+    if (!useWorkspace.getState().selectedId) return
+    window.dispatchEvent(new CustomEvent(eventName))
   }
 
   return (
@@ -77,10 +59,6 @@ export function Toolbar() {
       <button className="toolbar-icon" type="button" onClick={() => createNode('note')} title="Nova nota" data-tip="Nota" aria-label="Criar nota">
         <Icon name="note" />
       </button>
-      <button className="toolbar-icon" type="button" onClick={() => createNode('portal')} title="Novo portal" data-tip="Portal" aria-label="Criar portal">
-        <Icon name="portal" />
-      </button>
-      <div className="toolbar-divider" />
       <button
         className={`toolbar-icon${connectFrom ? ' active' : ''}`}
         type="button"
@@ -90,17 +68,35 @@ export function Toolbar() {
         aria-label="Conectar nós"
         aria-pressed={Boolean(connectFrom)}
       >
-        <Icon name="link" />
+        <Icon name="paperclip" />
       </button>
-      <div className="toolbar-divider" />
-      <button className="toolbar-icon" type="button" onClick={duplicateSelected} disabled={!selectedId} title="Duplicar selecionado" data-tip="Duplicar" aria-label="Duplicar selecionado">
-        <Icon name="copy" />
+      <button className="toolbar-icon" type="button" onClick={() => setDialogOpen(true)} title="Novo terminal em diretório" data-tip="Diretório" aria-label="Criar terminal em diretório">
+        <Icon name="folder" />
       </button>
-      <button className="toolbar-icon" type="button" onClick={deleteSelected} disabled={!selectedId} title="Excluir selecionado" data-tip="Excluir" aria-label="Excluir selecionado">
-        <Icon name="trash" />
+      <button className="toolbar-icon" type="button" onClick={() => createNode('portal')} title="Novo portal" data-tip="Portal" aria-label="Criar portal">
+        <Icon name="globe" />
       </button>
-      <button className="toolbar-icon" type="button" onClick={resetView} title="Restaurar zoom" data-tip="Restaurar zoom" aria-label="Restaurar zoom">
-        <Icon name="target" />
+      <button
+        className="toolbar-icon"
+        type="button"
+        onClick={() => dispatchEditIntent('demaestro:rename-node')}
+        disabled={!selectedId}
+        title="Renomear selecionado"
+        data-tip="Renomear"
+        aria-label="Renomear selecionado"
+      >
+        <Icon name="text" />
+      </button>
+      <button
+        className="toolbar-icon"
+        type="button"
+        onClick={() => dispatchEditIntent('demaestro:edit-node')}
+        disabled={!selectedId}
+        title="Editar selecionado"
+        data-tip="Editar"
+        aria-label="Editar selecionado"
+      >
+        <Icon name="pencil" />
       </button>
       <NewTerminalDialog
         open={dialogOpen}

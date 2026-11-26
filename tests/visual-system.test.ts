@@ -57,7 +57,7 @@ describe('visual system', () => {
 
   it('provides labelled icons for every toolbar action', async () => {
     const { ICON_META } = await import('../src/renderer/src/canvas/Icons')
-    for (const name of ['cursor', 'terminal', 'note', 'portal', 'link', 'close', 'map', 'minus', 'plus', 'copy', 'trash', 'folder', 'globe', 'search', 'panel', 'target', 'layers']) {
+    for (const name of ['cursor', 'terminal', 'note', 'portal', 'link', 'close', 'map', 'minus', 'plus', 'copy', 'trash', 'folder', 'globe', 'search', 'panel', 'target', 'layers', 'paperclip', 'text', 'pencil']) {
       expect(ICON_META[name as keyof typeof ICON_META]?.label, `missing icon ${name}`).toBeTruthy()
     }
   })

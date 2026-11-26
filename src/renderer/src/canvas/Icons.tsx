@@ -5,10 +5,12 @@ type IconName =
   | 'chevron-left' | 'chevron-right' | 'reload' | 'map' | 'minus' | 'plus'
   | 'copy' | 'trash' | 'folder' | 'globe'
   | 'search' | 'panel' | 'target' | 'layers'
+  | 'paperclip' | 'text' | 'pencil'
 
 interface IconMeta {
   label: string
   path: string
+  text?: string
 }
 
 export const ICON_META: Record<IconName, IconMeta> = {
@@ -31,7 +33,10 @@ export const ICON_META: Record<IconName, IconMeta> = {
   search: { label: 'Buscar', path: 'M10.5 4 a6.5 6.5 0 1 0 0 13 a6.5 6.5 0 0 0 0 -13 Z M15.5 15.5 L20 20' },
   panel: { label: 'Painel', path: 'M4 5 h16 v14 H4 Z M9 5 v14' },
   target: { label: 'Restaurar zoom', path: 'M12 3 v4 M12 17 v4 M3 12 h4 M17 12 h4 M12 8 a4 4 0 1 0 0 8 a4 4 0 0 0 0 -8 Z' },
-  layers: { label: 'Camadas', path: 'M12 3 L3 8 l9 5 9 -5 Z M3 12 l9 5 9 -5 M3 16 l9 5 9 -5' }
+  layers: { label: 'Camadas', path: 'M12 3 L3 8 l9 5 9 -5 Z M3 12 l9 5 9 -5 M3 16 l9 5 9 -5' },
+  paperclip: { label: 'Anexar', path: 'M15.5 8.5 L8 16 a3.5 3.5 0 0 0 5 5 l8 -8 a5 5 0 0 0 -7 -7 l-8 8 a3 3 0 0 0 4 4 l7 -7' },
+  text: { label: 'Texto', path: '', text: 'Aa' },
+  pencil: { label: 'Editar', path: 'M4 20 l4 -1 11 -11 -3 -3 L5 16 Z M16 5 l3 3' }
 }
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
@@ -56,7 +61,12 @@ export function Icon({ name, size = 16, ...rest }: IconProps) {
       focusable="false"
       {...rest}
     >
-      <path d={meta.path} />
+      {meta.path && <path d={meta.path} />}
+      {meta.text && (
+        <text x="12" y="16.5" textAnchor="middle" fontSize="11" fontFamily="Georgia, serif" fill="currentColor" stroke="none">
+          {meta.text}
+        </text>
+      )}
     </svg>
   )
 }

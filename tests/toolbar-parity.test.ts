@@ -12,21 +12,37 @@ function toolbarMarkup(): string {
 }
 
 describe('toolbar visual parity', () => {
-  it('renders eight compact tool buttons', () => {
-    const buttons = toolbarMarkup().match(/<button[^>]*>/g) ?? []
-    expect(buttons).toHaveLength(8)
-  })
-
-  it('exposes duplicate, delete and reset-view actions', () => {
+  it('renders the eight icons in the same order as the reference', () => {
     const html = toolbarMarkup()
-    expect(html).toContain('aria-label="Duplicar selecionado"')
-    expect(html).toContain('aria-label="Excluir selecionado"')
-    expect(html).toContain('aria-label="Restaurar zoom"')
+    const labels = [...html.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map((m) => m[1])
+    expect(labels).toEqual([
+      'Selecionar',
+      'Criar terminal',
+      'Criar nota',
+      'Conectar nós',
+      'Criar terminal em diretório',
+      'Criar portal',
+      'Renomear selecionado',
+      'Editar selecionado'
+    ])
   })
 
-  it('wires the new actions to the existing store capabilities', () => {
-    expect(source).toContain('duplicateNode(current, store.workspace.nodes)')
-    expect(source).toContain('store.removeNode(selectedId)')
-    expect(source).toContain("setViewport({ x: 0, y: 0, zoom: 1 })")
+  it('uses paperclip, folder, text and pencil icons', () => {
+    for (const name of ['paperclip', 'folder', 'text', 'pencil']) {
+      expect(source).toContain(`name="${name}"`)
+    }
+  })
+
+  it('keeps connect active state and dispatches rename/edit intents', () => {
+    expect(source).toContain('demaestro:rename-node')
+    expect(source).toContain('demaestro:edit-node')
+    expect(source).toContain('connectFrom ?')
+  })
+
+  it('no longer duplicates context actions in the main bar', () => {
+    const html = toolbarMarkup()
+    expect(html).not.toContain('aria-label="Duplicar selecionado"')
+    expect(html).not.toContain('aria-label="Excluir selecionado"')
+    expect(html).not.toContain('aria-label="Restaurar zoom"')
   })
 })

@@ -4,6 +4,7 @@ import { FitAddon } from '@xterm/addon-fit'
 import { WebglAddon } from '@xterm/addon-webgl'
 import '@xterm/xterm/css/xterm.css'
 import { api } from '../api'
+import { useWorkspace } from '../store'
 import { NodeShell } from './NodeShell'
 import { Icon } from './Icons'
 import { terminalOptions } from './terminalTheme'
@@ -45,8 +46,12 @@ export function TerminalNode({ node }: { node: TNode | any }) {
     const handleWin = (e: Event) => {
       term.write((e as CustomEvent).detail as string)
     }
+    const handleEdit = () => {
+      if (useWorkspace.getState().selectedId === id) term.focus()
+    }
     container.addEventListener('demaestro-data', handleDom)
     window.addEventListener('demaestro-data:' + id, handleWin)
+    window.addEventListener('demaestro:edit-node', handleEdit)
 
     const resizeObserver = new ResizeObserver(() => {
       try {
@@ -62,6 +67,7 @@ export function TerminalNode({ node }: { node: TNode | any }) {
       dataDisposable.dispose()
       container.removeEventListener('demaestro-data', handleDom)
       window.removeEventListener('demaestro-data:' + id, handleWin)
+      window.removeEventListener('demaestro:edit-node', handleEdit)
       resizeObserver.disconnect()
       term.dispose()
       void api.ptyKill(id)
