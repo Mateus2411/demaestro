@@ -24,7 +24,9 @@ const bridge = {
   busPreload: () => ipcRenderer.invoke('bus:preload'),
   busPublish: (input: unknown) => ipcRenderer.invoke('bus:publish', input),
   busSubscribe: (input: unknown) => ipcRenderer.invoke('bus:subscribe', input),
-  onBusMessage: (cb: AnyFn) => listener('bus:message', cb)
+  onBusMessage: (cb: AnyFn) => listener('bus:message', cb),
+  pageAttach: (portalId: string, webContentsId: number) => ipcRenderer.invoke('page:attach', portalId, webContentsId),
+  pageDetach: (portalId: string) => ipcRenderer.invoke('page:detach', portalId)
 }
 
 contextBridge.exposeInMainWorld('demaestro', bridge)

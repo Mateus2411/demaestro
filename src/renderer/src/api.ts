@@ -17,6 +17,8 @@ interface Bridge {
   busPublish(input: BusPublishInput): Promise<BusMessage | null>
   busSubscribe(input: { origin: string; channel: string }): Promise<boolean>
   onBusMessage(cb: (m: BusMessage) => void): () => void
+  pageAttach(portalId: string, webContentsId: number): Promise<boolean>
+  pageDetach(portalId: string): Promise<void>
 }
 
 const bridge = (window as unknown as { demaestro: Bridge }).demaestro
@@ -37,5 +39,7 @@ export const api: Bridge = {
   busPreload: () => bridge.busPreload(),
   busPublish: (input) => bridge.busPublish(input),
   busSubscribe: (input) => bridge.busSubscribe(input),
-  onBusMessage: (cb) => bridge.onBusMessage(cb)
+  onBusMessage: (cb) => bridge.onBusMessage(cb),
+  pageAttach: (portalId, webContentsId) => bridge.pageAttach(portalId, webContentsId),
+  pageDetach: (portalId) => bridge.pageDetach(portalId)
 }

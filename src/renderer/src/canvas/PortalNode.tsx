@@ -3,6 +3,7 @@ import { NodeShell } from './NodeShell'
 import { useWorkspace } from '../store'
 import { api } from '../api'
 import { portals, shouldDeliver } from './portalRegistry'
+import { registerPortalPage } from './portalPageBridge'
 import { Icon } from './Icons'
 import type { BusMessage, CanvasNode, PortalNode as PortalNodeType } from '@shared/types'
 
@@ -59,6 +60,7 @@ export function PortalNode({ node }: { node: CanvasNode }) {
     const sendInit = () => {
       try { view.send?.('demaestro:init', portal.id) } catch { /* ignore */ }
     }
+    const detachPage = registerPortalPage(api, portal.id, view)
     sendInit()
     view.addEventListener?.('dom-ready', sendInit)
 
@@ -103,6 +105,7 @@ export function PortalNode({ node }: { node: CanvasNode }) {
     view.addEventListener?.('ipc-message', onIpc)
 
     return () => {
+      detachPage()
       view.removeEventListener?.('dom-ready', sendInit)
       view.removeEventListener?.('ipc-message', onIpc)
     }
