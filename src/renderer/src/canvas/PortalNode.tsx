@@ -15,6 +15,7 @@ export function PortalNode({ node }: { node: CanvasNode }) {
   const portal = node as PortalNodeType
   const webviewRef = useRef<any>(null)
   const subscriptionsRef = useRef<Set<string>>(new Set())
+  const subscribeTokens = useRef<Map<string, number>>(new Map())
   const [address, setAddress] = useState(portal.url)
   const [busPreload, setBusPreload] = useState('')
 
@@ -53,7 +54,7 @@ export function PortalNode({ node }: { node: CanvasNode }) {
 
   useEffect(() => {
     const view = webviewRef.current
-    if (!view) return
+    if (!busPreload || !view) return
 
     const sendInit = () => {
       try { view.send?.('demaestro:init', portal.id) } catch { /* ignore */ }
@@ -86,12 +87,17 @@ export function PortalNode({ node }: { node: CanvasNode }) {
         })
       } else if (event.channel === 'demaestro:subscribe') {
         if (channel) {
+          const token = (subscribeTokens.current.get(channel) ?? 0) + 1
+          subscribeTokens.current.set(channel, token)
           void api.busSubscribe({ origin, channel }).then((allowed) => {
-            if (allowed) subscriptionsRef.current.add(channel)
+            if (allowed && subscribeTokens.current.get(channel) === token) subscriptionsRef.current.add(channel)
           }).catch(() => {})
         }
       } else if (event.channel === 'demaestro:unsubscribe') {
-        if (channel) subscriptionsRef.current.delete(channel)
+        if (channel) {
+          subscribeTokens.current.set(channel, (subscribeTokens.current.get(channel) ?? 0) + 1)
+          subscriptionsRef.current.delete(channel)
+        }
       }
     }
     view.addEventListener?.('ipc-message', onIpc)
@@ -100,7 +106,7 @@ export function PortalNode({ node }: { node: CanvasNode }) {
       view.removeEventListener?.('dom-ready', sendInit)
       view.removeEventListener?.('ipc-message', onIpc)
     }
-  }, [portal.id])
+  }, [portal.id, busPreload])
 
   useEffect(() => {
     setAddress(portal.url)
@@ -130,13 +136,15 @@ export function PortalNode({ node }: { node: CanvasNode }) {
           />
         </form>
       </div>
-      <webview
-        ref={webviewRef}
-        className="portal-webview"
-        src={busPreload ? portal.url : 'about:blank'}
-        preload={busPreload}
-        allowpopups={false}
-      />
+      {busPreload && (
+        <webview
+          ref={webviewRef}
+          className="portal-webview"
+          src={portal.url}
+          preload={busPreload}
+          allowpopups={false}
+        />
+      )}
     </NodeShell>
   )
 }

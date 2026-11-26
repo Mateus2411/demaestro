@@ -12,3 +12,19 @@ export function shouldNotifyPage(
   if (name) return msg.channel === name
   return Boolean(msg.channel && subscriptions.has(msg.channel))
 }
+
+export function addChannel(refs: Map<string, number>, name: string): boolean {
+  const count = refs.get(name) ?? 0
+  refs.set(name, count + 1)
+  return count === 0
+}
+
+export function removeChannel(refs: Map<string, number>, name: string): boolean {
+  const count = refs.get(name) ?? 0
+  if (count <= 1) {
+    refs.delete(name)
+    return true
+  }
+  refs.set(name, count - 1)
+  return false
+}

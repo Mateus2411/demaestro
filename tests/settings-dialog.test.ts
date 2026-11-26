@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { SettingsDialog } from '../src/renderer/src/canvas/SettingsDialog'
+import { PRESETS, PRESET_IDS } from '../src/shared/types'
 
 describe('settings dialog', () => {
   it('exposes every settings group with accessible controls', () => {
@@ -21,5 +22,10 @@ describe('settings dialog', () => {
 
   it('renders nothing when closed', () => {
     expect(renderToStaticMarkup(createElement(SettingsDialog, { open: false, onClose: () => {} }))).toBe('')
+  })
+
+  it('renders localized preset labels', () => {
+    const html = renderToStaticMarkup(createElement(SettingsDialog, { open: true, onClose: () => {} }))
+    for (const id of PRESET_IDS) expect(html).toContain(PRESETS[id].label)
   })
 })

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { PRESETS, PRESET_IDS } from '@shared/types'
 import type { PresetId, ThemeMode } from '@shared/types'
 import { useSettings } from '../settings'
+import { boundedNumber } from '@shared/settings'
 
 interface SettingsDialogProps {
   open: boolean
@@ -19,15 +20,29 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [timeout, setTimeoutValue] = useState(String(settings.busReplyTimeout))
   const themeRef = useRef<HTMLSelectElement | null>(null)
 
+  const commitNumber = (value: string, min: number, max: number, key: 'terminalFontSize' | 'busReplyTimeout') => {
+    if (!value.trim()) return
+    setSettings({ [key]: boundedNumber(value, min, max, settings[key]) })
+  }
+
+  const closeDialog = () => {
+    commitNumber(fontSize, 10, 20, 'terminalFontSize')
+    commitNumber(timeout, 100, 60000, 'busReplyTimeout')
+    onClose()
+  }
+
+  const closeRef = useRef(closeDialog)
+  closeRef.current = closeDialog
+
   useEffect(() => {
     if (!open) return
     themeRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') closeRef.current()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, onClose])
+  }, [open])
 
   useEffect(() => {
     setFontSize(String(settings.terminalFontSize))
@@ -36,14 +51,12 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
 
   if (!open) return null
 
-  const commitNumber = (value: string, min: number, max: number, key: 'terminalFontSize' | 'busReplyTimeout') => {
-    const n = Number(value)
-    if (!value.trim() || !Number.isFinite(n)) return
-    setSettings({ [key]: Math.min(max, Math.max(min, Math.round(n))) })
+  const commitOnBlur = (value: string, min: number, max: number, key: 'terminalFontSize' | 'busReplyTimeout') => {
+    if (value.trim()) setSettings({ [key]: boundedNumber(value, min, max, settings[key]) })
   }
 
   return (
-    <div className="dialog-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+    <div className="dialog-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialog() }}>
       <section className="settings-dialog dialog" role="dialog" aria-modal="true" aria-label="Configurações">
         <h2 className="dialog-title">Configurações</h2>
 
@@ -91,7 +104,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               max={20}
               value={fontSize}
               onChange={(event) => setFontSize(event.target.value)}
-              onBlur={(event) => commitNumber(event.target.value, 10, 20, 'terminalFontSize')}
+              onBlur={(event) => commitOnBlur(event.target.value, 10, 20, 'terminalFontSize')}
             />
           </div>
           <div className="settings-row">
@@ -138,13 +151,13 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               max={60000}
               value={timeout}
               onChange={(event) => setTimeoutValue(event.target.value)}
-              onBlur={(event) => commitNumber(event.target.value, 100, 60000, 'busReplyTimeout')}
+              onBlur={(event) => commitOnBlur(event.target.value, 100, 60000, 'busReplyTimeout')}
             />
           </div>
         </div>
 
         <div className="dialog-actions">
-          <button type="button" className="btn-primary" onClick={onClose}>Fechar</button>
+          <button type="button" className="btn-primary" onClick={closeDialog}>Fechar</button>
         </div>
       </section>
     </div>

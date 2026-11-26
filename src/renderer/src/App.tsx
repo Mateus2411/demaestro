@@ -12,6 +12,7 @@ import { Minimap } from './canvas/Minimap'
 import { SettingsDialog } from './canvas/SettingsDialog'
 import { portals } from './canvas/portalRegistry'
 import { originAllowed } from '@shared/origins'
+import { isSettingsShortcut } from '@shared/shortcuts'
 import { createCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
 import { handlePortal } from './cliHandlers/portals'
@@ -58,11 +59,15 @@ export default function App() {
     })
     applyTheme(useSettings.getState().settings)
     let settingsTimer: ReturnType<typeof setTimeout> | undefined
+    let settingsDirty = false
     const saveSettings = () => {
+      if (!settingsDirty) return
+      settingsDirty = false
       void api.saveSettings(useSettings.getState().settings).catch(() => {})
     }
     const offSettings = useSettings.subscribe((state, previous) => {
       if (state.settings === previous.settings) return
+      settingsDirty = true
       applyTheme(state.settings)
       clearTimeout(settingsTimer)
       settingsTimer = setTimeout(saveSettings, 200)
@@ -105,12 +110,14 @@ export default function App() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       const store = useWorkspace.getState()
-      const target = event.target as HTMLElement | null
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
-      if (event.ctrlKey && event.key === ',') {
+      if (isSettingsShortcut(event)) {
         event.preventDefault()
         setSettingsOpen((open) => !open)
-      } else if (event.key === 'Delete' || event.key === 'Backspace') {
+        return
+      }
+      const target = event.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
+      if (event.key === 'Delete' || event.key === 'Backspace') {
         if (!store.selectedId) return
         event.preventDefault()
         store.removeNode(store.selectedId)

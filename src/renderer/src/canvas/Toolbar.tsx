@@ -95,11 +95,13 @@ export function Toolbar() {
       >
         <Icon name="pencil" />
       </button>
-      <NewTerminalDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        onCreate={(o: TerminalOptions) => createNode('terminal', { title: o.title, preset: o.preset, cwd: o.cwd })}
-      />
+      {dialogOpen && (
+        <NewTerminalDialog
+          open
+          onClose={() => setDialogOpen(false)}
+          onCreate={(o: TerminalOptions) => createNode('terminal', { title: o.title, preset: o.preset, cwd: o.cwd })}
+        />
+      )}
     </div>
   )
 }

@@ -253,7 +253,10 @@ export function printResult(command, args, data) {
 
   if (command === 'inbox' && Array.isArray(data)) {
     for (const m of data) {
-      const when = new Date(Number(m.ts)).toLocaleTimeString('pt-BR');
+      const ts = Number(m.ts);
+      const when = Number.isFinite(ts) && ts > 0
+        ? new Date(ts).toLocaleTimeString('pt-BR')
+        : '--:--:--';
       console.log(`${m.id}  ${when}  ${m.from} -> ${m.to}: ${m.text}`);
     }
     return;

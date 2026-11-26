@@ -92,4 +92,12 @@ describe('printResult', () => {
     expect(out).toContain('oi');
     log.mockRestore();
   });
+
+  it('does not print Invalid Date for a malformed timestamp', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    printResult('inbox', {}, [{ id: 'abc', from: 'web', to: 'self', text: 'oi', ts: 'x' }]);
+    const out = log.mock.calls.map((call) => String(call[0])).join('\n');
+    expect(out).not.toContain('Invalid Date');
+    log.mockRestore();
+  });
 });
