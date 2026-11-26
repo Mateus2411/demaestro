@@ -2,6 +2,11 @@ export function isSettingsShortcut(event: { ctrlKey?: boolean; key?: string }): 
   return Boolean(event.ctrlKey && event.key === ',')
 }
 
+/** F2 starts inline rename of the selected node. */
+export function isRenameShortcut(event: { key?: string }): boolean {
+  return event.key === 'F2'
+}
+
 const TEXT_ENTRY_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'WEBVIEW'])
 
 /** Space is the canvas pan modifier, except while typing or inside a web page. */
