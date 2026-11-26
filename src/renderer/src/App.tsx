@@ -116,7 +116,7 @@ export default function App() {
         return
       }
       const target = event.target as HTMLElement | null
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
+      if (target && (['INPUT', 'TEXTAREA', 'SELECT', 'WEBVIEW'].includes(target.tagName) || target.isContentEditable)) return
       if (event.key === 'Delete' || event.key === 'Backspace') {
         if (!store.selectedId) return
         event.preventDefault()

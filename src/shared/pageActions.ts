@@ -26,7 +26,7 @@ export interface PageRunResult {
 }
 
 const ACTIONS: PageActionName[] = ['snapshot', 'find', 'click', 'fill', 'press']
-const KEYS = ['Enter']
+const KEYS = ['Enter', 'Space']
 
 function trimmed(value: unknown, maxLength: number): string | null {
   if (typeof value !== 'string') return null
@@ -83,9 +83,16 @@ export function normalizePageAction(raw: unknown): PageActionRequest | null {
     return req
   }
 
+  if (action === 'press') {
+    if (typeof value.text !== 'string' || value.text.length > PAGE_LIMITS.text) return null
+    const key = value.text === ' ' || value.text.trim().toLowerCase() === 'space' ? 'Space' : value.text.trim()
+    if (!KEYS.includes(key)) return null
+    req.text = key
+    return req
+  }
+
   const text = trimmed(value.text, PAGE_LIMITS.text)
   if (!text) return null
-  if (action === 'press' && !KEYS.includes(text)) return null
   req.text = text
   return req
 }
@@ -130,18 +137,45 @@ const setValue = (el, value) => {
     el.dispatchEvent(new InputEvent('input', { bubbles: true, data: value, inputType: 'insertText' }))
   }
 }
+const insertSpace = (el) => {
+  if (el.isContentEditable) {
+    el.textContent = (el.textContent || '') + ' '
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, data: ' ', inputType: 'insertText' }))
+    return
+  }
+  const proto = el instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype
+  if (!proto) return
+  const setter = Object.getOwnPropertyDescriptor(proto, 'value') && Object.getOwnPropertyDescriptor(proto, 'value').set
+  if (setter) setter.call(el, (el.value || '') + ' ')
+  el.dispatchEvent(new InputEvent('input', { bubbles: true, data: ' ', inputType: 'insertText' }))
+  el.dispatchEvent(new Event('change', { bubbles: true }))
+}
 const pressKey = (el, key) => {
-  const options = { key, code: key === 'Enter' ? 'Enter' : key, bubbles: true, cancelable: true }
+  const space = key === 'Space'
+  const options = {
+    key: space ? ' ' : 'Enter',
+    code: space ? 'Space' : 'Enter',
+    keyCode: space ? 32 : 13,
+    charCode: space ? 32 : 13,
+    bubbles: true,
+    cancelable: true
+  }
   el.dispatchEvent(new KeyboardEvent('keydown', options))
   el.dispatchEvent(new KeyboardEvent('keypress', options))
   el.dispatchEvent(new KeyboardEvent('keyup', options))
-  if (key === 'Enter') {
-    const form = el.form || (typeof el.closest === 'function' ? el.closest('form') : null)
-    if (form && typeof form.requestSubmit === 'function') form.requestSubmit()
-    else if (form) {
-      const submit = form.querySelector('button[type="submit"], input[type="submit"]')
-      if (submit) submit.click()
-    }
+  if (space) {
+    const tag = String(el.tagName || '').toUpperCase()
+    const type = String(el.type || '').toLowerCase()
+    const nonTextInput = ['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color']
+    if (el.isContentEditable || tag === 'TEXTAREA' || (tag === 'INPUT' && !nonTextInput.includes(type))) insertSpace(el)
+    else if (tag === 'BUTTON' || tag === 'SELECT' || tag === 'INPUT' || el.getAttribute?.('role') === 'button') el.click()
+    return
+  }
+  const form = el.form || (typeof el.closest === 'function' ? el.closest('form') : null)
+  if (form && typeof form.requestSubmit === 'function') form.requestSubmit()
+  else if (form) {
+    const submit = form.querySelector('button[type="submit"], input[type="submit"]')
+    if (submit) submit.click()
   }
 }
 const state = (el) => ({ target: el ? describe(el) : null, url: location.href, title: document.title })

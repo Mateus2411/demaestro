@@ -77,10 +77,70 @@ describe('pageActions', () => {
     expect(find).toContain('isContainer')
   })
 
-  it('only accepts Enter for press', () => {
+  it('accepts Enter and Space for press, and nothing else', () => {
     expect(normalizePageAction({ action: 'press', portalId: 'p1', selector: '#q', text: 'Enter' })).not.toBeNull()
+    expect(normalizePageAction({ action: 'press', portalId: 'p1', selector: '#q', text: 'Space' })).toMatchObject({ text: 'Space' })
+    expect(normalizePageAction({ action: 'press', portalId: 'p1', selector: '#q', text: ' ' })).toMatchObject({ text: 'Space' })
     expect(normalizePageAction({ action: 'press', portalId: 'p1', selector: '#q', text: 'Tab' })).toBeNull()
     expect(normalizePageAction({ action: 'press', portalId: 'p1', selector: '#q', text: 'Escape' })).toBeNull()
+  })
+
+  it('inserts a real space into editable targets and activates buttons', () => {
+    const script = buildPageScript({ portalId: 'p1', action: 'press', selector: '#q', text: 'Space' })
+    expect(script).toContain("' '")
+    expect(script).toContain('inputType: \'insertText\'')
+    expect(script).toContain('.click()')
+
+    class FakeTextArea {
+      private _value = 'abc'
+      get value() { return this._value }
+      set value(next: string) { this._value = next }
+      tagName = 'TEXTAREA'
+      type = 'textarea'
+      id = 'q'
+      innerText = 'abc'
+      className = ''
+      parentElement = null
+      isContentEditable = false
+      events: { type: string; data?: string }[] = []
+      dispatchEvent(event: { type: string; data?: string }) { this.events.push(event); return true }
+      getAttribute() { return null }
+      closest() { return null }
+    }
+    class FakeKeyboardEvent {
+      type: string
+      data?: string
+      constructor(type: string, options: { data?: string }) { this.type = type; this.data = options.data }
+    }
+    const el = new FakeTextArea()
+    const run = new Function(
+      'document', 'location', 'HTMLInputElement', 'HTMLTextAreaElement', 'InputEvent', 'Event', 'KeyboardEvent',
+      'return ' + script
+    )
+    const result = run(
+      { querySelectorAll: () => [el], title: 'Teste' },
+      { href: 'https://exemplo.test' },
+      class {}, FakeTextArea,
+      FakeKeyboardEvent, FakeKeyboardEvent, FakeKeyboardEvent
+    )
+    expect(result.error).toBeUndefined()
+    expect(el.value).toBe('abc ')
+    expect(el.events.map((e) => e.type)).toContain('input')
+    expect(el.events.some((e) => e.type === 'input' && e.data === ' ')).toBe(true)
+
+    const button = {
+      tagName: 'BUTTON', type: 'button', id: 'ok', className: '', innerText: 'OK',
+      parentElement: null, isContentEditable: false, clicks: 0,
+      dispatchEvent() { return true }, getAttribute() { return null }, closest() { return null },
+      click() { this.clicks++ }
+    }
+    const runButton = new Function('document', 'location', 'KeyboardEvent', 'return ' + script)
+    const buttonResult = runButton(
+      { querySelectorAll: () => [button], title: 'Teste' },
+      { href: 'https://exemplo.test' }, FakeKeyboardEvent
+    )
+    expect(buttonResult.error).toBeUndefined()
+    expect(button.clicks).toBe(1)
   })
 
   it('generates syntactically valid scripts for every action', () => {

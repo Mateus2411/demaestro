@@ -3,6 +3,7 @@ import { useWorkspace } from '../store'
 import { clampZoom } from './geometry'
 import { effectiveGridOpacity } from './visualMath'
 import { useSettings } from '../settings'
+import { shouldCaptureCanvasSpace } from '@shared/shortcuts'
 import { nodeComponent } from './nodeRegistry'
 import Connections from './Connections'
 
@@ -21,7 +22,7 @@ export function Canvas() {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
+      if (e.code === 'Space' && shouldCaptureCanvasSpace(e.target)) {
         e.preventDefault()
         setSpacePressed(true)
       }
