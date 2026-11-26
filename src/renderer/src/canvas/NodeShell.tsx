@@ -3,7 +3,7 @@ import { useWorkspace } from '../store'
 import { snapFrame } from './geometry'
 import { Icon } from './Icons'
 import type { CanvasNode, NodeType } from '@shared/types'
-import { normalizeNodeTitle } from '@shared/nodeNames'
+import { NODE_TITLE_MAX, normalizeNodeTitle } from '@shared/nodeNames'
 import { MIN_NODE_H, MIN_NODE_W } from '@shared/types'
 
 interface NodeShellProps {
@@ -153,7 +153,7 @@ export function NodeShell({ node, children }: NodeShellProps) {
             className="node-title-input"
             value={titleDraft}
             list="demaestro-node-names"
-            maxLength={80}
+            maxLength={NODE_TITLE_MAX}
             onChange={(e) => setTitleDraft(e.target.value)}
             onBlur={commitTitle}
             onKeyDown={(e) => {

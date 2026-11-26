@@ -29,7 +29,7 @@ describe('node rename UI', () => {
   it('uses the shared suggestion list and a bounded inline title field', () => {
     const shell = source('canvas/NodeShell.tsx')
     expect(shell).toContain('list="demaestro-node-names"')
-    expect(shell).toContain('maxLength={80}')
+    expect(shell).toContain('maxLength={NODE_TITLE_MAX}')
     expect(shell).toContain('normalizeNodeTitle(titleDraft)')
   })
 })
