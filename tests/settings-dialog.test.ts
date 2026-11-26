@@ -8,9 +8,12 @@ describe('settings dialog', () => {
   it('exposes every settings group with accessible controls', () => {
     const html = renderToStaticMarkup(createElement(SettingsDialog, { open: true, onClose: () => {} }))
     for (const label of ['Tema', 'Mostrar grade', 'Tamanho da fonte do terminal',
-      'Preset padrão', 'Bus de mensagens', 'Origens permitidas', 'Timeout de resposta']) {
+      'Preset padrão', 'Bus de mensagens', 'Origens permitidas', 'Timeout de resposta',
+      'Controle de portal', 'Permitir controle de portais', 'Timeout de ação']) {
       expect(html).toContain(label)
     }
+    expect(html).toContain('id="settings-page-control"')
+    expect(html).toContain('id="settings-page-timeout"')
     expect(html).toContain('role="dialog"')
     expect(html).toContain('aria-modal="true"')
   })

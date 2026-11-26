@@ -18,9 +18,12 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const setSettings = useSettings((s) => s.setSettings)
   const [fontSize, setFontSize] = useState(String(settings.terminalFontSize))
   const [timeout, setTimeoutValue] = useState(String(settings.busReplyTimeout))
+  const [pageTimeout, setPageTimeout] = useState(String(settings.pageActionTimeout))
   const themeRef = useRef<HTMLSelectElement | null>(null)
 
-  const commitNumber = (value: string, min: number, max: number, key: 'terminalFontSize' | 'busReplyTimeout') => {
+  type NumberKey = 'terminalFontSize' | 'busReplyTimeout' | 'pageActionTimeout'
+
+  const commitNumber = (value: string, min: number, max: number, key: NumberKey) => {
     if (!value.trim()) return
     setSettings({ [key]: boundedNumber(value, min, max, settings[key]) })
   }
@@ -28,6 +31,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const closeDialog = () => {
     commitNumber(fontSize, 10, 20, 'terminalFontSize')
     commitNumber(timeout, 100, 60000, 'busReplyTimeout')
+    commitNumber(pageTimeout, 500, 30000, 'pageActionTimeout')
     onClose()
   }
 
@@ -47,11 +51,12 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   useEffect(() => {
     setFontSize(String(settings.terminalFontSize))
     setTimeoutValue(String(settings.busReplyTimeout))
-  }, [settings.terminalFontSize, settings.busReplyTimeout])
+    setPageTimeout(String(settings.pageActionTimeout))
+  }, [settings.terminalFontSize, settings.busReplyTimeout, settings.pageActionTimeout])
 
   if (!open) return null
 
-  const commitOnBlur = (value: string, min: number, max: number, key: 'terminalFontSize' | 'busReplyTimeout') => {
+  const commitOnBlur = (value: string, min: number, max: number, key: NumberKey) => {
     if (value.trim()) setSettings({ [key]: boundedNumber(value, min, max, settings[key]) })
   }
 
@@ -152,6 +157,32 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               value={timeout}
               onChange={(event) => setTimeoutValue(event.target.value)}
               onBlur={(event) => commitOnBlur(event.target.value, 100, 60000, 'busReplyTimeout')}
+            />
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <h3 className="settings-section-title">Controle de portal</h3>
+          <div className="settings-row">
+            <label htmlFor="settings-page-control">Permitir controle de portais</label>
+            <input
+              id="settings-page-control"
+              type="checkbox"
+              checked={settings.pageControlEnabled}
+              onChange={(event) => setSettings({ pageControlEnabled: event.target.checked })}
+            />
+          </div>
+          <div className="settings-row">
+            <label htmlFor="settings-page-timeout">Timeout de ação</label>
+            <input
+              id="settings-page-timeout"
+              className="dialog-input"
+              type="number"
+              min={500}
+              max={30000}
+              value={pageTimeout}
+              onChange={(event) => setPageTimeout(event.target.value)}
+              onBlur={(event) => commitOnBlur(event.target.value, 500, 30000, 'pageActionTimeout')}
             />
           </div>
         </div>

@@ -31,7 +31,7 @@ omaestri note create "Spec" --stack Design --content "texto"
 omaestri portal create https://example.com --title "Docs"
 ```
 
-Use `omaestri <comando> --help` para ver as opções de cada comando. `Ctrl+,` abre/fecha as configurações gerais (tema, grade, fonte do terminal, preset padrão, bus, origens permitidas e timeout de resposta).
+Use `omaestri <comando> --help` para ver as opções de cada comando. `Ctrl+,` abre/fecha as configurações gerais (tema, grade, fonte do terminal, preset padrão, bus, origens permitidas, timeout de resposta e controle de portais).
 
 ## Comunicação entre terminais e portais
 
@@ -56,6 +56,23 @@ parar() // remove a inscrição no canal
 ```
 
 As origens permitidas são configuradas em Configurações (`Ctrl+,`), uma por linha. O padrão é `allowedOrigins: ['*']`, que aceita qualquer origem; use uma lista explícita como `https://exemplo.com` para restringir. Portais locais `file://` têm origem `null`; com uma allowlist explícita, inclua `null` na lista. O bus pode ser desativado em Configurações. `omaestri inbox` espera até o timeout configurado em Configurações (padrão 10 s); `--wait` sobrescreve esse valor. Inscrições e publicações de origens não permitidas são descartadas.
+
+## Controle de portais pelo terminal
+
+Um agente em um terminal pode inspecionar e manipular um portal aberto no canvas, em tempo real, com `omaestri page`. O alvo aceita id, nome/título ou prefixo, como `omaestri send`.
+
+```powershell
+omaestri page list
+omaestri page snapshot "Docs"
+omaestri page find "Docs" "preço"
+omaestri page click "Docs" "button.confirmar"
+omaestri page fill "Docs" "#busca" "termo"
+omaestri page press "Docs" "#busca" Enter
+```
+
+`snapshot` devolve título, URL, texto visível e listas de botões, links, campos e formulários; `find` devolve até 100 correspondências com seletor estável; `click`, `fill` e `press` devolvem o estado logo após a ação. Use `--json` para saída estruturada. `fill` usa o setter nativo e dispara eventos de `input`/`change`, funcionando em campos controlados por React/Vue; `press ... Enter` submete o formulário quando possível.
+
+As ações são pré-definidas — o terminal nunca envia código JavaScript arbitrário. A origem atual do webview é validada a cada comando contra `allowedOrigins` (com allowlist explícita, inclua `null` para páginas `file://`). `Ctrl+,` controla `Permitir controle de portais` e `Timeout de ação` (500–30000 ms, padrão 5 s). A v1 enxerga apenas o frame principal; iframes não são percorridos.
 
 ## Atalhos do canvas
 
