@@ -50,6 +50,35 @@ describe('parseArgv', () => {
       args: { id: 'abc', text: 'oi' }
     });
   });
+
+  it('parses page click with index', () => {
+    expect(parseArgv(['page', 'click', 'Portal1', '#ok', '--index', '1', '--json'])).toEqual({
+      command: 'page',
+      args: { action: 'click', target: 'Portal1', selector: '#ok', index: 1, json: true }
+    });
+  });
+
+  it('parses page snapshot and find with flags', () => {
+    expect(parseArgv(['page', 'snapshot', 'Docs', '--selector', 'main', '--max', '100'])).toEqual({
+      command: 'page',
+      args: { action: 'snapshot', target: 'Docs', selector: 'main', max: 100 }
+    });
+    expect(parseArgv(['page', 'find', 'Docs', 'preço'])).toEqual({
+      command: 'page',
+      args: { action: 'find', target: 'Docs', term: 'preço' }
+    });
+  });
+
+  it('parses page fill and press', () => {
+    expect(parseArgv(['page', 'fill', 'Docs', '#busca', 'termo'])).toEqual({
+      command: 'page',
+      args: { action: 'fill', target: 'Docs', selector: '#busca', text: 'termo' }
+    });
+    expect(parseArgv(['page', 'press', 'Docs', '#busca', 'Enter'])).toEqual({
+      command: 'page',
+      args: { action: 'press', target: 'Docs', selector: '#busca', text: 'Enter' }
+    });
+  });
 });
 
 describe('no connection', () => {
@@ -98,6 +127,29 @@ describe('printResult', () => {
     printResult('inbox', {}, [{ id: 'abc', from: 'web', to: 'self', text: 'oi', ts: 'x' }]);
     const out = log.mock.calls.map((call) => String(call[0])).join('\n');
     expect(out).not.toContain('Invalid Date');
+    log.mockRestore();
+  });
+
+  it('prints page results in Portuguese', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    printResult('page', {}, {
+      portal: { name: 'Docs' },
+      action: 'snapshot',
+      result: { title: 'Título', text: 'corpo' }
+    });
+    const out = log.mock.calls.map((call) => String(call[0])).join('\n');
+    expect(out).toContain('Docs');
+    expect(out).toContain('Título');
+    expect(out).toContain('corpo');
+    log.mockRestore();
+  });
+
+  it('prints page list as portals', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    printResult('page', { action: 'list' }, [{ id: 'p1', name: 'Docs', url: 'https://example.com' }]);
+    const out = log.mock.calls.map((call) => String(call[0])).join('\n');
+    expect(out).toContain('Docs');
+    expect(out).toContain('https://example.com');
     log.mockRestore();
   });
 });

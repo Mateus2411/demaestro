@@ -21,23 +21,23 @@ export function parseArgv(argv) {
       flags.json = true;
       continue;
     }
-    if (token === '--wait' || token === '--lines') {
+    if (token === '--wait' || token === '--lines' || token === '--index' || token === '--max') {
       const key = token.slice(2);
       flags[key] = toNumber(input[++i]);
       continue;
     }
-    if (token.startsWith('--wait=') || token.startsWith('--lines=')) {
+    if (token.startsWith('--wait=') || token.startsWith('--lines=') || token.startsWith('--index=') || token.startsWith('--max=')) {
       const eq = token.indexOf('=');
       const key = token.slice(2, eq);
       flags[key] = toNumber(token.slice(eq + 1));
       continue;
     }
-    if (token === '--title' || token === '--stack' || token === '--content' || token === '--append' || token === '--target') {
+    if (token === '--title' || token === '--stack' || token === '--content' || token === '--append' || token === '--target' || token === '--selector') {
       const key = token.slice(2);
       flags[key] = input[++i];
       continue;
     }
-    if (token.startsWith('--title=') || token.startsWith('--stack=') || token.startsWith('--content=') || token.startsWith('--append=') || token.startsWith('--target=')) {
+    if (token.startsWith('--title=') || token.startsWith('--stack=') || token.startsWith('--content=') || token.startsWith('--append=') || token.startsWith('--target=') || token.startsWith('--selector=')) {
       const eq = token.indexOf('=');
       const key = token.slice(2, eq);
       flags[key] = token.slice(eq + 1);
@@ -53,6 +53,9 @@ export function parseArgv(argv) {
   if (flags.json === true) args.json = true;
   if (flags.wait !== undefined) args.wait = flags.wait;
   if (flags.lines !== undefined) args.lines = flags.lines;
+  if (flags.index !== undefined) args.index = flags.index;
+  if (flags.max !== undefined) args.max = flags.max;
+  if (flags.selector !== undefined) args.selector = flags.selector;
   if (flags.title !== undefined) args.title = flags.title;
   if (flags.stack !== undefined) args.stack = flags.stack;
   if (flags.content !== undefined) args.content = flags.content;
@@ -105,6 +108,26 @@ export function parseArgv(argv) {
 
     case 'recall': {
       args.query = positionals.join(' ');
+      break;
+    }
+
+    case 'page': {
+      const action = positionals.shift() || 'list';
+      args.action = action;
+      if (action === 'list') break;
+      const target = flags.target !== undefined ? flags.target : positionals.shift();
+      if (target !== undefined) args.target = String(target);
+      if (action === 'find') {
+        const term = positionals.join(' ');
+        if (term) args.term = term;
+      } else if (action === 'snapshot') {
+        break;
+      } else {
+        const selector = positionals.shift();
+        if (selector !== undefined && args.selector === undefined) args.selector = selector;
+        const value = positionals.join(' ');
+        if (value && args.text === undefined) args.text = value;
+      }
       break;
     }
 
@@ -258,6 +281,34 @@ export function printResult(command, args, data) {
         ? new Date(ts).toLocaleTimeString('pt-BR')
         : '--:--:--';
       console.log(`${m.id}  ${when}  ${m.from} -> ${m.to}: ${m.text}`);
+    }
+    return;
+  }
+
+  if (command === 'page') {
+    if (Array.isArray(data)) {
+      for (const p of data) console.log(`  - ${p.name || p.id}: ${p.url || ''}`);
+      return;
+    }
+    const portal = data.portal || {};
+    console.log(`Portal: ${portal.name || portal.id || ''}`);
+    console.log(`Ação: ${data.action || ''}`);
+    const result = data.result && typeof data.result === 'object' ? data.result : {};
+    const labels = {
+      title: 'Título', url: 'URL', heading: 'Título principal', text: 'Texto',
+      error: 'Erro', target: 'Alvo', buttons: 'Botões', links: 'Links',
+      inputs: 'Campos', forms: 'Formulários'
+    };
+    if (Array.isArray(result.matches)) {
+      for (const m of result.matches) console.log(`  - ${m.tag || ''} ${m.selector || ''}: ${m.text || ''}`);
+      return;
+    }
+    for (const [key, value] of Object.entries(result)) {
+      if (value === undefined || value === null) continue;
+      const label = labels[key] || key;
+      if (Array.isArray(value)) console.log(`${label}: ${value.length}`);
+      else if (typeof value === 'object') console.log(`${label}: ${JSON.stringify(value)}`);
+      else console.log(`${label}: ${value}`);
     }
     return;
   }
