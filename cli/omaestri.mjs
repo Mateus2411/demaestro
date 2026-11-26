@@ -21,6 +21,10 @@ export function parseArgv(argv) {
       flags.json = true;
       continue;
     }
+    if (token === '--interrupt') {
+      flags.interrupt = true;
+      continue;
+    }
     if (token === '--wait' || token === '--lines' || token === '--index' || token === '--max') {
       const key = token.slice(2);
       flags[key] = toNumber(input[++i]);
@@ -51,6 +55,7 @@ export function parseArgv(argv) {
   const args = {};
 
   if (flags.json === true) args.json = true;
+  if (flags.interrupt === true) args.interrupt = true;
   if (flags.wait !== undefined) args.wait = flags.wait;
   if (flags.lines !== undefined) args.lines = flags.lines;
   if (flags.index !== undefined) args.index = flags.index;
@@ -70,6 +75,12 @@ export function parseArgv(argv) {
       const target = positionals.shift();
       if (target !== undefined) args.target = target;
       args.prompt = positionals.join(' ');
+      break;
+    }
+
+    case 'interrupt': {
+      const target = flags.target !== undefined ? flags.target : positionals.shift();
+      if (target !== undefined) args.target = String(target);
       break;
     }
 

@@ -50,6 +50,8 @@ export class CliBridge {
         if (!resolved.item) return { ok: false, error: resolved.error }
 
         const id = resolved.item.id
+        const interrupt = this.arg(req, 'interrupt')
+        if (interrupt === true || String(interrupt).toLowerCase() === 'true') this.pty.interrupt(id)
         const mark = this.pty.mark(id)
         this.pty.write(id, String(prompt) + '\r')
         const requestedWait = Number(this.arg(req, 'wait'))
@@ -64,7 +66,30 @@ export class CliBridge {
           if (idx >= 0 && idx < 40) out = out.slice(idx + String(prompt).length)
         }
         out = out.replace(/^[\r\n]+/, '')
+        if (!out.trim()) {
+          const status = this.pty.list().find((p: any) => p.id === id)?.status
+          if (status && status !== 'idle') {
+            return {
+              ok: false,
+              error: `terminal ocupado (${status}); interrompa com "omaestri interrupt ${id}" e reenvie`
+            }
+          }
+        }
         return { ok: true, data: out }
+      }
+
+      case 'interrupt': {
+        const target = this.arg(req, 'target') ?? this.arg(req, 'name') ?? this.arg(req, 'agent') ?? this.arg(req, 'alvo')
+        if (target === undefined || target === null || !String(target).trim()) {
+          return { ok: false, error: 'destinatário ausente' }
+        }
+        const renderer = await this.askRenderer('list', {})
+        const agents: AgentSummary[] = Array.isArray(renderer?.agents) ? renderer.agents : []
+        const resolved = this.resolveAgent(agents, String(target))
+        if (!resolved.item) return { ok: false, error: resolved.error }
+        return this.pty.interrupt(resolved.item.id)
+          ? { ok: true, data: { id: resolved.item.id, interrupted: true } }
+          : { ok: false, error: 'não foi possível interromper o terminal' }
       }
 
       case 'say': {

@@ -113,6 +113,18 @@ export class PtyManager extends EventEmitter {
     if (s && !s.exited) s.pty.write(data)
   }
 
+  /** Sends Ctrl+C to break a busy loop (spinner, command in progress). */
+  interrupt(id: string): boolean {
+    const s = this.sessions.get(id)
+    if (!s || s.exited) return false
+    try {
+      s.pty.write('\x03')
+      return true
+    } catch {
+      return false
+    }
+  }
+
   resize(id: string, cols: number, rows: number): void {
     const s = this.sessions.get(id)
     if (s && !s.exited) {

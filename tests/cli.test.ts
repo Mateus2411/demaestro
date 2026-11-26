@@ -2,6 +2,17 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { parseArgv, main, printResult } from '../cli/omaestri.mjs';
 
 describe('parseArgv', () => {
+  it('parses interrupt and ask --interrupt', () => {
+    expect(parseArgv(['interrupt', '475db1dc'])).toEqual({
+      command: 'interrupt',
+      args: { target: '475db1dc' }
+    });
+    expect(parseArgv(['ask', '475db1dc', 'oi', '--interrupt'])).toEqual({
+      command: 'ask',
+      args: { target: '475db1dc', prompt: 'oi', interrupt: true }
+    });
+  });
+
   it('parses ask with flags', () => {
     expect(parseArgv(['ask', 'B', 'hello world', '--wait', '1000', '--json'])).toEqual({
       command: 'ask',

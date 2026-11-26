@@ -46,6 +46,54 @@ describe('CliBridge', () => {
     expect(res.error).toContain('not found')
   })
 
+  it('ask reports a busy spinner instead of returning empty', async () => {
+    const pty = makePty({
+      list: vi.fn().mockReturnValue([{ id: 't1', status: 'running' }]),
+      mark: vi.fn().mockReturnValue(0),
+      since: vi.fn().mockReturnValue('Responda apenas com: hello world'),
+      waitForIdle: vi.fn().mockResolvedValue('')
+    })
+    const askRenderer = vi.fn().mockResolvedValue({
+      agents: [{ id: 't1', name: 'B', status: 'running', preset: 'opencode' }], notes: [], portals: []
+    })
+    const bridge = new CliBridge(pty as any, askRenderer, '1.0.0')
+    const res = await bridge.handle(baseReq('ask', { target: 'B', prompt: 'Responda apenas com: hello world' }))
+    expect(res.ok).toBe(false)
+    expect(res.error).toMatch(/ocupado/i)
+    expect(res.error).toContain('interrupt')
+  })
+
+  it('ask --interrupt stops the target before typing', async () => {
+    const pty = makePty({
+      list: vi.fn().mockReturnValue([{ id: 't1', status: 'idle' }]),
+      interrupt: vi.fn().mockReturnValue(true),
+      since: vi.fn().mockReturnValue('hello world')
+    })
+    const askRenderer = vi.fn().mockResolvedValue({
+      agents: [{ id: 't1', name: 'B', status: 'idle', preset: 'opencode' }], notes: [], portals: []
+    })
+    const bridge = new CliBridge(pty as any, askRenderer, '1.0.0')
+    const res = await bridge.handle(baseReq('ask', { target: 'B', prompt: 'oi', interrupt: true }))
+    expect(res.ok).toBe(true)
+    expect(pty.interrupt).toHaveBeenCalledWith('t1')
+    expect(pty.write).toHaveBeenCalledWith('t1', 'oi\r')
+  })
+
+  it('interrupt resolves an agent and sends Ctrl+C', async () => {
+    const pty = makePty({
+      list: vi.fn().mockReturnValue([{ id: '475db1dc-1234', status: 'running' }]),
+      interrupt: vi.fn().mockReturnValue(true)
+    })
+    const askRenderer = vi.fn().mockResolvedValue({
+      agents: [{ id: '475db1dc-1234', name: 'Outro', status: 'running', preset: 'opencode' }],
+      notes: [], portals: []
+    })
+    const bridge = new CliBridge(pty as any, askRenderer, '1.0.0')
+    const res = await bridge.handle(baseReq('interrupt', { target: '475d' }))
+    expect(res.ok).toBe(true)
+    expect(pty.interrupt).toHaveBeenCalledWith('475db1dc-1234')
+  })
+
   it('check returns tail', async () => {
     const pty = makePty({
       list: vi.fn().mockReturnValue([{ id: 't1', status: 'idle' }]),

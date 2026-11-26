@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { resolvePreset } from '../src/main/presets'
 import { PtyManager, PtyBuffer, stripAnsi } from '../src/main/pty'
 
@@ -31,5 +31,17 @@ describe('PtyManager', () => {
   it('instantiates', () => {
     const p = new PtyManager()
     expect(p.list()).toEqual([])
+  })
+
+  it('interrupts a live session with Ctrl+C', () => {
+    const manager = new PtyManager()
+    const write = vi.fn()
+    ;(manager as any).sessions.set('t1', {
+      id: 't1', pty: { write }, exited: false, status: 'running',
+      buffer: new PtyBuffer(), statusTimer: null, lastMark: 0, lastOutputAt: 0
+    })
+    expect(manager.interrupt('t1')).toBe(true)
+    expect(write).toHaveBeenCalledWith('\x03')
+    expect(manager.interrupt('missing')).toBe(false)
   })
 })
