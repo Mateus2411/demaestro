@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { NodeShell } from './NodeShell'
 import { useWorkspace } from '../store'
-import { portals } from './portalRegistry'
+import { api } from '../api'
+import { portals, shouldDeliver } from './portalRegistry'
 import { Icon } from './Icons'
-import type { CanvasNode, PortalNode as PortalNodeType } from '@shared/types'
+import type { BusMessage, CanvasNode, PortalNode as PortalNodeType } from '@shared/types'
 
 function normalizeUrl(url: string): string {
   if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return url
@@ -13,7 +14,22 @@ function normalizeUrl(url: string): string {
 export function PortalNode({ node }: { node: CanvasNode }) {
   const portal = node as PortalNodeType
   const webviewRef = useRef<any>(null)
+  const subscriptionsRef = useRef<Set<string>>(new Set())
   const [address, setAddress] = useState(portal.url)
+  const [busPreload, setBusPreload] = useState('')
+
+  useEffect(() => {
+    let alive = true
+    void api.busPreload().then((preload) => {
+      if (alive && preload) setBusPreload(preload)
+    }).catch(() => {})
+    return () => { alive = false }
+  }, [])
+
+  useEffect(() => {
+    if (!busPreload) return
+    try { webviewRef.current?.reload?.() } catch { /* ignore */ }
+  }, [busPreload])
 
   useEffect(() => {
     const api = {
@@ -30,10 +46,59 @@ export function PortalNode({ node }: { node: CanvasNode }) {
         const next = normalizeUrl(url)
         if (webviewRef.current) webviewRef.current.src = next
         setAddress(next)
+      },
+      accepts: (msg: BusMessage) => shouldDeliver(portal.id, subscriptionsRef.current, msg),
+      postMessage: (msg: BusMessage) => {
+        try { webviewRef.current?.send?.('demaestro:message', msg) } catch { /* ignore */ }
       }
     }
     portals.register(portal.id, api)
     return () => portals.unregister(portal.id)
+  }, [portal.id])
+
+  useEffect(() => {
+    const view = webviewRef.current
+    if (!view) return
+
+    const sendInit = () => {
+      try { view.send?.('demaestro:init', portal.id) } catch { /* ignore */ }
+    }
+    sendInit()
+    view.addEventListener?.('dom-ready', sendInit)
+
+    const onIpc = (event: { channel: string; args?: unknown[] }) => {
+      const payload = (event.args?.[0] ?? {}) as Record<string, unknown>
+      const channel = typeof payload.channel === 'string' ? payload.channel : ''
+      const origin = (() => {
+        try { return new URL(String(view.getURL?.() ?? '')).origin } catch { return '' }
+      })()
+
+      if (event.channel === 'demaestro:send') {
+        void api.busPublish({
+          from: portal.id,
+          to: channel,
+          text: String(payload.text ?? ''),
+          channel: channel || undefined,
+          origin
+        })
+      } else if (event.channel === 'demaestro:reply') {
+        void api.busPublish({
+          from: portal.id,
+          to: '',
+          text: String(payload.text ?? ''),
+          replyTo: String(payload.id ?? ''),
+          origin
+        })
+      } else if (event.channel === 'demaestro:subscribe') {
+        if (channel) subscriptionsRef.current.add(channel)
+      }
+    }
+    view.addEventListener?.('ipc-message', onIpc)
+
+    return () => {
+      view.removeEventListener?.('dom-ready', sendInit)
+      view.removeEventListener?.('ipc-message', onIpc)
+    }
   }, [portal.id])
 
   useEffect(() => {
@@ -68,6 +133,7 @@ export function PortalNode({ node }: { node: CanvasNode }) {
         ref={webviewRef}
         className="portal-webview"
         src={portal.url}
+        preload={busPreload}
         allowpopups={false}
       />
     </NodeShell>

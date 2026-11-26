@@ -10,6 +10,7 @@ import { EmptyState } from './canvas/EmptyState'
 import { ZoomControls } from './canvas/ZoomControls'
 import { Minimap } from './canvas/Minimap'
 import { SettingsDialog } from './canvas/SettingsDialog'
+import { portals } from './canvas/portalRegistry'
 import { createCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
 import { handlePortal } from './cliHandlers/portals'
@@ -63,6 +64,8 @@ export default function App() {
     const offStatus = api.onPtyStatus(({ id, status }) => {
       useWorkspace.getState().updateNode(id, { status })
     })
+
+    const offBus = api.onBusMessage((message) => portals.deliver(message))
 
     const offCli = api.onCliRequest(async ({ requestId, action, payload }) => {
       const store = useWorkspace.getState()
@@ -127,6 +130,7 @@ export default function App() {
       offData()
       offStatus()
       offCli()
+      offBus()
       offSettings()
       unsubscribe()
       window.removeEventListener('keydown', onKeyDown)

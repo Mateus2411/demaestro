@@ -1,4 +1,4 @@
-import type { AppSettings, CliResponse, PresetId, TerminalStatus, Workspace } from '@shared/types'
+import type { AppSettings, BusMessage, BusPublishInput, CliResponse, PresetId, TerminalStatus, Workspace } from '@shared/types'
 
 interface Bridge {
   loadWorkspace(): Promise<Workspace>
@@ -13,6 +13,9 @@ interface Bridge {
   onPtyStatus(cb: (e: { id: string; status: TerminalStatus }) => void): () => void
   onCliRequest(cb: (e: { requestId: string; action: string; payload: any }) => void): () => void
   sendCliResponse(e: CliResponse & { requestId: string }): void
+  busPreload(): Promise<string>
+  busPublish(input: BusPublishInput): Promise<BusMessage | null>
+  onBusMessage(cb: (m: BusMessage) => void): () => void
 }
 
 const bridge = (window as unknown as { demaestro: Bridge }).demaestro
@@ -29,5 +32,8 @@ export const api: Bridge = {
   onPtyData: (cb) => bridge.onPtyData(cb),
   onPtyStatus: (cb) => bridge.onPtyStatus(cb),
   onCliRequest: (cb) => bridge.onCliRequest(cb),
-  sendCliResponse: (e) => bridge.sendCliResponse(e)
+  sendCliResponse: (e) => bridge.sendCliResponse(e),
+  busPreload: () => bridge.busPreload(),
+  busPublish: (input) => bridge.busPublish(input),
+  onBusMessage: (cb) => bridge.onBusMessage(cb)
 }

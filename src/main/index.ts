@@ -1,7 +1,8 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { join } from 'path'
 import { randomBytes } from 'crypto'
-import type { AppSettings, CliRequest, TerminalStatus, Workspace } from '../shared/types'
+import { pathToFileURL } from 'url'
+import type { AppSettings, BusPublishInput, CliRequest, TerminalStatus, Workspace } from '../shared/types'
 import { DEFAULT_SETTINGS } from '../shared/types'
 import { normalizeSettings } from '../shared/settings'
 import { PtyManager } from './pty'
@@ -17,6 +18,7 @@ let server: { port: number; close(): void } | null = null
 let token = ''
 let settings: AppSettings = DEFAULT_SETTINGS
 const bus = new MessageBus()
+bus.on('message', (message) => sendToRenderer('bus:message', message))
 const pending = new Map<string, (value: any) => void>()
 
 function cliDir(): string {
@@ -25,6 +27,24 @@ function cliDir(): string {
 
 function sendToRenderer(channel: string, payload: unknown) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload)
+}
+
+function originAllowed(origin: string, allowed: string[]): boolean {
+  if (allowed.includes('*')) return true
+  let value: string
+  try {
+    value = new URL(origin).origin
+  } catch {
+    return false
+  }
+  return allowed.some((item) => {
+    if (item === '*') return true
+    try {
+      return new URL(item).origin === value
+    } catch {
+      return item === value
+    }
+  })
 }
 
 function askRenderer(action: string, payload: any): Promise<any> {
@@ -49,6 +69,24 @@ function registerIpc() {
   ipcMain.handle('settings:save', (_event, next: AppSettings) => {
     settings = normalizeSettings(next)
     saveSettings(settings)
+  })
+  ipcMain.handle('bus:preload', () => pathToFileURL(join(__dirname, '../preload/webview.js')).href)
+  ipcMain.handle('bus:publish', (_event, input: BusPublishInput) => {
+    if (!settings.busEnabled) return null
+    if (input?.origin && !originAllowed(String(input.origin), settings.allowedOrigins)) return null
+    const text = String(input?.text ?? '')
+    if (!text.trim()) return null
+    if (input?.replyTo) return bus.reply(String(input.replyTo), text)
+    try {
+      return bus.publish({
+        from: String(input?.from ?? 'web'),
+        to: String(input?.to ?? ''),
+        text,
+        channel: input?.channel ? String(input.channel) : undefined
+      })
+    } catch {
+      return null
+    }
   })
 
   ipcMain.handle('pty:create', (_event, o: { id: string; preset: any; cwd: string | null; cols: number; rows: number }) => {

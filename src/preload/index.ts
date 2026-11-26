@@ -20,7 +20,10 @@ const bridge = {
   onPtyData: (cb: AnyFn) => listener('pty:data', cb),
   onPtyStatus: (cb: AnyFn) => listener('pty:status', cb),
   onCliRequest: (cb: AnyFn) => listener('cli:request', cb),
-  sendCliResponse: (response: unknown) => ipcRenderer.send('cli:response', response)
+  sendCliResponse: (response: unknown) => ipcRenderer.send('cli:response', response),
+  busPreload: () => ipcRenderer.invoke('bus:preload'),
+  busPublish: (input: unknown) => ipcRenderer.invoke('bus:publish', input),
+  onBusMessage: (cb: AnyFn) => listener('bus:message', cb)
 }
 
 contextBridge.exposeInMainWorld('demaestro', bridge)

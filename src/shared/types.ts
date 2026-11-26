@@ -134,6 +134,15 @@ export interface BusMessage {
   ts: number
 }
 
+export interface BusPublishInput {
+  from: string
+  to: string
+  text: string
+  channel?: string
+  origin?: string
+  replyTo?: string
+}
+
 export interface CliRequest {
   token: string
   terminalId: string

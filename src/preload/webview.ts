@@ -1,0 +1,48 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import type { BusMessage } from '@shared/types'
+
+let nodeId = ''
+const subscriptions = new Set<string>()
+
+ipcRenderer.on('demaestro:init', (_event, id: unknown) => {
+  nodeId = typeof id === 'string' ? id : ''
+})
+
+const bridge = {
+  send(text: string, channel?: string) {
+    const target = typeof channel === 'string' && channel.trim() ? channel.trim() : ''
+    ipcRenderer.sendToHost('demaestro:send', {
+      from: nodeId,
+      to: target,
+      channel: target || undefined,
+      text: String(text ?? '')
+    })
+  },
+  reply(id: string, text: string) {
+    ipcRenderer.sendToHost('demaestro:reply', {
+      from: nodeId,
+      id: String(id ?? ''),
+      text: String(text ?? '')
+    })
+  },
+  onMessage(cb: (msg: BusMessage) => void, channel?: string) {
+    if (typeof channel === 'string' && channel.trim()) {
+      const name = channel.trim()
+      subscriptions.add(name)
+      ipcRenderer.sendToHost('demaestro:subscribe', { from: nodeId, channel: name })
+    }
+
+    const handler = (_event: unknown, msg: BusMessage) => {
+      if (!msg || typeof msg !== 'object') return
+      if (typeof channel === 'string' && channel.trim()) {
+        if (msg.channel === channel.trim()) cb(msg)
+      } else if (msg.to === nodeId || (msg.channel && subscriptions.has(msg.channel))) {
+        cb(msg)
+      }
+    }
+    ipcRenderer.on('demaestro:message', handler)
+    return () => ipcRenderer.removeListener('demaestro:message', handler)
+  }
+}
+
+contextBridge.exposeInMainWorld('demaestro', bridge)
