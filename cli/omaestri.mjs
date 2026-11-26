@@ -32,12 +32,12 @@ export function parseArgv(argv) {
       flags[key] = toNumber(token.slice(eq + 1));
       continue;
     }
-    if (token === '--title' || token === '--stack' || token === '--content' || token === '--append') {
+    if (token === '--title' || token === '--stack' || token === '--content' || token === '--append' || token === '--target') {
       const key = token.slice(2);
       flags[key] = input[++i];
       continue;
     }
-    if (token.startsWith('--title=') || token.startsWith('--stack=') || token.startsWith('--content=') || token.startsWith('--append=')) {
+    if (token.startsWith('--title=') || token.startsWith('--stack=') || token.startsWith('--content=') || token.startsWith('--append=') || token.startsWith('--target=')) {
       const eq = token.indexOf('=');
       const key = token.slice(2, eq);
       flags[key] = token.slice(eq + 1);
@@ -57,6 +57,7 @@ export function parseArgv(argv) {
   if (flags.stack !== undefined) args.stack = flags.stack;
   if (flags.content !== undefined) args.content = flags.content;
   if (flags.append !== undefined) args.append = flags.append;
+  if (flags.target !== undefined) args.target = flags.target;
 
   switch (command) {
     case 'list':
@@ -79,6 +80,26 @@ export function parseArgv(argv) {
     case 'check': {
       const target = positionals.shift();
       if (target !== undefined) args.target = target;
+      break;
+    }
+
+    case 'send': {
+      const target = flags.target !== undefined ? flags.target : positionals.shift();
+      if (target !== undefined) args.target = String(target);
+      args.text = positionals.join(' ');
+      break;
+    }
+
+    case 'reply': {
+      const id = positionals.shift();
+      if (id !== undefined) args.id = id;
+      args.text = positionals.join(' ');
+      break;
+    }
+
+    case 'inbox': {
+      const target = flags.target !== undefined ? flags.target : positionals.shift();
+      if (target !== undefined) args.target = String(target);
       break;
     }
 

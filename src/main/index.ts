@@ -7,6 +7,7 @@ import { normalizeSettings } from '../shared/settings'
 import { PtyManager } from './pty'
 import { startServer } from './server'
 import { CliBridge } from './cliBridge'
+import { MessageBus } from './messageBus'
 import { loadWorkspace, saveWorkspace } from './workspace'
 import { loadSettings, saveSettings } from './settings'
 
@@ -15,6 +16,7 @@ let pty: PtyManager
 let server: { port: number; close(): void } | null = null
 let token = ''
 let settings: AppSettings = DEFAULT_SETTINGS
+const bus = new MessageBus()
 const pending = new Map<string, (value: any) => void>()
 
 function cliDir(): string {
@@ -116,7 +118,7 @@ app.whenReady().then(async () => {
   pty.on('status', (e: { id: string; status: TerminalStatus }) => sendToRenderer('pty:status', e))
 
   registerIpc()
-  const bridge = new CliBridge(pty, askRenderer, app.getVersion())
+  const bridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings)
   server = await startServer(token, (req: CliRequest) => bridge.handle(req))
   createWindow()
 

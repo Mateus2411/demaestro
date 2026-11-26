@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { CliBridge } from '../src/main/cliBridge'
+import { MessageBus } from '../src/main/messageBus'
+import { DEFAULT_SETTINGS } from '../src/shared/types'
 
 function makePty(overrides: any = {}) {
   return {
@@ -120,5 +122,36 @@ describe('CliBridge', () => {
     const bridge = new CliBridge(pty as any, askRenderer, '1.0.0')
     const res = await bridge.handle(baseReq('recall', { query: '' }))
     expect((res.data as any[]).length).toBe(2)
+  })
+
+  it('send writes to a terminal and records the message', async () => {
+    const pty = makePty({ list: vi.fn().mockReturnValue([{ id: 't1', status: 'idle' }]) })
+    const askRenderer = vi.fn().mockResolvedValue({ agents: [{ id: 't1', name: 'A', status: 'idle', preset: 'shell' }], portals: [] })
+    const bus = new MessageBus()
+    const res = await new CliBridge(pty as any, askRenderer, '1.0.0', bus).handle(baseReq('send', { target: 'A', text: 'oi' }, 'self'))
+    expect(res.ok).toBe(true)
+    expect(pty.write).toHaveBeenCalledWith('t1', 'oi\r')
+    expect(bus.inbox('t1')[0].text).toBe('oi')
+  })
+
+  it('disabled bus rejects send', async () => {
+    const res = await new CliBridge(makePty() as any, vi.fn().mockResolvedValue({ agents: [], portals: [] }), '1.0.0', new MessageBus(), () => ({ ...DEFAULT_SETTINGS, busEnabled: false })).handle(baseReq('send', { target: 'x', text: 'oi' }))
+    expect(res.ok).toBe(false)
+    expect(res.error).toMatch(/desabilitado|disabled/i)
+  })
+
+  it('reply targets the original sender', async () => {
+    const bus = new MessageBus()
+    const msg = bus.publish({ from: 'web', to: 'self', text: 'pergunta' })
+    const res = await new CliBridge(makePty() as any, vi.fn().mockResolvedValue({ agents: [], portals: [] }), '1.0.0', bus).handle(baseReq('reply', { id: msg.id, text: 'resposta' }))
+    expect(res.ok).toBe(true)
+    expect(bus.inbox('web')[0].text).toBe('resposta')
+  })
+
+  it('inbox wait returns empty at timeout', async () => {
+    const bus = new MessageBus()
+    const res = await new CliBridge(makePty() as any, vi.fn().mockResolvedValue({ agents: [], portals: [] }), '1.0.0', bus).handle(baseReq('inbox', { target: 'self', wait: 300 }))
+    expect(res.ok).toBe(true)
+    expect(res.data).toEqual([])
   })
 })

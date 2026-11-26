@@ -125,6 +125,15 @@ export interface ListResult {
   portals: PortalSummary[]
 }
 
+export interface BusMessage {
+  id: string
+  from: string
+  to: string
+  channel?: string
+  text: string
+  ts: number
+}
+
 export interface CliRequest {
   token: string
   terminalId: string

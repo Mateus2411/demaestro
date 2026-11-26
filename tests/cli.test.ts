@@ -29,6 +29,27 @@ describe('parseArgv', () => {
       args: { target: 'B', lines: 50 }
     });
   });
+
+  it('parses send', () => {
+    expect(parseArgv(['send', 'A', 'oi', '--json'])).toEqual({
+      command: 'send',
+      args: { target: 'A', text: 'oi', json: true }
+    });
+  });
+
+  it('parses inbox flags', () => {
+    expect(parseArgv(['inbox', '--wait', '500', '--lines', '5'])).toEqual({
+      command: 'inbox',
+      args: { wait: 500, lines: 5 }
+    });
+  });
+
+  it('parses reply', () => {
+    expect(parseArgv(['reply', 'abc', 'oi'])).toEqual({
+      command: 'reply',
+      args: { id: 'abc', text: 'oi' }
+    });
+  });
 });
 
 describe('no connection', () => {

@@ -1,6 +1,8 @@
-import type { CliRequest, CliResponse, ListResult, AgentSummary } from '../shared/types'
+import type { AppSettings, CliRequest, CliResponse, ListResult, AgentSummary, PortalSummary } from '../shared/types'
+import { DEFAULT_SETTINGS } from '../shared/types'
 import type { PtyManager } from './pty'
 import { stripAnsi, tailLines } from './buffers'
+import { MessageBus } from './messageBus'
 
 type AskRenderer = (action: string, payload: any) => Promise<any>
 
@@ -8,7 +10,9 @@ export class CliBridge {
   constructor(
     private pty: PtyManager,
     private askRenderer: AskRenderer,
-    private appVersion: string
+    private appVersion: string,
+    private bus: MessageBus = new MessageBus(),
+    private getSettings: () => AppSettings = () => DEFAULT_SETTINGS
   ) {}
 
   async handle(req: CliRequest): Promise<CliResponse> {
@@ -40,9 +44,9 @@ export class CliBridge {
         const renderer = await this.askRenderer('list', {})
         const agents: AgentSummary[] = Array.isArray(renderer?.agents) ? renderer.agents : []
         const resolved = this.resolveAgent(agents, String(target))
-        if (!resolved.agent) return { ok: false, error: resolved.error }
+        if (!resolved.item) return { ok: false, error: resolved.error }
 
-        const id = resolved.agent.id
+        const id = resolved.item.id
         const mark = this.pty.mark(id)
         this.pty.write(id, String(prompt) + '\r')
         const requestedWait = Number(this.arg(req, 'wait'))
@@ -69,9 +73,9 @@ export class CliBridge {
         const renderer = await this.askRenderer('list', {})
         const agents: AgentSummary[] = Array.isArray(renderer?.agents) ? renderer.agents : []
         const resolved = this.resolveAgent(agents, String(target))
-        if (!resolved.agent) return { ok: false, error: resolved.error }
+        if (!resolved.item) return { ok: false, error: resolved.error }
 
-        this.pty.write(resolved.agent.id, String(prompt) + '\r')
+        this.pty.write(resolved.item.id, String(prompt) + '\r')
         return { ok: true, data: true }
       }
 
@@ -83,9 +87,9 @@ export class CliBridge {
         const renderer = await this.askRenderer('list', {})
         const agents: AgentSummary[] = Array.isArray(renderer?.agents) ? renderer.agents : []
         const resolved = this.resolveAgent(agents, String(target))
-        if (!resolved.agent) return { ok: false, error: resolved.error }
+        if (!resolved.item) return { ok: false, error: resolved.error }
 
-        const raw = this.pty.tail(resolved.agent.id, Number.isFinite(lines) ? lines : 200)
+        const raw = this.pty.tail(resolved.item.id, Number.isFinite(lines) ? lines : 200)
         return { ok: true, data: stripAnsi(raw) }
       }
 
@@ -125,6 +129,67 @@ export class CliBridge {
         return { ok: true, data }
       }
 
+      case 'send': {
+        if (!this.busEnabled()) return { ok: false, error: 'bus de mensagens desabilitado nas configurações' }
+        const target = this.arg(req, 'target') ?? this.arg(req, 'name') ?? this.arg(req, 'agent') ?? this.arg(req, 'alvo')
+        const text = this.arg(req, 'text') ?? this.arg(req, 'prompt') ?? this.arg(req, 'message') ?? this.arg(req, 'texto')
+        if (target === undefined || target === null || !String(target).trim()) return { ok: false, error: 'destinatário ausente' }
+        if (text === undefined || text === null || !String(text).trim()) return { ok: false, error: 'texto ausente' }
+
+        const from = String(req.terminalId || 'cli')
+        const renderer = await this.askRenderer('list', {})
+        const agents: AgentSummary[] = Array.isArray(renderer?.agents) ? renderer.agents : []
+        const agent = this.resolveAgent(agents, String(target))
+        if (agent.item) {
+          this.pty.write(agent.item.id, String(text) + '\r')
+          const message = this.bus.publish({ from, to: agent.item.id, text: String(text) })
+          return { ok: true, data: message }
+        }
+
+        const portals: PortalSummary[] = Array.isArray(renderer?.portals) ? renderer.portals : []
+        const portal = this.resolveTarget(portals, String(target), 'portal')
+        if (portal.item) {
+          const message = this.bus.publish({ from, to: portal.item.id, text: String(text) })
+          return { ok: true, data: message }
+        }
+
+        const message = this.bus.publish({ from, to: String(target), channel: String(target), text: String(text) })
+        return { ok: true, data: message }
+      }
+
+      case 'reply': {
+        if (!this.busEnabled()) return { ok: false, error: 'bus de mensagens desabilitado nas configurações' }
+        const id = this.arg(req, 'id')
+        const text = this.arg(req, 'text') ?? this.arg(req, 'prompt') ?? this.arg(req, 'message') ?? this.arg(req, 'texto')
+        if (id === undefined || id === null || !String(id).trim()) return { ok: false, error: 'id da mensagem ausente' }
+        if (text === undefined || text === null || !String(text).trim()) return { ok: false, error: 'texto ausente' }
+
+        const message = this.bus.reply(String(id), String(text))
+        if (!message) return { ok: false, error: `mensagem não encontrada: ${id}` }
+        return { ok: true, data: message }
+      }
+
+      case 'inbox': {
+        if (!this.busEnabled()) return { ok: false, error: 'bus de mensagens desabilitado nas configurações' }
+        const target = this.arg(req, 'target') ?? this.arg(req, 'name') ?? this.arg(req, 'agent') ?? this.arg(req, 'alvo') ?? req.terminalId
+        if (target === undefined || target === null || !String(target).trim()) return { ok: false, error: 'destinatário ausente' }
+
+        const requestedLines = Number(this.arg(req, 'lines') ?? this.arg(req, 'limit') ?? 50)
+        const limit = Number.isFinite(requestedLines) && requestedLines > 0
+          ? Math.min(Math.floor(requestedLines), 500)
+          : 50
+        const requestedWait = Number(this.arg(req, 'wait') ?? 0)
+        const wait = Number.isFinite(requestedWait) ? Math.min(Math.max(requestedWait, 0), 60000) : 0
+        const deadline = Date.now() + wait
+
+        let messages = this.bus.inbox(String(target), limit)
+        while (!messages.length && Date.now() < deadline) {
+          await new Promise<void>((resolve) => setTimeout(resolve, Math.min(250, Math.max(1, deadline - Date.now()))))
+          messages = this.bus.inbox(String(target), limit)
+        }
+        return { ok: true, data: messages }
+      }
+
       default:
         return { ok: false, error: `unknown command: ${req.command}` }
     }
@@ -132,6 +197,10 @@ export class CliBridge {
 
   private arg(req: CliRequest, key: string): unknown {
     return req.args ? req.args[key] : undefined
+  }
+
+  private busEnabled(): boolean {
+    return this.getSettings().busEnabled !== false
   }
 
   private stripKeys(obj: any, keys: string[]): any {
@@ -151,30 +220,41 @@ export class CliBridge {
     return []
   }
 
-  private resolveAgent(agents: AgentSummary[], target: string): { agent?: AgentSummary; error?: string } {
+  private resolveAgent(agents: AgentSummary[], target: string): { item?: AgentSummary; error?: string } {
+    return this.resolveTarget(agents, target, 'agent')
+  }
+
+  private resolveTarget<T extends { id: string; name: string }>(
+    items: T[],
+    target: string,
+    kind: string
+  ): { item?: T; error?: string } {
+    const name = (item: T) => String(item.name ?? '')
+    const lowerTarget = target.toLowerCase()
+
     // 1. id exact
-    let res = agents.filter((a) => a.id === target)
-    if (res.length === 1) return { agent: res[0] }
-    if (res.length > 1) return { error: `ambiguous agent "${target}": ${res.map((a) => a.id).join(', ')}` }
+    let res = items.filter((item) => item.id === target)
+    if (res.length === 1) return { item: res[0] }
+    if (res.length > 1) return { error: `ambiguous ${kind} "${target}": ${res.map((item) => item.id).join(', ')}` }
 
     // 2. name/title exact
-    res = agents.filter((a) => a.name === target)
-    if (res.length === 1) return { agent: res[0] }
-    if (res.length > 1) return { error: `ambiguous agent "${target}": ${res.map((a) => a.name).join(', ')}` }
+    res = items.filter((item) => name(item) === target)
+    if (res.length === 1) return { item: res[0] }
+    if (res.length > 1) return { error: `ambiguous ${kind} "${target}": ${res.map(name).join(', ')}` }
 
     // 3. name/title case-insensitive
-    res = agents.filter((a) => a.name.toLowerCase() === target.toLowerCase())
-    if (res.length === 1) return { agent: res[0] }
-    if (res.length > 1) return { error: `ambiguous agent "${target}": ${res.map((a) => a.name).join(', ')}` }
+    res = items.filter((item) => name(item).toLowerCase() === lowerTarget)
+    if (res.length === 1) return { item: res[0] }
+    if (res.length > 1) return { error: `ambiguous ${kind} "${target}": ${res.map(name).join(', ')}` }
 
     // 4. unique prefix of id or name
-    res = agents.filter(
-      (a) => a.id.startsWith(target) || a.name.toLowerCase().startsWith(target.toLowerCase())
+    res = items.filter(
+      (item) => item.id.startsWith(target) || name(item).toLowerCase().startsWith(lowerTarget)
     )
-    if (res.length === 1) return { agent: res[0] }
-    if (res.length > 1) return { error: `ambiguous agent "${target}": ${res.map((a) => a.name).join(', ')}` }
+    if (res.length === 1) return { item: res[0] }
+    if (res.length > 1) return { error: `ambiguous ${kind} "${target}": ${res.map(name).join(', ')}` }
 
-    const names = agents.map((a) => a.name).join(', ')
-    return { error: `agent not found: "${target}"${names ? ` (available: ${names})` : ''}` }
+    const names = items.map(name).join(', ')
+    return { error: `${kind} not found: "${target}"${names ? ` (available: ${names})` : ''}` }
   }
 }
