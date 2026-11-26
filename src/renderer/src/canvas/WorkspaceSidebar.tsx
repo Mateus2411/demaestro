@@ -28,7 +28,7 @@ export function WorkspaceSidebar() {
         <div className="sidebar-header-actions">
           <button type="button" className="sidebar-plus" onClick={addTerminal} title="Novo terminal" aria-label="Criar terminal">
             <Icon name="plus" size={14} />
-            <span className="sidebar-plus-chevron" aria-hidden="true"><Icon name="chevron-right" size={10} /></span>
+            <span className="sidebar-plus-chevron" aria-hidden="true"><Icon name="chevron-down" size={10} /></span>
           </button>
           <span className="sidebar-panel" aria-hidden="true"><Icon name="panel" size={15} /></span>
         </div>

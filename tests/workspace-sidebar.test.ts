@@ -20,6 +20,7 @@ describe('workspace sidebar', () => {
     const html = renderToStaticMarkup(createElement(WorkspaceSidebar))
     expect(html).toContain('aria-label="Criar terminal"')
     expect(html).toContain('sidebar-plus-chevron')
+    expect(source).toContain('name="chevron-down"')
   })
 
   it('formats the workspace node count as a badge', () => {

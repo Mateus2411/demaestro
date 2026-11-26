@@ -2,7 +2,7 @@ import type { SVGProps } from 'react'
 
 type IconName =
   | 'cursor' | 'terminal' | 'note' | 'portal' | 'link' | 'close'
-  | 'chevron-left' | 'chevron-right' | 'reload' | 'map' | 'minus' | 'plus'
+  | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'reload' | 'map' | 'minus' | 'plus'
   | 'copy' | 'trash' | 'folder' | 'globe'
   | 'search' | 'panel' | 'target' | 'layers'
   | 'paperclip' | 'text' | 'pencil'
@@ -22,6 +22,7 @@ export const ICON_META: Record<IconName, IconMeta> = {
   close: { label: 'Fechar', path: 'M6 6 l12 12 M18 6 L6 18' },
   'chevron-left': { label: 'Voltar', path: 'M14.5 5 L8 12 l6.5 7' },
   'chevron-right': { label: 'Avançar', path: 'M9.5 5 L16 12 l-6.5 7' },
+  'chevron-down': { label: 'Expandir', path: 'M5 9 l7 7 7 -7' },
   reload: { label: 'Recarregar', path: 'M19 8 a8 8 0 1 0 1 7 M19 3 v5 h-5' },
   map: { label: 'Minimapa', path: 'M3 6.5 l6 -3 6 3 6 -3 v14 l-6 3 -6 -3 -6 3 Z M9 3.5 v14 M15 6.5 v14' },
   minus: { label: 'Reduzir zoom', path: 'M5 12 h14' },
@@ -53,7 +54,7 @@ export function Icon({ name, size = 16, ...rest }: IconProps) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.7}
+      strokeWidth={name === 'pencil' ? 2 : 1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
       role="img"
@@ -63,7 +64,7 @@ export function Icon({ name, size = 16, ...rest }: IconProps) {
     >
       {meta.path && <path d={meta.path} />}
       {meta.text && (
-        <text x="12" y="16.5" textAnchor="middle" fontSize="11" fontFamily="Georgia, serif" fill="currentColor" stroke="none">
+        <text x="12" y="16.5" textAnchor="middle" fontSize="12" fontWeight={600} fontFamily="Georgia, serif" fill="currentColor" stroke="none">
           {meta.text}
         </text>
       )}
