@@ -69,7 +69,7 @@ omaestri page press <portal> <seletor> Enter
 
 - `src/shared/pageActions.ts`: tipos das ações, validação pura, limites e construção dos snippets de JavaScript. Nada de Electron aqui, para ser testável.
 - `src/main/pageController.ts`: guarda `portalId -> webContentsId`, resolve `webContents.fromId`, valida origem com `originAllowed`, executa `executeJavaScript` com timeout e normaliza o resultado. `userGesture: true` apenas em ações de escrita.
-- `src/main/index.ts`: handlers IPC `page:attach` e `page:detach`; injeta `PageController` no `CliBridge`. `page:attach` valida que `webContents.fromId` existe, que `getType() === 'webview'` e que `hostWebContentsId === mainWindow.webContents.id`; qualquer outro id é recusado antes de entrar no mapa.
+- `src/main/index.ts`: handlers IPC `page:attach` e `page:detach`; injeta `PageController` no `CliBridge`. `page:attach` valida que `webContents.fromId` existe, que `getType() === 'webview'` e que `contents.hostWebContents === mainWindow.webContents` (identidade do objeto, não só id); qualquer outro id é recusado antes de entrar no mapa.
 - `src/main/cliBridge.ts`: novo caso `page`, chamando `pageController.run(...)`; erros voltam como `CliResponse` com mensagem em português.
 - `src/renderer/src/canvas/PortalNode.tsx`: no `dom-ready`, chama `api.pageAttach(portal.id, webview.getWebContentsId())`; ao desmontar, `api.pageDetach(portal.id)`.
 - `src/preload/index.ts` e `src/renderer/src/api.ts`: expõem apenas `pageAttach`/`pageDetach`. O preload do webview **não** muda.
