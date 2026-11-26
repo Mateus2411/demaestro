@@ -36,12 +36,12 @@ export function parseArgv(argv) {
       flags[key] = toNumber(token.slice(eq + 1));
       continue;
     }
-    if (token === '--title' || token === '--stack' || token === '--content' || token === '--append' || token === '--target' || token === '--selector') {
+    if (token === '--title' || token === '--name' || token === '--stack' || token === '--content' || token === '--append' || token === '--target' || token === '--selector') {
       const key = token.slice(2);
       flags[key] = input[++i];
       continue;
     }
-    if (token.startsWith('--title=') || token.startsWith('--stack=') || token.startsWith('--content=') || token.startsWith('--append=') || token.startsWith('--target=') || token.startsWith('--selector=')) {
+    if (token.startsWith('--title=') || token.startsWith('--name=') || token.startsWith('--stack=') || token.startsWith('--content=') || token.startsWith('--append=') || token.startsWith('--target=') || token.startsWith('--selector=')) {
       const eq = token.indexOf('=');
       const key = token.slice(2, eq);
       flags[key] = token.slice(eq + 1);
@@ -62,6 +62,7 @@ export function parseArgv(argv) {
   if (flags.max !== undefined) args.max = flags.max;
   if (flags.selector !== undefined) args.selector = flags.selector;
   if (flags.title !== undefined) args.title = flags.title;
+  if (flags.name !== undefined) args.name = flags.name;
   if (flags.stack !== undefined) args.stack = flags.stack;
   if (flags.content !== undefined) args.content = flags.content;
   if (flags.append !== undefined) args.append = flags.append;
@@ -81,6 +82,19 @@ export function parseArgv(argv) {
     case 'interrupt': {
       const target = flags.target !== undefined ? flags.target : positionals.shift();
       if (target !== undefined) args.target = String(target);
+      break;
+    }
+
+    case 'rename': {
+      const target = flags.target !== undefined
+        ? String(flags.target)
+        : positionals.length > 1 ? String(positionals.shift()) : '@me';
+      const name = flags.name !== undefined ? String(flags.name)
+        : flags.title !== undefined ? String(flags.title)
+        : positionals.join(' ');
+      args.target = target;
+      args.name = name;
+      delete args.title;
       break;
     }
 
@@ -321,6 +335,12 @@ export function printResult(command, args, data) {
       else if (typeof value === 'object') console.log(`${label}: ${JSON.stringify(value)}`);
       else console.log(`${label}: ${value}`);
     }
+    return;
+  }
+
+  if (command === 'rename' && data && typeof data === 'object') {
+    const previous = data.previousTitle ? `${data.previousTitle} -> ` : '';
+    console.log(`Renomeado: ${previous}${data.title || ''}${data.id ? ` (${data.id})` : ''}`);
     return;
   }
 

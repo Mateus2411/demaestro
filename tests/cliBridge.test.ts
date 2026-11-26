@@ -96,6 +96,65 @@ describe('CliBridge', () => {
     expect(pty.write).toHaveBeenCalledWith('t1', 'oi\r')
   })
 
+  it('rename resolves the target and asks the renderer to apply it', async () => {
+    const askRenderer = vi.fn(async (action: string) => {
+      if (action === 'list') return {
+        agents: [{ id: 't1', name: 'B', status: 'idle', preset: 'opencode' }], notes: [], portals: []
+      }
+      return { id: 't1', type: 'terminal', title: 'Orquestrador', previousTitle: 'B' }
+    })
+    const bridge = new CliBridge(makePty() as any, askRenderer as any, '1.0.0')
+    const res = await bridge.handle(baseReq('rename', { target: 'B', name: 'Orquestrador' }))
+    expect(res.ok).toBe(true)
+    expect(res.data).toEqual({ id: 't1', type: 'terminal', title: 'Orquestrador', previousTitle: 'B' })
+    expect(askRenderer).toHaveBeenCalledWith('node', {
+      action: 'rename',
+      terminalId: 'term-self',
+      payload: { target: 't1', name: 'Orquestrador' }
+    })
+  })
+
+  it('rename @me uses the calling terminal and rejects an empty caller', async () => {
+    const askRenderer = vi.fn(async (action: string) => {
+      if (action === 'list') return {
+        agents: [{ id: 'term-self', name: 'Eu', status: 'idle', preset: 'shell' }], notes: [], portals: []
+      }
+      return { id: 'term-self', title: 'Searcher' }
+    })
+    const bridge = new CliBridge(makePty() as any, askRenderer as any, '1.0.0')
+    const res = await bridge.handle(baseReq('rename', { target: '@me', name: 'Searcher' }))
+    expect(res.ok).toBe(true)
+    expect(askRenderer).toHaveBeenCalledWith('node', {
+      action: 'rename', terminalId: 'term-self',
+      payload: { target: 'term-self', name: 'Searcher' }
+    })
+    const outside = new CliBridge(makePty() as any, askRenderer as any, '1.0.0')
+    const bad = await outside.handle(baseReq('rename', { target: 'me', name: 'Searcher' }, ''))
+    expect(bad.ok).toBe(false)
+    expect(bad.error).toMatch(/terminal/i)
+  })
+
+  it('rename rejects a missing name and surfaces renderer errors', async () => {
+    const askRenderer = vi.fn(async () => ({
+      agents: [{ id: 't1', name: 'B', status: 'idle', preset: 'shell' }], notes: [], portals: []
+    }))
+    const bridge = new CliBridge(makePty() as any, askRenderer as any, '1.0.0')
+    const missing = await bridge.handle(baseReq('rename', { target: 'B' }))
+    expect(missing.ok).toBe(false)
+    expect(missing.error).toMatch(/nome/i)
+
+    const failing = vi.fn(async (action: string) => {
+      if (action === 'list') return {
+        agents: [{ id: 't1', name: 'B', status: 'idle', preset: 'shell' }], notes: [], portals: []
+      }
+      throw new Error('nome inválido')
+    })
+    const failingBridge = new CliBridge(makePty() as any, failing as any, '1.0.0')
+    const res = await failingBridge.handle(baseReq('rename', { target: 'B', name: 'X' }))
+    expect(res.ok).toBe(false)
+    expect(res.error).toMatch(/nome inválido/)
+  })
+
   it('interrupt resolves an agent and sends Ctrl+C', async () => {
     const pty = makePty({
       list: vi.fn().mockReturnValue([{ id: '475db1dc-1234', status: 'running' }]),

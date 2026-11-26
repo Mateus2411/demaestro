@@ -5,6 +5,7 @@ import { stripAnsi, tailLines } from './buffers'
 import { MessageBus } from './messageBus'
 import type { PageController } from './pageController'
 import { normalizePageAction } from '../shared/pageActions'
+import { normalizeNodeTitle } from '../shared/nodeNames'
 
 type AskRenderer = (action: string, payload: any) => Promise<any>
 
@@ -97,6 +98,48 @@ export class CliBridge {
         return this.pty.interrupt(resolved.item.id)
           ? { ok: true, data: { id: resolved.item.id, interrupted: true } }
           : { ok: false, error: 'não foi possível interromper o terminal' }
+      }
+
+      case 'rename': {
+        const rawName = this.arg(req, 'name') ?? this.arg(req, 'title') ?? this.arg(req, 'text')
+        const name = normalizeNodeTitle(rawName)
+        if (!name) return { ok: false, error: 'nome ausente: informe o novo nome da janela' }
+
+        const caller = String(req.terminalId || '')
+        const rawTarget = String(
+          this.arg(req, 'target') ?? this.arg(req, 'alvo') ?? '@me'
+        ).trim()
+        const selfAlias = ['@me', 'me', 'self'].includes(rawTarget.toLowerCase())
+        if (selfAlias && !caller) {
+          return { ok: false, error: 'renomear a si mesmo só funciona dentro de um terminal' }
+        }
+
+        const renderer = await this.askRenderer('list', {})
+        const items = [
+          ...(Array.isArray(renderer?.agents) ? renderer.agents : []),
+          ...(Array.isArray(renderer?.notes) ? renderer.notes : []),
+          ...(Array.isArray(renderer?.portals) ? renderer.portals : [])
+        ].map((item: any) => ({ id: String(item.id), name: String(item.name ?? '') }))
+        const resolved = this.resolveTarget(items, selfAlias ? caller : rawTarget, 'nó')
+        if (!resolved.item) {
+          return {
+            ok: false,
+            error: String(resolved.error)
+              .replace(/^nó not found:/, 'nó não encontrado:')
+              .replace(/^ambiguous nó:/, 'nó ambíguo:')
+          }
+        }
+
+        try {
+          const data = await this.askRenderer('node', {
+            action: 'rename',
+            terminalId: caller,
+            payload: { target: resolved.item.id, name }
+          })
+          return { ok: true, data }
+        } catch (error) {
+          return { ok: false, error: error instanceof Error ? error.message : String(error) }
+        }
       }
 
       case 'say': {

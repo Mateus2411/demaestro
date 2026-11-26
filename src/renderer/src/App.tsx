@@ -15,6 +15,7 @@ import { originAllowed } from '@shared/origins'
 import { isSettingsShortcut } from '@shared/shortcuts'
 import { createCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
+import { handleNode } from './cliHandlers/nodes'
 import { handlePortal } from './cliHandlers/portals'
 import type { StoreState } from './store'
 
@@ -98,6 +99,11 @@ export default function App() {
           })
         } else if (action === 'portal') {
           data = await handlePortal(payload.action, payload.payload, {
+            store,
+            sourceTerminalId: String(payload.terminalId ?? '')
+          })
+        } else if (action === 'node') {
+          data = await handleNode(payload.action, payload.payload, {
             store,
             sourceTerminalId: String(payload.terminalId ?? '')
           })

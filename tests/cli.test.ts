@@ -2,6 +2,25 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { parseArgv, main, printResult } from '../cli/omaestri.mjs';
 
 describe('parseArgv', () => {
+  it('parses rename with target, self and flags', () => {
+    expect(parseArgv(['rename', 'B', 'Orquestrador'])).toEqual({
+      command: 'rename',
+      args: { target: 'B', name: 'Orquestrador' }
+    });
+    expect(parseArgv(['rename', 'Orquestrador'])).toEqual({
+      command: 'rename',
+      args: { target: '@me', name: 'Orquestrador' }
+    });
+    expect(parseArgv(['rename', '--target', 'B', '--title', 'Searcher'])).toEqual({
+      command: 'rename',
+      args: { target: 'B', name: 'Searcher' }
+    });
+    expect(parseArgv(['rename', '--name', 'Revisor'])).toEqual({
+      command: 'rename',
+      args: { target: '@me', name: 'Revisor' }
+    });
+  });
+
   it('parses interrupt and ask --interrupt', () => {
     expect(parseArgv(['interrupt', '475db1dc'])).toEqual({
       command: 'interrupt',
