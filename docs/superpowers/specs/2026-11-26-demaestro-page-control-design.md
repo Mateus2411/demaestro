@@ -22,6 +22,7 @@ O parceiro escolheu explicitamente o controle direto do webview pelo processo pr
 - Não `eval` arbitrário de JavaScript vindo do terminal.
 - Não Playwright, Puppeteer, CDP externo ou nova dependência.
 - Não controle de abas do navegador do usuário fora dos portais do Demaestro.
+- Não travessia de iframes na v1: ações enxergam apenas o frame principal. Iframes cross-origin são inalcançáveis sem CDP externo, que está fora de escopo; iframes same-origin podem entrar numa versão posterior.
 - Não quebra do bus de mensagens atual: `send`, `reply` e `inbox` continuam como estão.
 
 ## Anti-objetivos
@@ -61,12 +62,14 @@ omaestri page press <portal> <seletor> Enter
 - `find` devolve até `max` correspondências com `tag`, `text` e um seletor estável gerado no próprio script.
 - `click`, `fill` e `press` devolvem o estado pós-ação (URL/title e trecho ao redor do alvo).
 - `--json` mantém a saída estruturada para o agente; sem `--json`, saída legível em português.
+- O `<portal>` aceita id, nome/título, prefixo de id/nome e capitalização diferente, usando o mesmo `resolveTarget` de `omaestri send` no `CliBridge`, sobre `askRenderer('list')`. Ambiguidade retorna erro em português.
+- `fill` usa o setter nativo de `HTMLInputElement`/`HTMLTextAreaElement`/`HTMLSelectElement` e dispara `InputEvent` de `input` e `change` com `bubbles: true`; para `contenteditable`, troca o `textContent` e dispara `input`. `press ... Enter` dispara `keydown`/`keypress`/`keyup` e chama `form.requestSubmit()` quando há formulário, senão clica o primeiro botão de submit. Isso é necessário para inputs controlados por React/Vue responderem e para o `snapshot` seguinte refletir a mudança.
 
 ### Arquitetura
 
 - `src/shared/pageActions.ts`: tipos das ações, validação pura, limites e construção dos snippets de JavaScript. Nada de Electron aqui, para ser testável.
 - `src/main/pageController.ts`: guarda `portalId -> webContentsId`, resolve `webContents.fromId`, valida origem com `originAllowed`, executa `executeJavaScript` com timeout e normaliza o resultado. `userGesture: true` apenas em ações de escrita.
-- `src/main/index.ts`: handlers IPC `page:attach` e `page:detach`; injeta `PageController` no `CliBridge`.
+- `src/main/index.ts`: handlers IPC `page:attach` e `page:detach`; injeta `PageController` no `CliBridge`. `page:attach` valida que `webContents.fromId` existe, que `getType() === 'webview'` e que `hostWebContentsId === mainWindow.webContents.id`; qualquer outro id é recusado antes de entrar no mapa.
 - `src/main/cliBridge.ts`: novo caso `page`, chamando `pageController.run(...)`; erros voltam como `CliResponse` com mensagem em português.
 - `src/renderer/src/canvas/PortalNode.tsx`: no `dom-ready`, chama `api.pageAttach(portal.id, webview.getWebContentsId())`; ao desmontar, `api.pageDetach(portal.id)`.
 - `src/preload/index.ts` e `src/renderer/src/api.ts`: expõem apenas `pageAttach`/`pageDetach`. O preload do webview **não** muda.
@@ -82,6 +85,7 @@ omaestri page press <portal> <seletor> Enter
 ### Segurança
 
 - Nenhuma ação recebe código JS do chamador; apenas seletor CSS, termo, texto e índice validados.
+- O renderer não pode nomear arbitrariamente a própria janela como portal: o id de `webContents` só é aceito se pertencer a um `<webview>` hospedado pela janela principal.
 - Limites: seletor até 500 chars, texto até 10000 chars, snapshot até 20000 chars, até 100 resultados.
 - Origem revalidada a cada comando com a URL atual do `webContents`, não no attach.
 - Se `pageControlEnabled` for falso ou a origem não permitida, o comando falha antes de executar script.
