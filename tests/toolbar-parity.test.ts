@@ -39,6 +39,10 @@ describe('toolbar visual parity', () => {
     expect(source).toContain('connectFrom ?')
   })
 
+  it('keeps all eight icons at full contrast', () => {
+    expect(toolbarMarkup()).not.toContain('disabled=""')
+  })
+
   it('no longer duplicates context actions in the main bar', () => {
     const html = toolbarMarkup()
     expect(html).not.toContain('aria-label="Duplicar selecionado"')

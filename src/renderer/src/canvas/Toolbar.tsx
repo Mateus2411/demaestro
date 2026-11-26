@@ -18,7 +18,6 @@ export function selectToolState(connectFrom: string | null) {
 
 export function Toolbar() {
   const connectFrom = useWorkspace((s) => s.connectFrom)
-  const selectedId = useWorkspace((s) => s.selectedId)
   const selectState = selectToolState(connectFrom)
   const [dialogOpen, setDialogOpen] = useState(false)
 
@@ -80,7 +79,6 @@ export function Toolbar() {
         className="toolbar-icon"
         type="button"
         onClick={() => dispatchEditIntent('demaestro:rename-node')}
-        disabled={!selectedId}
         title="Renomear selecionado"
         data-tip="Renomear"
         aria-label="Renomear selecionado"
@@ -91,7 +89,6 @@ export function Toolbar() {
         className="toolbar-icon"
         type="button"
         onClick={() => dispatchEditIntent('demaestro:edit-node')}
-        disabled={!selectedId}
         title="Editar selecionado"
         data-tip="Editar"
         aria-label="Editar selecionado"
