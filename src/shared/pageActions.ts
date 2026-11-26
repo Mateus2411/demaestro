@@ -161,7 +161,7 @@ export function buildPageScript(req: PageActionRequest): string {
   const roots = ${req.selector ? `Array.from(document.querySelectorAll(${selector}))` : '[document.body || document.documentElement]'}
   const nodes = (sel) => roots.flatMap((root) => Array.from(root.querySelectorAll(sel))).filter(visible).slice(0, 40).map(describe)
   const headingSource = roots[0] && typeof roots[0].querySelector === 'function' ? roots[0] : document
-  const heading = headingSource.querySelector('h1, h2, [role="heading"]')
+  const heading = roots.length ? headingSource.querySelector('h1, h2, [role="heading"]') : null
   return {
     title: document.title,
     url: location.href,
@@ -220,7 +220,7 @@ export function buildPageScript(req: PageActionRequest): string {
 try {
 ${body}
 } catch (error) {
-  const message = error instanceof SyntaxError
+  const message = error && error.name === 'SyntaxError'
     ? 'seletor inválido'
     : 'falha na ação: ' + String(error && error.message ? error.message : error)
   return { error: message, url: location.href, title: document.title }

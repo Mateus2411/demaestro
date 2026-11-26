@@ -52,6 +52,23 @@ describe('pageActions', () => {
   it('reports invalid selectors in Portuguese', () => {
     const script = buildPageScript({ portalId: 'p1', action: 'snapshot' })
     expect(script).toContain('seletor inválido')
+
+    // Chromium throws a DOMException named SyntaxError, not an instanceof SyntaxError.
+    const invalid = Object.assign(new Error("Failed to execute 'querySelectorAll'"), { name: 'SyntaxError' })
+    const fakeDocument = {
+      title: 'Teste',
+      body: {},
+      documentElement: {},
+      querySelectorAll: () => { throw invalid },
+      querySelector: () => { throw invalid }
+    }
+    const run = new Function(
+      'document', 'location', 'CSS', 'HTMLInputElement', 'HTMLTextAreaElement', 'HTMLSelectElement',
+      'return ' + script
+    )
+    const result = run(fakeDocument, { href: 'https://exemplo.test' }, undefined, () => {}, () => {}, () => {})
+    expect(result).toMatchObject({ error: 'seletor inválido' })
+    expect(result.error).not.toContain('Failed to execute')
   })
 
   it('searches every matching scope and prefers specific elements', () => {
