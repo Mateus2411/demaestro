@@ -5,19 +5,21 @@ import { WebglAddon } from '@xterm/addon-webgl'
 import '@xterm/xterm/css/xterm.css'
 import { api } from '../api'
 import { NodeShell } from './NodeShell'
+import { Icon } from './Icons'
+import { terminalOptions } from './terminalTheme'
+import { PRESETS } from '@shared/types'
 import type { TerminalNode as TNode } from '@shared/types'
 
 export function TerminalNode({ node }: { node: TNode | any }) {
   const n = node as TNode
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const termRef = useRef<Terminal | null>(null)
 
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
     const id = n.id
 
-    const term = new Terminal({ cursorBlink: true, fontSize: 13, theme: { background: '#0f172a' } })
+    const term = new Terminal(terminalOptions)
     const fit = new FitAddon()
     term.loadAddon(fit)
     try {
@@ -28,11 +30,9 @@ export function TerminalNode({ node }: { node: TNode | any }) {
     }
     term.open(container)
     fit.fit()
-    termRef.current = term
 
     const cols = term.cols || 80
     const rows = term.rows || 24
-
     void api.ptyCreate({ id, preset: n.preset, cwd: n.cwd ?? null, cols, rows })
 
     const dataDisposable = term.onData((data) => {
@@ -64,18 +64,17 @@ export function TerminalNode({ node }: { node: TNode | any }) {
       window.removeEventListener('demaestro-data:' + id, handleWin)
       resizeObserver.disconnect()
       term.dispose()
-      termRef.current = null
       void api.ptyKill(id)
     }
   }, [n.id])
 
   return (
     <NodeShell node={node}>
-      <div
-        id={'terminal-' + n.id}
-        ref={containerRef}
-        style={{ width: '100%', height: '100%', padding: 4, boxSizing: 'border-box' }}
-      />
+      <div id={'terminal-' + n.id} ref={containerRef} className="terminal-body" />
+      <div className="terminal-footer">
+        <Icon name="folder" size={11} />
+        <span>{PRESETS[n.preset]?.label ?? n.preset} · {n.cwd ?? '~'}</span>
+      </div>
     </NodeShell>
   )
 }

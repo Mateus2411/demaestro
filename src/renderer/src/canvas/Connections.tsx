@@ -103,16 +103,7 @@ export default function Connections(): React.ReactElement {
   }, [])
 
   return (
-    <svg className="rope-svg">
-      <defs>
-        <filter id="rope-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="1.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
+    <svg className="rope-svg" aria-hidden="true">
       <g>
         {workspace.connections.map((c) => (
           <path
@@ -121,12 +112,7 @@ export default function Connections(): React.ReactElement {
               if (el) pathsRef.current.set(c.id, el)
               else pathsRef.current.delete(c.id)
             }}
-            stroke="#5b7cc7"
-            strokeWidth={2}
-            strokeOpacity={0.85}
-            fill="none"
-            filter="url(#rope-glow)"
-            strokeLinecap="round"
+            className="rope"
           />
         ))}
       </g>

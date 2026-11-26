@@ -1,0 +1,40 @@
+import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+const css = readFileSync(resolve(__dirname, '../src/renderer/src/styles.css'), 'utf8')
+
+describe('visual system', () => {
+  it('defines the Maestri light canvas tokens', () => {
+    for (const token of [
+      '--bg-canvas: #fff',
+      '--grid: #ececee',
+      '--surface: rgba(255, 255, 255, .78)',
+      '--text: #1d1d1f',
+      '--accent: #0a84ff',
+      '--shadow-node: 0 3px 10px rgba(0, 0, 0, .15)',
+      '--font:'
+    ]) {
+      expect(css, `missing ${token}`).toContain(token)
+    }
+  })
+
+  it('removes the old dark canvas palette', () => {
+    expect(css).not.toContain('#0b0e13')
+    expect(css).not.toContain('#121720')
+    expect(css).not.toContain('color-scheme: dark')
+  })
+
+  it('uses a fine 16px grid and dashed blue selection', () => {
+    expect(css).toContain('background-size: 16px 16px')
+    expect(css).toContain('outline: 2px dashed var(--accent)')
+    expect(css).toContain('outline-offset: 3px')
+  })
+
+  it('provides labelled icons for every toolbar action', async () => {
+    const { ICON_META } = await import('../src/renderer/src/canvas/Icons')
+    for (const name of ['cursor', 'terminal', 'note', 'portal', 'link', 'close', 'map', 'minus', 'plus', 'copy', 'trash', 'folder', 'globe']) {
+      expect(ICON_META[name as keyof typeof ICON_META]?.label, `missing icon ${name}`).toBeTruthy()
+    }
+  })
+})

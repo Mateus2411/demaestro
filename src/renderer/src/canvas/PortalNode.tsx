@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NodeShell } from './NodeShell'
 import { useWorkspace } from '../store'
 import { portals } from './portalRegistry'
+import { Icon } from './Icons'
 import type { CanvasNode, PortalNode as PortalNodeType } from '@shared/types'
 
 function normalizeUrl(url: string): string {
@@ -50,20 +51,24 @@ export function PortalNode({ node }: { node: CanvasNode }) {
   return (
     <NodeShell node={node}>
       <div className="portal-bar">
-        <form onSubmit={submit} style={{ display: 'flex', width: '100%' }}>
+        <span className="portal-site-icon"><Icon name="globe" size={12} /></span>
+        <button type="button" className="portal-button" title="Voltar" aria-label="Voltar" onClick={() => webviewRef.current?.goBack?.()}><Icon name="chevron-left" size={14} /></button>
+        <button type="button" className="portal-button" title="Avançar" aria-label="Avançar" onClick={() => webviewRef.current?.goForward?.()}><Icon name="chevron-right" size={14} /></button>
+        <button type="button" className="portal-button" title="Recarregar" aria-label="Recarregar" onClick={() => webviewRef.current?.reload?.()}><Icon name="reload" size={13} /></button>
+        <form onSubmit={submit} style={{ display: 'flex', flex: 1, minWidth: 0 }}>
           <input
+            className="portal-address"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            style={{ flex: 1 }}
+            aria-label="Endereço do portal"
           />
-          <button type="submit">Go</button>
         </form>
       </div>
       <webview
         ref={webviewRef}
+        className="portal-webview"
         src={portal.url}
         allowpopups={false}
-        style={{ width: '100%', height: '100%', border: 'none' }}
       />
     </NodeShell>
   )

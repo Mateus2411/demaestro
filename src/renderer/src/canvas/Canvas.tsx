@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useWorkspace } from '../store'
 import { clampZoom } from './geometry'
+import { gridOpacity } from './visualMath'
 import { nodeComponent } from './nodeRegistry'
 import Connections from './Connections'
 
@@ -53,6 +54,10 @@ export function Canvas() {
   }
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.button === 0 && e.target === e.currentTarget) {
+      useWorkspace.getState().select(null)
+      useWorkspace.getState().setConnectFrom(null)
+    }
     if (e.button === 1 || (spacePressed && e.button === 0)) {
       e.preventDefault()
       panRef.current = { startX: e.clientX, startY: e.clientY, vx: viewport.x, vy: viewport.y }
@@ -76,11 +81,19 @@ export function Canvas() {
   }
 
   const canvasClass = `canvas${panning ? ' panning' : ''}${connectFrom ? ' connect-mode' : ''}`
+  const gridSize = 16 * viewport.zoom
+  const canvasStyle = {
+    '--grid-opacity': gridOpacity(viewport.zoom),
+    '--grid-size': `${gridSize}px`,
+    '--grid-x': `${viewport.x % gridSize}px`,
+    '--grid-y': `${viewport.y % gridSize}px`
+  } as React.CSSProperties
 
   return (
     <div
       ref={containerRef}
       className={canvasClass}
+      style={canvasStyle}
       onWheel={onWheel}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

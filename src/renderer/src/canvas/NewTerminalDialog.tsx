@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { CSSProperties, FormEvent } from 'react'
 import type { PresetId } from '@shared/types'
 import { PRESETS, PRESET_IDS } from '@shared/types'
 
@@ -26,53 +26,36 @@ export default function NewTerminalDialog({ open, onClose, onCreate }: NewTermin
   }
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(0,0,0,0.5)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000
-      }}
-      onClick={onClose}
-    >
-      <form
-        onClick={(e) => e.stopPropagation()}
-        onSubmit={submit}
-        style={{
-          background: '#0f172a',
-          color: '#e2e8f0',
-          padding: 20,
-          borderRadius: 8,
-          minWidth: 320,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 12,
-          border: '1px solid #1e293b'
-        }}
-      >
-        <h3 style={{ margin: 0, fontSize: 16 }}>New Terminal</h3>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
-          Title
-          <input value={title} onChange={(e) => setTitle(e.target.value)} style={{ padding: 6, borderRadius: 4, border: '1px solid #334155', background: '#1e293b', color: '#e2e8f0' }} />
-        </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
-          Preset
-          <select value={preset} onChange={(e) => setPreset(e.target.value as PresetId)} style={{ padding: 6, borderRadius: 4, border: '1px solid #334155', background: '#1e293b', color: '#e2e8f0' }}>
-            {PRESET_IDS.map((p) => (
-              <option key={p} value={p}>{PRESETS[p].label}</option>
-            ))}
-          </select>
-        </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12 }}>
-          Working directory (optional)
-          <input value={cwd} onChange={(e) => setCwd(e.target.value)} style={{ padding: 6, borderRadius: 4, border: '1px solid #334155', background: '#1e293b', color: '#e2e8f0' }} />
-        </label>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          <button type="button" onClick={onClose} style={{ padding: '6px 12px', borderRadius: 4, border: '1px solid #334155', background: 'transparent', color: '#e2e8f0', cursor: 'pointer' }}>Cancel</button>
-          <button type="submit" style={{ padding: '6px 12px', borderRadius: 4, border: 'none', background: '#2563eb', color: 'white', cursor: 'pointer' }}>Create</button>
+    <div className="dialog-overlay" onClick={onClose}>
+      <form className="dialog" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+        <h2 className="dialog-title">Novo terminal</h2>
+        <label className="dialog-label" htmlFor="terminal-title">Título</label>
+        <input id="terminal-title" className="dialog-input" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+        <span className="dialog-label">Preset</span>
+        <div className="preset-grid" role="radiogroup" aria-label="Preset do agente">
+          {PRESET_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={preset === id}
+              className={`preset-card${preset === id ? ' active' : ''}`}
+              onClick={() => setPreset(id)}
+              style={{ '--preset-color': PRESETS[id].color } as CSSProperties}
+            >
+              <span className="preset-dot" />
+              <span className="preset-info">
+                <span className="preset-name">{PRESETS[id].label}</span>
+                <span className="preset-command">{PRESETS[id].command ?? 'shell padrão'}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <label className="dialog-label" htmlFor="terminal-cwd">Diretório (opcional)</label>
+        <input id="terminal-cwd" className="dialog-input" value={cwd} onChange={(e) => setCwd(e.target.value)} placeholder="~/projetos" />
+        <div className="dialog-actions">
+          <button type="button" className="btn-secondary" onClick={onClose}>Cancelar</button>
+          <button type="submit" className="btn-primary">Criar</button>
         </div>
       </form>
     </div>

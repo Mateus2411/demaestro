@@ -1,0 +1,59 @@
+import type { SVGProps } from 'react'
+
+type IconName =
+  | 'cursor' | 'terminal' | 'note' | 'portal' | 'link' | 'close'
+  | 'chevron-left' | 'chevron-right' | 'reload' | 'map' | 'minus' | 'plus'
+  | 'copy' | 'trash' | 'folder' | 'globe'
+
+interface IconMeta {
+  label: string
+  path: string
+}
+
+export const ICON_META: Record<IconName, IconMeta> = {
+  cursor: { label: 'Selecionar', path: 'M4 2.5 L4 19 L8.6 14.6 L11.5 21 L14 19.8 L11.2 13.6 L17.5 13.2 Z' },
+  terminal: { label: 'Terminal', path: 'M3 5.5 h18 v13 H3 Z M7 10 l3 2.5 -3 2.5 M12.5 15 h4' },
+  note: { label: 'Nota', path: 'M5 3.5 h14 v17 H5 Z M8.5 8 h7 M8.5 12 h7 M8.5 16 h4' },
+  portal: { label: 'Portal', path: 'M12 3 a9 9 0 1 0 0 18 a9 9 0 0 0 0 -18 Z M3.5 12 h17 M12 3 c3 3 3 15 0 18 M12 3 c-3 3 -3 15 0 18' },
+  link: { label: 'Conectar', path: 'M10 14 a4 4 0 0 0 5.7 0 l2.3 -2.3 a4 4 0 0 0 -5.7 -5.7 L11 7.3 M14 10 a4 4 0 0 0 -5.7 0 L6 12.3 a4 4 0 0 0 5.7 5.7 L13 16.7' },
+  close: { label: 'Fechar', path: 'M6 6 l12 12 M18 6 L6 18' },
+  'chevron-left': { label: 'Voltar', path: 'M14.5 5 L8 12 l6.5 7' },
+  'chevron-right': { label: 'Avançar', path: 'M9.5 5 L16 12 l-6.5 7' },
+  reload: { label: 'Recarregar', path: 'M19 8 a8 8 0 1 0 1 7 M19 3 v5 h-5' },
+  map: { label: 'Minimapa', path: 'M3 6.5 l6 -3 6 3 6 -3 v14 l-6 3 -6 -3 -6 3 Z M9 3.5 v14 M15 6.5 v14' },
+  minus: { label: 'Reduzir zoom', path: 'M5 12 h14' },
+  plus: { label: 'Aumentar zoom', path: 'M12 5 v14 M5 12 h14' },
+  copy: { label: 'Duplicar', path: 'M8 8 h11 v11 H8 Z M5 16 H4 V5 h11 v1' },
+  trash: { label: 'Excluir', path: 'M5 7 h14 M9 7 V4.5 h6 V7 M6.5 7 l1 12.5 h9 L17.5 7 M10 10.5 v6 M14 10.5 v6' },
+  folder: { label: 'Diretório', path: 'M3 7 h6 l2 2 h10 v10 H3 Z' },
+  globe: { label: 'Endereço', path: 'M12 3 a9 9 0 1 0 0 18 a9 9 0 0 0 0 -18 Z M3.5 12 h17 M12 3 c3 3 3 15 0 18 M12 3 c-3 3 -3 15 0 18' }
+}
+
+export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
+  name: IconName
+  size?: number
+}
+
+export function Icon({ name, size = 16, ...rest }: IconProps) {
+  const meta = ICON_META[name]
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      role="img"
+      aria-label={meta.label}
+      focusable="false"
+      {...rest}
+    >
+      <path d={meta.path} />
+    </svg>
+  )
+}
+
+export default Icon

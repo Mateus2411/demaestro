@@ -1,12 +1,19 @@
 import React, { useRef, useState } from 'react'
 import { useWorkspace } from '../store'
 import { snapFrame } from './geometry'
-import type { CanvasNode } from '@shared/types'
-import { MIN_NODE_W, MIN_NODE_H } from '@shared/types'
+import { Icon } from './Icons'
+import type { CanvasNode, NodeType } from '@shared/types'
+import { MIN_NODE_H, MIN_NODE_W } from '@shared/types'
 
 interface NodeShellProps {
   node: CanvasNode
   children?: React.ReactNode
+}
+
+const ICON_FOR: Record<NodeType, 'terminal' | 'note' | 'portal'> = {
+  terminal: 'terminal',
+  note: 'note',
+  portal: 'portal'
 }
 
 export function NodeShell({ node, children }: NodeShellProps) {
@@ -15,6 +22,8 @@ export function NodeShell({ node, children }: NodeShellProps) {
   const dragRef = useRef<{ startX: number; startY: number; frame: CanvasNode['frame'] } | null>(null)
   const resizeRef = useRef<{ handle: string; startX: number; startY: number; frame: CanvasNode['frame'] } | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [editingTitle, setEditingTitle] = useState(false)
+  const [titleDraft, setTitleDraft] = useState(node.title)
 
   const isSelected = selectedId === node.id
 
@@ -26,6 +35,13 @@ export function NodeShell({ node, children }: NodeShellProps) {
     } else {
       store.select(node.id)
     }
+  }
+
+  function commitTitle() {
+    const title = titleDraft.trim()
+    if (title && title !== node.title) useWorkspace.getState().updateNode(node.id, { title })
+    else setTitleDraft(node.title)
+    setEditingTitle(false)
   }
 
   function onHeaderPointerDown(e: React.PointerEvent<HTMLDivElement>) {
@@ -50,7 +66,7 @@ export function NodeShell({ node, children }: NodeShellProps) {
     const current = useWorkspace.getState().workspace.nodes.find((n) => n.id === node.id)
     if (current) {
       const others = useWorkspace.getState().workspace.nodes.filter((n) => n.id !== node.id).map((n) => n.frame)
-      const snapped = snapFrame(current.frame, others, 8)
+      const snapped = snapFrame(current.frame, others, 16)
       useWorkspace.getState().updateNode(node.id, { frame: snapped })
     }
     dragRef.current = null
@@ -97,7 +113,7 @@ export function NodeShell({ node, children }: NodeShellProps) {
     const current = useWorkspace.getState().workspace.nodes.find((n) => n.id === node.id)
     if (current) {
       const others = useWorkspace.getState().workspace.nodes.filter((n) => n.id !== node.id).map((n) => n.frame)
-      const snapped = snapFrame(current.frame, others, 8)
+      const snapped = snapFrame(current.frame, others, 16)
       useWorkspace.getState().updateNode(node.id, { frame: snapped })
     }
     resizeRef.current = null
@@ -108,7 +124,7 @@ export function NodeShell({ node, children }: NodeShellProps) {
 
   return (
     <div
-      className={`node${isSelected ? ' selected' : ''}`}
+      className={`node ${node.type}-node${isSelected ? ' selected' : ''}${dragging ? ' dragging' : ''}`}
       style={{ left: node.frame.x, top: node.frame.y, width: node.frame.w, height: node.frame.h, zIndex: node.z }}
       onPointerDown={selectOrConnect}
     >
@@ -119,8 +135,47 @@ export function NodeShell({ node, children }: NodeShellProps) {
         onPointerUp={onHeaderPointerUp}
         onPointerCancel={onHeaderPointerUp}
       >
-        {node.type === 'terminal' && <span className={`node-dot ${node.status}`} />}
-        <span className="node-title">{node.title}</span>
+        <span className={`node-icon ${node.type}`}><Icon name={ICON_FOR[node.type]} size={13} /></span>
+        {editingTitle ? (
+          <input
+            className="node-title-input"
+            value={titleDraft}
+            onChange={(e) => setTitleDraft(e.target.value)}
+            onBlur={commitTitle}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commitTitle()
+              if (e.key === 'Escape') { setTitleDraft(node.title); setEditingTitle(false) }
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            autoFocus
+            aria-label="Título do nó"
+          />
+        ) : (
+          <span
+            className="node-title"
+            title="Duplo clique para renomear"
+            onDoubleClick={(e) => { e.stopPropagation(); setTitleDraft(node.title); setEditingTitle(true) }}
+          >
+            {node.title}
+          </span>
+        )}
+        {node.type === 'terminal' && <span className={`node-status ${node.status}`} title={node.status} />}
+        <button
+          type="button"
+          className="node-close"
+          title="Fechar nó"
+          aria-label={`Fechar ${node.title}`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation()
+            const store = useWorkspace.getState()
+            store.removeNode(node.id)
+            store.select(null)
+            if (store.connectFrom === node.id) store.setConnectFrom(null)
+          }}
+        >
+          <Icon name="close" size={12} />
+        </button>
       </div>
       <div className="node-body">{children}</div>
       {handles.map((h) => (
@@ -136,3 +191,5 @@ export function NodeShell({ node, children }: NodeShellProps) {
     </div>
   )
 }
+
+export default NodeShell

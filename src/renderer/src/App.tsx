@@ -1,14 +1,16 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from './api'
 import { useWorkspace } from './store'
 import { Canvas } from './canvas/Canvas'
 import { Toolbar } from './canvas/Toolbar'
+import { ContextToolbar } from './canvas/ContextToolbar'
+import { EmptyState } from './canvas/EmptyState'
+import { ZoomControls } from './canvas/ZoomControls'
 import { Minimap } from './canvas/Minimap'
+import { createCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
 import { handlePortal } from './cliHandlers/portals'
 import type { StoreState } from './store'
-import { cryptoRandomId } from '@shared/workspace'
-import { DEFAULT_TERMINAL_H, DEFAULT_TERMINAL_W, type TerminalNode } from '@shared/types'
 
 function summarize(store: StoreState) {
   return {
@@ -25,6 +27,8 @@ function summarize(store: StoreState) {
 }
 
 export default function App() {
+  const [minimapOpen, setMinimapOpen] = useState(false)
+
   useEffect(() => {
     let alive = true
     void api.loadWorkspace().then((ws) => {
@@ -76,17 +80,7 @@ export default function App() {
         store.setViewport({ x: 0, y: 0, zoom: 1 })
       } else if (event.ctrlKey && event.key.toLowerCase() === 'n') {
         event.preventDefault()
-        const vp = store.workspace.viewport
-        const node: TerminalNode = {
-          id: cryptoRandomId(),
-          type: 'terminal',
-          title: 'Terminal ' + (store.workspace.nodes.filter((n) => n.type === 'terminal').length + 1),
-          frame: { x: (100 - vp.x) / vp.zoom, y: (100 - vp.y) / vp.zoom, w: DEFAULT_TERMINAL_W, h: DEFAULT_TERMINAL_H },
-          z: store.workspace.nodes.length,
-          preset: 'shell',
-          cwd: null,
-          status: 'starting'
-        }
+        const node = createCanvasNode('terminal', store.workspace.nodes, store.workspace.viewport)
         store.addNode(node)
         store.select(node.id)
       }
@@ -120,8 +114,13 @@ export default function App() {
   return (
     <div className="app">
       <Toolbar />
+      <ContextToolbar />
       <Canvas />
-      <Minimap />
+      <EmptyState />
+      <div className="controls-dock">
+        <Minimap visible={minimapOpen} />
+        <ZoomControls minimapOpen={minimapOpen} onToggleMinimap={() => setMinimapOpen((open) => !open)} />
+      </div>
     </div>
   )
 }

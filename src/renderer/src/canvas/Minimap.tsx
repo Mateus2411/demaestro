@@ -1,56 +1,48 @@
 import { useWorkspace } from '../store'
+import { centerFromMinimap, minimapLayout } from './visualMath'
 
-export function Minimap() {
+const WIDTH = 168
+const HEIGHT = 116
+
+interface MinimapProps {
+  visible: boolean
+}
+
+export function Minimap({ visible }: MinimapProps) {
   const workspace = useWorkspace((s) => s.workspace)
-  const nodes = workspace.nodes
-  const viewport = workspace.viewport
+  const layout = minimapLayout(workspace.nodes, workspace.viewport, WIDTH, HEIGHT)
 
-  const viewW = window.innerWidth
-  const viewH = window.innerHeight
-  const viewRect = { x: -viewport.x / viewport.zoom, y: -viewport.y / viewport.zoom, w: viewW / viewport.zoom, h: viewH / viewport.zoom }
-
-  let minX = viewRect.x
-  let minY = viewRect.y
-  let maxX = viewRect.x + viewRect.w
-  let maxY = viewRect.y + viewRect.h
-  for (const n of nodes) {
-    minX = Math.min(minX, n.frame.x)
-    minY = Math.min(minY, n.frame.y)
-    maxX = Math.max(maxX, n.frame.x + n.frame.w)
-    maxY = Math.max(maxY, n.frame.y + n.frame.h)
+  function onClick(e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const point = { x: e.clientX - rect.left, y: e.clientY - rect.top }
+    useWorkspace.getState().setViewport(centerFromMinimap(point, layout, workspace.viewport))
   }
-  const worldW = Math.max(1, maxX - minX)
-  const worldH = Math.max(1, maxY - minY)
-  const scale = Math.min(190 / worldW, 128 / worldH)
-  const offX = (190 - worldW * scale) / 2 - minX * scale
-  const offY = (128 - worldH * scale) / 2 - minY * scale
 
   return (
-    <div className="minimap">
-      <svg width={190} height={128} viewBox="0 0 190 128">
-        {nodes.map((n) => (
+    <div
+      className={`minimap${visible ? '' : ' hidden'}`}
+      onClick={onClick}
+      role="button"
+      tabIndex={visible ? 0 : -1}
+      aria-label="Minimapa: clique para centralizar"
+      title="Clique para centralizar"
+    >
+      <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+        <rect x={layout.viewportRect.x} y={layout.viewportRect.y} width={layout.viewportRect.w} height={layout.viewportRect.h} fill="rgba(10,132,255,.25)" stroke="#0a84ff" strokeWidth={1.5} />
+        {layout.nodes.map((n) => (
           <rect
             key={n.id}
-            x={n.frame.x * scale + offX}
-            y={n.frame.y * scale + offY}
-            width={Math.max(2, n.frame.w * scale)}
-            height={Math.max(2, n.frame.h * scale)}
-            fill="#2a3242"
-            stroke="#4b5a78"
-            strokeWidth={1}
+            x={n.x}
+            y={n.y}
+            width={n.w}
+            height={n.h}
+            fill="rgba(255,255,255,.5)"
             rx={2}
           />
         ))}
-        <rect
-          x={viewRect.x * scale + offX}
-          y={viewRect.y * scale + offY}
-          width={viewRect.w * scale}
-          height={viewRect.h * scale}
-          fill="none"
-          stroke="#6d8cff"
-          strokeWidth={1.5}
-        />
       </svg>
     </div>
   )
 }
+
+export default Minimap

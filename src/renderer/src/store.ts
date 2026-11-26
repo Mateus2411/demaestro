@@ -86,7 +86,24 @@ export const useWorkspace = create<StoreState>()((set) => ({
       workspace: { ...state.workspace, viewport: v },
     })),
 
-  select: (id) => set({ selectedId: id }),
+  select: (id) =>
+    set((state) => {
+      if (!id) return { selectedId: null }
+      const maxZ = Math.max(0, ...state.workspace.nodes.map((n) => n.z))
+      return {
+        selectedId: id,
+        workspace: {
+          ...state.workspace,
+          nodes: state.workspace.nodes.map((n) => {
+            if (n.id !== id) return n
+            const hasHigher = state.workspace.nodes.some(
+              (other) => other.id !== id && other.z >= n.z,
+            )
+            return hasHigher ? { ...n, z: maxZ + 1 } : n
+          }),
+        },
+      }
+    }),
 
   setConnectFrom: (id) => set({ connectFrom: id }),
 }))
