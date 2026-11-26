@@ -20,6 +20,28 @@ export const PRESETS: Record<PresetId, Preset> = {
 
 export const PRESET_IDS = Object.keys(PRESETS) as PresetId[]
 
+export type ThemeMode = 'light' | 'dark' | 'system'
+
+export interface AppSettings {
+  theme: ThemeMode
+  showGrid: boolean
+  terminalFontSize: number
+  defaultPreset: PresetId
+  busEnabled: boolean
+  allowedOrigins: string[]
+  busReplyTimeout: number
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  theme: 'light',
+  showGrid: true,
+  terminalFontSize: 13,
+  defaultPreset: 'shell',
+  busEnabled: true,
+  allowedOrigins: ['*'],
+  busReplyTimeout: 10000
+}
+
 export interface Frame {
   x: number
   y: number

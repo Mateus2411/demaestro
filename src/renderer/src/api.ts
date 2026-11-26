@@ -1,8 +1,10 @@
-import type { CliResponse, PresetId, TerminalStatus, Workspace } from '@shared/types'
+import type { AppSettings, CliResponse, PresetId, TerminalStatus, Workspace } from '@shared/types'
 
 interface Bridge {
   loadWorkspace(): Promise<Workspace>
   saveWorkspace(ws: Workspace): Promise<void>
+  loadSettings(): Promise<AppSettings>
+  saveSettings(settings: AppSettings): Promise<void>
   ptyCreate(o: { id: string; preset: PresetId; cwd: string | null; cols: number; rows: number }): Promise<void>
   ptyWrite(id: string, data: string): Promise<void>
   ptyResize(id: string, cols: number, rows: number): Promise<void>
@@ -18,6 +20,8 @@ const bridge = (window as unknown as { demaestro: Bridge }).demaestro
 export const api: Bridge = {
   loadWorkspace: () => bridge.loadWorkspace(),
   saveWorkspace: (ws) => bridge.saveWorkspace(ws),
+  loadSettings: () => bridge.loadSettings(),
+  saveSettings: (settings) => bridge.saveSettings(settings),
   ptyCreate: (o) => bridge.ptyCreate(o),
   ptyWrite: (id, data) => bridge.ptyWrite(id, data),
   ptyResize: (id, cols, rows) => bridge.ptyResize(id, cols, rows),

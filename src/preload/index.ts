@@ -11,6 +11,8 @@ function listener(channel: string, cb: AnyFn) {
 const bridge = {
   loadWorkspace: () => ipcRenderer.invoke('workspace:load'),
   saveWorkspace: (ws: unknown) => ipcRenderer.invoke('workspace:save', ws),
+  loadSettings: () => ipcRenderer.invoke('settings:load'),
+  saveSettings: (settings: unknown) => ipcRenderer.invoke('settings:save', settings),
   ptyCreate: (options: unknown) => ipcRenderer.invoke('pty:create', options),
   ptyWrite: (id: string, data: string) => ipcRenderer.invoke('pty:write', id, data),
   ptyResize: (id: string, cols: number, rows: number) => ipcRenderer.invoke('pty:resize', id, cols, rows),

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { useWorkspace } from './store'
+import { applyTheme, useSettings } from './settings'
 import { Canvas } from './canvas/Canvas'
 import { Toolbar } from './canvas/Toolbar'
 import { WorkspaceSidebar } from './canvas/WorkspaceSidebar'
@@ -34,6 +35,16 @@ export default function App() {
     let alive = true
     void api.loadWorkspace().then((ws) => {
       if (alive && ws) useWorkspace.getState().setWorkspace(ws)
+    })
+
+    void api.loadSettings().then((loaded) => {
+      if (alive && loaded) useSettings.getState().setSettings(loaded)
+    })
+    applyTheme(useSettings.getState().settings)
+    const offSettings = useSettings.subscribe((state, previous) => {
+      if (state.settings === previous.settings) return
+      applyTheme(state.settings)
+      void api.saveSettings(state.settings)
     })
 
     const offData = api.onPtyData(({ id, data }) => {
@@ -105,6 +116,7 @@ export default function App() {
       offData()
       offStatus()
       offCli()
+      offSettings()
       unsubscribe()
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('beforeunload', flush)
