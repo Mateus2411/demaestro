@@ -1,0 +1,4 @@
+Demaestro is based architecturally on open-maestri
+(https://github.com/zlh-428/open-maestri), licensed GPL-3.0-or-later, which
+served as the architectural base. Maestri itself was used only as a reference
+for behavior. Demaestro is an independent Electron implementation.

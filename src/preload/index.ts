@@ -1,0 +1,24 @@
+import { contextBridge, ipcRenderer } from 'electron'
+
+type AnyFn = (...args: any[]) => void
+
+function listener(channel: string, cb: AnyFn) {
+  const handler = (_event: unknown, payload: unknown) => cb(payload)
+  ipcRenderer.on(channel, handler)
+  return () => ipcRenderer.removeListener(channel, handler)
+}
+
+const bridge = {
+  loadWorkspace: () => ipcRenderer.invoke('workspace:load'),
+  saveWorkspace: (ws: unknown) => ipcRenderer.invoke('workspace:save', ws),
+  ptyCreate: (options: unknown) => ipcRenderer.invoke('pty:create', options),
+  ptyWrite: (id: string, data: string) => ipcRenderer.invoke('pty:write', id, data),
+  ptyResize: (id: string, cols: number, rows: number) => ipcRenderer.invoke('pty:resize', id, cols, rows),
+  ptyKill: (id: string) => ipcRenderer.invoke('pty:kill', id),
+  onPtyData: (cb: AnyFn) => listener('pty:data', cb),
+  onPtyStatus: (cb: AnyFn) => listener('pty:status', cb),
+  onCliRequest: (cb: AnyFn) => listener('cli:request', cb),
+  sendCliResponse: (response: unknown) => ipcRenderer.send('cli:response', response)
+}
+
+contextBridge.exposeInMainWorld('demaestro', bridge)

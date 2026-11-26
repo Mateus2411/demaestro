@@ -1,0 +1,294 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+function toNumber(value) {
+  if (value === undefined || value === null) return value;
+  const n = Number(value);
+  return Number.isNaN(n) ? value : n;
+}
+
+export function parseArgv(argv) {
+  const input = Array.isArray(argv) ? argv : [];
+  const flags = {};
+  const positionals = [];
+
+  for (let i = 0; i < input.length; i++) {
+    const token = input[i];
+
+    if (token === '--json') {
+      flags.json = true;
+      continue;
+    }
+    if (token === '--wait' || token === '--lines') {
+      const key = token.slice(2);
+      flags[key] = toNumber(input[++i]);
+      continue;
+    }
+    if (token.startsWith('--wait=') || token.startsWith('--lines=')) {
+      const eq = token.indexOf('=');
+      const key = token.slice(2, eq);
+      flags[key] = toNumber(token.slice(eq + 1));
+      continue;
+    }
+    if (token === '--title' || token === '--stack' || token === '--content' || token === '--append') {
+      const key = token.slice(2);
+      flags[key] = input[++i];
+      continue;
+    }
+    if (token.startsWith('--title=') || token.startsWith('--stack=') || token.startsWith('--content=') || token.startsWith('--append=')) {
+      const eq = token.indexOf('=');
+      const key = token.slice(2, eq);
+      flags[key] = token.slice(eq + 1);
+      continue;
+    }
+
+    positionals.push(token);
+  }
+
+  const command = positionals.shift() || '';
+  const args = {};
+
+  if (flags.json === true) args.json = true;
+  if (flags.wait !== undefined) args.wait = flags.wait;
+  if (flags.lines !== undefined) args.lines = flags.lines;
+  if (flags.title !== undefined) args.title = flags.title;
+  if (flags.stack !== undefined) args.stack = flags.stack;
+  if (flags.content !== undefined) args.content = flags.content;
+  if (flags.append !== undefined) args.append = flags.append;
+
+  switch (command) {
+    case 'list':
+      break;
+
+    case 'ask': {
+      const target = positionals.shift();
+      if (target !== undefined) args.target = target;
+      args.prompt = positionals.join(' ');
+      break;
+    }
+
+    case 'say': {
+      const target = positionals.shift();
+      if (target !== undefined) args.target = target;
+      args.text = positionals.join(' ');
+      break;
+    }
+
+    case 'check': {
+      const target = positionals.shift();
+      if (target !== undefined) args.target = target;
+      break;
+    }
+
+    case 'recall': {
+      args.query = positionals.join(' ');
+      break;
+    }
+
+    case 'note': {
+      const action = positionals.shift() || 'list';
+      args.action = action;
+      switch (action) {
+        case 'list':
+          break;
+        case 'show': {
+          const target = positionals.shift();
+          if (target !== undefined) args.target = target;
+          break;
+        }
+        case 'create': {
+          const title = positionals.shift();
+          if (title !== undefined && args.title === undefined) args.title = title;
+          break;
+        }
+        case 'update': {
+          const target = positionals.shift();
+          if (target !== undefined) args.target = target;
+          break;
+        }
+        case 'delete': {
+          const target = positionals.shift();
+          if (target !== undefined) args.target = target;
+          break;
+        }
+        default:
+          break;
+      }
+      break;
+    }
+
+    case 'portal': {
+      const action = positionals.shift() || 'list';
+      args.action = action;
+      switch (action) {
+        case 'list':
+          break;
+        case 'create': {
+          const url = positionals.shift();
+          if (url !== undefined && args.url === undefined) args.url = url;
+          break;
+        }
+        case 'goto': {
+          const target = positionals.shift();
+          if (target !== undefined) args.target = target;
+          const url = positionals.shift();
+          if (url !== undefined && args.url === undefined) args.url = url;
+          break;
+        }
+        case 'reload':
+        case 'close':
+        case 'focus': {
+          const target = positionals.shift();
+          if (target !== undefined) args.target = target;
+          break;
+        }
+        default:
+          break;
+      }
+      break;
+    }
+
+    default:
+      break;
+  }
+
+  return { command, args };
+}
+
+function loadConnection() {
+  if (process.env.MAESTRI_PORT && process.env.MAESTRI_TOKEN) {
+    return {
+      port: process.env.MAESTRI_PORT,
+      token: process.env.MAESTRI_TOKEN,
+      terminalId: process.env.MAESTRI_TERMINAL_ID || ''
+    };
+  }
+
+  const base = process.env.USERPROFILE || os.homedir();
+  const file = path.join(base, '.demaestro', 'cli.json');
+  try {
+    const raw = fs.readFileSync(file, 'utf8');
+    const json = JSON.parse(raw);
+    if (json && json.port && json.token) {
+      return {
+        port: String(json.port),
+        token: String(json.token),
+        terminalId: json.terminalId ? String(json.terminalId) : ''
+      };
+    }
+  } catch {
+    // ignore missing/invalid fallback file
+  }
+  return null;
+}
+
+async function request(conn, command, args) {
+  const url = `http://127.0.0.1:${conn.port}/cli`;
+  let response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-demaestro-token': conn.token,
+        'Authorization': `Bearer ${conn.token}`
+      },
+      body: JSON.stringify({
+        token: conn.token,
+        terminalId: conn.terminalId,
+        command,
+        args
+      })
+    });
+  } catch {
+    throw new Error('Nao foi possivel conectar ao Demaestro. Abra um terminal no app Demaestro.');
+  }
+
+  let json;
+  try {
+    json = await response.json();
+  } catch {
+    throw new Error('Resposta invalida do Demaestro.');
+  }
+
+  if (!response.ok || !json || json.ok !== true) {
+    throw new Error((json && json.error) || `Falha na requisicao (${response.status}).`);
+  }
+  return json.data;
+}
+
+function printResult(command, args, data) {
+  if (args && args.json) {
+    console.log(JSON.stringify(data, null, 2));
+    return;
+  }
+  if (typeof data === 'string') {
+    console.log(data);
+    return;
+  }
+  if (data === null || data === undefined) return;
+
+  if (command === 'list') {
+    const agents = Array.isArray(data.agents) ? data.agents : [];
+    const notes = Array.isArray(data.notes) ? data.notes : [];
+    const portals = Array.isArray(data.portals) ? data.portals : [];
+    console.log('Agents:');
+    for (const a of agents) console.log(`  - ${a.name || a.id} (${a.status || 'unknown'})`);
+    console.log('Notes:');
+    for (const n of notes) console.log(`  - ${n.name || n.id}`);
+    console.log('Portals:');
+    for (const p of portals) console.log(`  - ${p.name || p.id}: ${p.url || ''}`);
+    return;
+  }
+
+  for (const key of ['response', 'answer', 'output', 'text', 'content', 'message', 'result']) {
+    if (typeof data[key] === 'string') {
+      console.log(data[key]);
+      return;
+    }
+  }
+
+  console.log(JSON.stringify(data, null, 2));
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  const parsed = parseArgv(Array.isArray(argv) ? argv : process.argv.slice(2));
+  const { command, args } = parsed;
+
+  if (!command) {
+    console.error('Uso: omaestri <comando> ...');
+    process.exitCode = 1;
+    process.exit(1);
+    return;
+  }
+
+  const conn = loadConnection();
+  if (!conn) {
+    console.error('Nao foi possivel conectar ao Demaestro. Abra um terminal no app Demaestro.');
+    process.exitCode = 1;
+    process.exit(1);
+    return;
+  }
+
+  try {
+    const data = await request(conn, command, args);
+    printResult(command, args, data);
+  } catch (err) {
+    console.error(err && err.message ? err.message : String(err));
+    process.exitCode = 1;
+    process.exit(1);
+  }
+}
+
+export const run = main;
+
+const isMain = import.meta.url === pathToFileURL(process.argv[1] || '').href;
+if (isMain) {
+  main().catch((err) => {
+    console.error(err && err.message ? err.message : String(err));
+    process.exitCode = 1;
+    process.exit(1);
+  });
+}

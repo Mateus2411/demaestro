@@ -1,0 +1,92 @@
+import { create } from 'zustand'
+import type { CanvasNode, Connection, Viewport, Workspace } from '../../shared/types'
+import { createEmptyWorkspace, cryptoRandomId } from '../../shared/workspace'
+
+export interface StoreState {
+  workspace: Workspace
+  selectedId: string | null
+  connectFrom: string | null
+  setWorkspace(ws: Workspace): void
+  addNode(node: CanvasNode): void
+  updateNode(id: string, patch: Partial<CanvasNode>): void
+  removeNode(id: string): void
+  addConnection(from: string, to: string): void
+  removeConnection(id: string): void
+  setViewport(v: Viewport): void
+  select(id: string | null): void
+  setConnectFrom(id: string | null): void
+}
+
+export const useWorkspace = create<StoreState>()((set) => ({
+  workspace: createEmptyWorkspace(),
+  selectedId: null,
+  connectFrom: null,
+
+  setWorkspace: (ws) => set({ workspace: ws }),
+
+  addNode: (node) =>
+    set((state) => ({
+      workspace: {
+        ...state.workspace,
+        nodes: [...state.workspace.nodes, node],
+      },
+    })),
+
+  updateNode: (id, patch) =>
+    set((state) => ({
+      workspace: {
+        ...state.workspace,
+        nodes: state.workspace.nodes.map((n) => {
+          if (n.id !== id) return n
+          return { ...n, ...patch, type: n.type } as CanvasNode
+        }),
+      },
+    })),
+
+  removeNode: (id) =>
+    set((state) => ({
+      workspace: {
+        ...state.workspace,
+        nodes: state.workspace.nodes.filter((n) => n.id !== id),
+        connections: state.workspace.connections.filter(
+          (c) => c.from !== id && c.to !== id,
+        ),
+      },
+    })),
+
+  addConnection: (from, to) =>
+    set((state) => {
+      const exists = state.workspace.connections.some(
+        (c) => c.from === from && c.to === to,
+      )
+      if (exists) return state
+      const connection: Connection = {
+        id: cryptoRandomId(),
+        from,
+        to,
+      }
+      return {
+        workspace: {
+          ...state.workspace,
+          connections: [...state.workspace.connections, connection],
+        },
+      }
+    }),
+
+  removeConnection: (id) =>
+    set((state) => ({
+      workspace: {
+        ...state.workspace,
+        connections: state.workspace.connections.filter((c) => c.id !== id),
+      },
+    })),
+
+  setViewport: (v) =>
+    set((state) => ({
+      workspace: { ...state.workspace, viewport: v },
+    })),
+
+  select: (id) => set({ selectedId: id }),
+
+  setConnectFrom: (id) => set({ connectFrom: id }),
+}))

@@ -1,0 +1,62 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { parseArgv, main } from '../cli/omaestri.mjs';
+
+describe('parseArgv', () => {
+  it('parses ask with flags', () => {
+    expect(parseArgv(['ask', 'B', 'hello world', '--wait', '1000', '--json'])).toEqual({
+      command: 'ask',
+      args: { target: 'B', prompt: 'hello world', wait: 1000, json: true }
+    });
+  });
+
+  it('parses note create', () => {
+    expect(parseArgv(['note', 'create', 'Spec', '--stack', 'Design', '--content', 'texto'])).toEqual({
+      command: 'note',
+      args: { action: 'create', title: 'Spec', stack: 'Design', content: 'texto' }
+    });
+  });
+
+  it('parses portal goto', () => {
+    expect(parseArgv(['portal', 'goto', 'Docs', 'https://example.com'])).toEqual({
+      command: 'portal',
+      args: { action: 'goto', target: 'Docs', url: 'https://example.com' }
+    });
+  });
+
+  it('parses check with lines flag', () => {
+    expect(parseArgv(['check', 'B', '--lines', '50'])).toEqual({
+      command: 'check',
+      args: { target: 'B', lines: 50 }
+    });
+  });
+});
+
+describe('no connection', () => {
+  beforeEach(() => {
+    delete process.env.MAESTRI_PORT;
+    delete process.env.MAESTRI_TOKEN;
+    delete process.env.MAESTRI_TERMINAL_ID;
+    process.env.USERPROFILE = 'C:\\Users\\keila\\AppData\\Local\\Temp\\opencode\\no-demaestro-profile';
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('errors without env or fallback file', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation((code?: number) => {
+      throw new Error('exit:' + code);
+    });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(main(['list'])).rejects.toThrow(/exit:1/);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(errSpy).toHaveBeenCalled();
+
+    exitSpy.mockRestore();
+    errSpy.mockRestore();
+  });
+});

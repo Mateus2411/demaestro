@@ -1,0 +1,122 @@
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { join } from 'path'
+import { randomBytes } from 'crypto'
+import type { CliRequest, TerminalStatus, Workspace } from '../shared/types'
+import { PtyManager } from './pty'
+import { startServer } from './server'
+import { CliBridge } from './cliBridge'
+import { loadWorkspace, saveWorkspace } from './workspace'
+
+let mainWindow: BrowserWindow | null = null
+let pty: PtyManager
+let server: { port: number; close(): void } | null = null
+let token = ''
+const pending = new Map<string, (value: any) => void>()
+
+function cliDir(): string {
+  return app.isPackaged ? join(process.resourcesPath, 'cli') : join(process.cwd(), 'cli')
+}
+
+function sendToRenderer(channel: string, payload: unknown) {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload)
+}
+
+function askRenderer(action: string, payload: any): Promise<any> {
+  const requestId = randomBytes(8).toString('hex')
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      pending.delete(requestId)
+      reject(new Error('renderer did not answer ' + action))
+    }, 30000)
+    pending.set(requestId, (value) => {
+      clearTimeout(timer)
+      resolve(value)
+    })
+    sendToRenderer('cli:request', { requestId, action, payload })
+  })
+}
+
+function registerIpc() {
+  ipcMain.handle('workspace:load', () => loadWorkspace())
+  ipcMain.handle('workspace:save', (_event, ws: Workspace) => saveWorkspace(ws))
+
+  ipcMain.handle('pty:create', (_event, o: { id: string; preset: any; cwd: string | null; cols: number; rows: number }) => {
+    const env: Record<string, string> = {
+      ...(process.env as Record<string, string>),
+      MAESTRI_TERMINAL_ID: o.id,
+      MAESTRI_PORT: String(server?.port ?? ''),
+      MAESTRI_TOKEN: token,
+      PATH: cliDir() + ';' + (process.env.PATH ?? '')
+    }
+    pty.create({ ...o, env })
+  })
+  ipcMain.handle('pty:write', (_event, id: string, data: string) => pty.write(id, data))
+  ipcMain.handle('pty:resize', (_event, id: string, cols: number, rows: number) => pty.resize(id, cols, rows))
+  ipcMain.handle('pty:kill', (_event, id: string) => pty.kill(id))
+
+  ipcMain.on('cli:response', (_event, response: { requestId: string; ok: boolean; data?: any; error?: string }) => {
+    const resolve = pending.get(response.requestId)
+    if (!resolve) return
+    pending.delete(response.requestId)
+    if (response.ok) resolve(response.data)
+    else resolve(Promise.reject(new Error(response.error ?? 'renderer error')))
+  })
+}
+
+function createWindow(): BrowserWindow {
+  mainWindow = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 640,
+    minHeight: 480,
+    backgroundColor: '#0b0e13',
+    title: 'Demaestro',
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      webviewTag: true
+    }
+  })
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('http://') || url.startsWith('https://')) void shell.openExternal(url)
+    return { action: 'deny' }
+  })
+
+  const startUrl = process.env['ELECTRON_RENDERER_URL']
+  if (startUrl) void mainWindow.loadURL(startUrl)
+  else void mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+  return mainWindow
+}
+
+app.on('web-contents-created', (_event, contents) => {
+  if (contents.getType() !== 'webview') return
+  contents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('http://') || url.startsWith('https://')) void shell.openExternal(url)
+    return { action: 'deny' }
+  })
+})
+
+app.whenReady().then(async () => {
+  token = randomBytes(24).toString('hex')
+  pty = new PtyManager()
+  pty.on('data', (e: { id: string; data: string }) => sendToRenderer('pty:data', e))
+  pty.on('status', (e: { id: string; status: TerminalStatus }) => sendToRenderer('pty:status', e))
+
+  registerIpc()
+  const bridge = new CliBridge(pty, askRenderer, app.getVersion())
+  server = await startServer(token, (req: CliRequest) => bridge.handle(req))
+  createWindow()
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => {
+  server?.close()
+  pty?.killAll()
+  if (process.platform !== 'darwin') app.quit()
+})
