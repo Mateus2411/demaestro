@@ -1,0 +1,72 @@
+import { describe, it, expect } from 'vitest'
+import {
+  PAGE_LIMITS,
+  buildPageScript,
+  normalizePageAction,
+  normalizePageResult
+} from '../src/shared/pageActions'
+
+describe('pageActions', () => {
+  it('normalizes a valid action with defaults', () => {
+    expect(normalizePageAction({ action: 'click', portalId: 'p1', selector: 'button', index: 2 }))
+      .toEqual({ portalId: 'p1', action: 'click', selector: 'button', index: 2 })
+    expect(normalizePageAction({ action: 'find', portalId: ' p1 ', term: ' ola ', max: 999 }))
+      .toEqual({ portalId: 'p1', action: 'find', term: 'ola', max: 100 })
+  })
+
+  it('rejects unknown actions, missing portal and oversized fields', () => {
+    expect(normalizePageAction({ action: 'eval', portalId: 'p1' })).toBeNull()
+    expect(normalizePageAction({ action: 'snapshot', portalId: '' })).toBeNull()
+    expect(normalizePageAction({ action: 'fill', portalId: 'p1', selector: 'x'.repeat(501), text: 'ok' })).toBeNull()
+    expect(normalizePageAction({ action: 'fill', portalId: 'p1', selector: '#q', text: 'x'.repeat(10001) })).toBeNull()
+    expect(normalizePageAction({ action: 'click', portalId: 'p1', selector: '#q', index: 100 })).toBeNull()
+  })
+
+  it('builds a fill script compatible with controlled inputs', () => {
+    const fill = buildPageScript({ portalId: 'p1', action: 'fill', selector: '#q', text: 'ola' })
+    expect(fill).toContain('HTMLInputElement.prototype')
+    expect(fill).toContain('InputEvent')
+    expect(fill).toContain('change')
+  })
+
+  it('builds a press script that actually submits the form', () => {
+    const enter = buildPageScript({ portalId: 'p1', action: 'press', selector: '#q', text: 'Enter' })
+    expect(enter).toContain('requestSubmit')
+  })
+
+  it('builds snapshot and find scripts without caller code', () => {
+    const snapshot = buildPageScript({ portalId: 'p1', action: 'snapshot' })
+    expect(snapshot).toContain('querySelectorAll')
+    expect(snapshot).toContain('heading')
+    const find = buildPageScript({ portalId: 'p1', action: 'find', term: 'ola' })
+    expect(find).toContain('match')
+    expect(find).toContain('selector')
+  })
+
+  it('generates syntactically valid scripts for every action', () => {
+    const requests = [
+      { portalId: 'p1', action: 'snapshot' },
+      { portalId: 'p1', action: 'find', term: 'ola' },
+      { portalId: 'p1', action: 'click', selector: '#ok' },
+      { portalId: 'p1', action: 'fill', selector: '#q', text: 'a"b' },
+      { portalId: 'p1', action: 'press', selector: '#q', text: 'Enter' }
+    ] as const
+    for (const request of requests) {
+      expect(() => new Function(buildPageScript(request as any))).not.toThrow()
+    }
+  })
+
+  it('exposes the documented limits', () => {
+    expect(PAGE_LIMITS.selector).toBe(500)
+    expect(PAGE_LIMITS.term).toBe(500)
+    expect(PAGE_LIMITS.text).toBe(10000)
+    expect(PAGE_LIMITS.snapshot).toBe(20000)
+    expect(PAGE_LIMITS.matches).toBe(100)
+  })
+
+  it('normalizes and truncates result values', () => {
+    const result = normalizePageResult({ title: 'x'.repeat(30000), count: 3 }, 20)
+    expect(result.title).toBe('x'.repeat(20))
+    expect(result.count).toBe(3)
+  })
+})

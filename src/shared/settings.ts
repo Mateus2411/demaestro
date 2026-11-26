@@ -37,6 +37,10 @@ export function normalizeSettings(raw: unknown): AppSettings {
     defaultPreset,
     busEnabled: typeof value.busEnabled === 'boolean' ? value.busEnabled : DEFAULT_SETTINGS.busEnabled,
     allowedOrigins: normalizeOrigins(value.allowedOrigins, explicitOrigins),
-    busReplyTimeout: boundedNumber(value.busReplyTimeout, 100, 60000, DEFAULT_SETTINGS.busReplyTimeout)
+    busReplyTimeout: boundedNumber(value.busReplyTimeout, 100, 60000, DEFAULT_SETTINGS.busReplyTimeout),
+    pageControlEnabled: typeof value.pageControlEnabled === 'boolean'
+      ? value.pageControlEnabled
+      : DEFAULT_SETTINGS.pageControlEnabled,
+    pageActionTimeout: boundedNumber(value.pageActionTimeout, 500, 30000, DEFAULT_SETTINGS.pageActionTimeout)
   }
 }

@@ -30,6 +30,8 @@ export interface AppSettings {
   busEnabled: boolean
   allowedOrigins: string[]
   busReplyTimeout: number
+  pageControlEnabled: boolean
+  pageActionTimeout: number
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -39,7 +41,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   defaultPreset: 'shell',
   busEnabled: true,
   allowedOrigins: ['*'],
-  busReplyTimeout: 10000
+  busReplyTimeout: 10000,
+  pageControlEnabled: true,
+  pageActionTimeout: 5000
 }
 
 export interface Frame {

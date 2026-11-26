@@ -6,7 +6,8 @@ describe('settings', () => {
   it('has the approved defaults', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       theme: 'light', showGrid: true, terminalFontSize: 13, defaultPreset: 'shell',
-      busEnabled: true, allowedOrigins: ['*'], busReplyTimeout: 10000
+      busEnabled: true, allowedOrigins: ['*'], busReplyTimeout: 10000,
+      pageControlEnabled: true, pageActionTimeout: 5000
     })
   })
 
@@ -38,5 +39,12 @@ describe('settings', () => {
     expect(boundedNumber('3', 10, 20, 13)).toBe(10)
     expect(boundedNumber('99', 10, 20, 13)).toBe(20)
     expect(boundedNumber('17', 10, 20, 13)).toBe(17)
+  })
+
+  it('normalizes page control settings', () => {
+    expect(normalizeSettings({ pageControlEnabled: 'no', pageActionTimeout: 1 }))
+      .toMatchObject({ pageControlEnabled: true, pageActionTimeout: 500 })
+    expect(normalizeSettings({ pageControlEnabled: false, pageActionTimeout: 9999 }).pageActionTimeout).toBe(9999)
+    expect(normalizeSettings({ pageActionTimeout: 99999 }).pageActionTimeout).toBe(30000)
   })
 })

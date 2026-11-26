@@ -1,0 +1,220 @@
+export const PAGE_LIMITS = {
+  selector: 500,
+  term: 500,
+  text: 10000,
+  snapshot: 20000,
+  matches: 100
+} as const
+
+export type PageActionName = 'snapshot' | 'find' | 'click' | 'fill' | 'press'
+
+export interface PageActionRequest {
+  portalId: string
+  action: PageActionName
+  selector?: string
+  text?: string
+  term?: string
+  index?: number
+  max?: number
+}
+
+const ACTIONS: PageActionName[] = ['snapshot', 'find', 'click', 'fill', 'press']
+const KEYS = ['Enter', 'Tab', 'Escape', 'Space']
+
+function trimmed(value: unknown, maxLength: number): string | null {
+  if (typeof value !== 'string') return null
+  const text = value.trim()
+  if (!text || text.length > maxLength) return null
+  return text
+}
+
+function integerIn(value: unknown, min: number, max: number, fallback: number): number | null {
+  if (value === undefined || value === null || value === '') return fallback
+  const n = typeof value === 'number' ? value : Number(String(value).trim())
+  if (!Number.isFinite(n) || !Number.isInteger(n) || n < min || n > max) return null
+  return n
+}
+
+export function normalizePageAction(raw: unknown): PageActionRequest | null {
+  if (!raw || typeof raw !== 'object') return null
+  const value = raw as Record<string, unknown>
+  const action = String(value.action ?? '').trim().toLowerCase() as PageActionName
+  if (!ACTIONS.includes(action)) return null
+  const portalId = trimmed(value.portalId, 200)
+  if (!portalId) return null
+
+  const req: PageActionRequest = { portalId, action }
+
+  if (action === 'snapshot' || action === 'find') {
+    if (value.selector !== undefined) {
+      const selector = trimmed(value.selector, PAGE_LIMITS.selector)
+      if (!selector) return null
+      req.selector = selector
+    }
+    const defaultMax = action === 'snapshot' ? PAGE_LIMITS.snapshot : 50
+    const min = action === 'snapshot' ? 100 : 1
+    const max = action === 'snapshot' ? PAGE_LIMITS.snapshot : PAGE_LIMITS.matches
+    const parsed = integerIn(value.max, min, Number.MAX_SAFE_INTEGER, defaultMax)
+    if (parsed === null) return null
+    req.max = Math.min(max, parsed)
+    if (action === 'find') {
+      const term = trimmed(value.term, PAGE_LIMITS.term)
+      if (!term) return null
+      req.term = term
+    }
+    return req
+  }
+
+  const selector = trimmed(value.selector, PAGE_LIMITS.selector)
+  if (!selector) return null
+  req.selector = selector
+
+  if (action === 'click') {
+    const index = integerIn(value.index, 0, 99, 0)
+    if (index === null) return null
+    req.index = index
+    return req
+  }
+
+  const text = trimmed(value.text, PAGE_LIMITS.text)
+  if (!text) return null
+  if (action === 'press' && !KEYS.includes(text)) return null
+  req.text = text
+  return req
+}
+
+const HELPERS = `
+const esc = (s) => typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(s) : String(s).replace(/[^a-zA-Z0-9_-]/g, '\\\\$&')
+const txt = (el) => (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim()
+const visible = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)
+const stable = (el) => {
+  if (el.id) return '#' + esc(el.id)
+  const parts = []
+  let node = el
+  while (node && node.tagName && node !== document.documentElement && parts.length < 4) {
+    let part = node.tagName.toLowerCase()
+    const classes = String(node.className || '').split(/\\s+/).filter(Boolean).slice(0, 2)
+    if (classes.length) part += classes.map((c) => '.' + esc(c)).join('')
+    const parent = node.parentElement
+    const siblings = parent ? Array.from(parent.children).filter((c) => c.tagName === node.tagName) : [node]
+    part += ':nth-of-type(' + (siblings.indexOf(node) + 1) + ')'
+    parts.unshift(part)
+    node = parent
+  }
+  return parts.join(' > ')
+}
+const describe = (el) => ({ tag: el.tagName.toLowerCase(), text: txt(el).slice(0, 300), selector: stable(el) })
+const target = (selector, index) => {
+  const list = Array.from(document.querySelectorAll(selector))
+  return list.length ? list[Math.min(index || 0, list.length - 1)] : null
+}
+const setValue = (el, value) => {
+  const proto = el instanceof HTMLInputElement ? HTMLInputElement.prototype
+    : el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype
+    : el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : null
+  if (proto) {
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set
+    setter.call(el, value)
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, data: value }))
+    el.dispatchEvent(new InputEvent('change', { bubbles: true, data: value }))
+  } else if (el.isContentEditable) {
+    el.textContent = value
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, data: value, inputType: 'insertText' }))
+  }
+}
+const pressKey = (el, key) => {
+  const options = { key, code: key === 'Enter' ? 'Enter' : key, bubbles: true, cancelable: true }
+  el.dispatchEvent(new KeyboardEvent('keydown', options))
+  el.dispatchEvent(new KeyboardEvent('keypress', options))
+  el.dispatchEvent(new KeyboardEvent('keyup', options))
+  if (key === 'Enter') {
+    const form = el.form || (typeof el.closest === 'function' ? el.closest('form') : null)
+    if (form && typeof form.requestSubmit === 'function') form.requestSubmit()
+    else if (form) {
+      const submit = form.querySelector('button[type="submit"], input[type="submit"]')
+      if (submit) submit.click()
+    }
+  }
+}
+const state = (el) => ({ target: el ? describe(el) : null, url: location.href, title: document.title })
+`
+
+export function buildPageScript(req: PageActionRequest): string {
+  const selector = JSON.stringify(req.selector ?? '')
+  const term = JSON.stringify(req.term ?? '')
+  const text = JSON.stringify(req.text ?? '')
+  const index = JSON.stringify(req.index ?? 0)
+  const max = JSON.stringify(req.max ?? 50)
+
+  let body: string
+  switch (req.action) {
+    case 'snapshot':
+      body = `
+  const nodes = (sel) => Array.from(document.querySelectorAll(sel)).filter(visible).slice(0, 40).map(describe)
+  const heading = document.querySelector('h1, h2, [role="heading"]')
+  return {
+    title: document.title,
+    url: location.href,
+    heading: heading ? txt(heading) : '',
+    text: txt(document.body || document.documentElement).slice(0, ${JSON.stringify(PAGE_LIMITS.snapshot)}),
+    buttons: nodes('button, [role="button"], input[type="button"], input[type="submit"]'),
+    links: nodes('a[href]'),
+    inputs: nodes('input, textarea, select, [contenteditable="true"]'),
+    forms: nodes('form')
+  }`
+      break
+    case 'find': {
+      const scope = req.selector ? `document.querySelector(${selector}) || document.body` : 'document.body'
+      body = `
+  const root = ${scope}
+  const matches = []
+  const need = ${term}.toLowerCase()
+  if (root) {
+    for (const el of Array.from(root.querySelectorAll('*'))) {
+      if (matches.length >= ${max}) break
+      if (!visible(el)) continue
+      const content = txt(el)
+      if (!content || !content.toLowerCase().includes(need)) continue
+      matches.push(describe(el))
+    }
+  }
+  return { title: document.title, url: location.href, matches }`
+      break
+    }
+    case 'click':
+      body = `
+  const el = target(${selector}, ${index})
+  if (!el) return { error: 'elemento não encontrado', url: location.href, title: document.title }
+  el.click()
+  return state(el)`
+      break
+    case 'fill':
+      body = `
+  const el = target(${selector}, 0)
+  if (!el) return { error: 'elemento não encontrado', url: location.href, title: document.title }
+  setValue(el, ${text})
+  return state(el)`
+      break
+    case 'press':
+      body = `
+  const el = target(${selector}, 0)
+  if (!el) return { error: 'elemento não encontrado', url: location.href, title: document.title }
+  pressKey(el, ${text})
+  return state(el)`
+  }
+
+  return `(() => {${HELPERS}\n${body}\n})()`
+}
+
+export function normalizePageResult(raw: unknown, maxChars: number): Record<string, unknown> {
+  const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {}
+  const limit = Number.isFinite(maxChars) && maxChars > 0 ? Math.floor(maxChars) : PAGE_LIMITS.snapshot
+  const result: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(source)) {
+    if (typeof value === 'string') result[key] = value.slice(0, limit)
+    else if (Array.isArray(value)) result[key] = value.slice(0, PAGE_LIMITS.matches).map((item) => normalizePageResult(item, limit))
+    else if (value && typeof value === 'object') result[key] = normalizePageResult(value, limit)
+    else result[key] = value
+  }
+  return result
+}
