@@ -21,6 +21,8 @@ describe('workspace sidebar', () => {
     expect(html).toContain('aria-label="Criar terminal"')
     expect(html).toContain('sidebar-plus-chevron')
     expect(source).toContain('name="chevron-down"')
+    expect(html).toContain('aria-label="Configurações"')
+    expect(source).toContain('name="settings"')
   })
 
   it('formats the workspace node count as a badge', () => {

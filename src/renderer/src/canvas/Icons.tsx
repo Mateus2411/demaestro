@@ -5,7 +5,7 @@ type IconName =
   | 'chevron-left' | 'chevron-right' | 'chevron-down' | 'reload' | 'map' | 'minus' | 'plus'
   | 'copy' | 'trash' | 'folder' | 'globe'
   | 'search' | 'panel' | 'target' | 'layers'
-  | 'paperclip' | 'text' | 'pencil'
+  | 'paperclip' | 'text' | 'pencil' | 'settings'
 
 interface IconMeta {
   label: string
@@ -37,7 +37,8 @@ export const ICON_META: Record<IconName, IconMeta> = {
   layers: { label: 'Camadas', path: 'M12 3 L3 8 l9 5 9 -5 Z M3 12 l9 5 9 -5 M3 16 l9 5 9 -5' },
   paperclip: { label: 'Anexar', path: 'M15.5 8.5 L8 16 a3.5 3.5 0 0 0 5 5 l8 -8 a5 5 0 0 0 -7 -7 l-8 8 a3 3 0 0 0 4 4 l7 -7' },
   text: { label: 'Texto', path: '', text: 'Aa' },
-  pencil: { label: 'Editar', path: 'M4 20 l4 -1 11 -11 -3 -3 L5 16 Z M16 5 l3 3' }
+  pencil: { label: 'Editar', path: 'M4 20 l4 -1 11 -11 -3 -3 L5 16 Z M16 5 l3 3' },
+  settings: { label: 'Configurações', path: 'M12 8 a4 4 0 1 0 0 8 a4 4 0 0 0 0 -8 Z M12 2 v3 M12 19 v3 M2 12 h3 M19 12 h3 M4.9 4.9 L7 7 M17 17 l2.1 2.1 M19.1 4.9 L17 7 M7 17 l-2.1 2.1' }
 }
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {

@@ -30,6 +30,15 @@ export function WorkspaceSidebar() {
             <Icon name="plus" size={14} />
             <span className="sidebar-plus-chevron" aria-hidden="true"><Icon name="chevron-down" size={10} /></span>
           </button>
+          <button
+            type="button"
+            className="sidebar-settings"
+            onClick={() => window.dispatchEvent(new Event('demaestro:open-settings'))}
+            title="Configurações"
+            aria-label="Configurações"
+          >
+            <Icon name="settings" size={15} />
+          </button>
           <span className="sidebar-panel" aria-hidden="true"><Icon name="panel" size={15} /></span>
         </div>
       </div>

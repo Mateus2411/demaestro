@@ -9,6 +9,7 @@ import { ContextToolbar } from './canvas/ContextToolbar'
 import { EmptyState } from './canvas/EmptyState'
 import { ZoomControls } from './canvas/ZoomControls'
 import { Minimap } from './canvas/Minimap'
+import { SettingsDialog } from './canvas/SettingsDialog'
 import { createCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
 import { handlePortal } from './cliHandlers/portals'
@@ -30,6 +31,13 @@ function summarize(store: StoreState) {
 
 export default function App() {
   const [minimapOpen, setMinimapOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
+  useEffect(() => {
+    const openSettings = () => setSettingsOpen(true)
+    window.addEventListener('demaestro:open-settings', openSettings)
+    return () => window.removeEventListener('demaestro:open-settings', openSettings)
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -82,7 +90,10 @@ export default function App() {
       const store = useWorkspace.getState()
       const target = event.target as HTMLElement | null
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
-      if (event.key === 'Delete' || event.key === 'Backspace') {
+      if (event.ctrlKey && event.key === ',') {
+        event.preventDefault()
+        setSettingsOpen(true)
+      } else if (event.key === 'Delete' || event.key === 'Backspace') {
         if (!store.selectedId) return
         event.preventDefault()
         store.removeNode(store.selectedId)
@@ -135,6 +146,7 @@ export default function App() {
         <Minimap visible={minimapOpen} />
         <ZoomControls minimapOpen={minimapOpen} onToggleMinimap={() => setMinimapOpen((open) => !open)} />
       </div>
+      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   )
 }

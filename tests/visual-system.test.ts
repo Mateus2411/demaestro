@@ -43,10 +43,12 @@ describe('visual system', () => {
     expect(css).toContain('flex-direction: row')
   })
 
-  it('removes the old dark canvas palette', () => {
+  it('keeps the old dark canvas palette out of the light default', () => {
     expect(css).not.toContain('#0b0e13')
     expect(css).not.toContain('#121720')
-    expect(css).not.toContain('color-scheme: dark')
+    expect(css).toMatch(/:root \{\s*color-scheme: light;/)
+    expect(css).not.toMatch(/:root \{\s*color-scheme: dark/)
+    expect(css).toContain(':root[data-theme="dark"] {\n  color-scheme: dark;')
   })
 
   it('uses a fine 16px grid and dashed blue selection', () => {
@@ -57,7 +59,7 @@ describe('visual system', () => {
 
   it('provides labelled icons for every toolbar action', async () => {
     const { ICON_META } = await import('../src/renderer/src/canvas/Icons')
-    for (const name of ['cursor', 'terminal', 'note', 'portal', 'link', 'close', 'map', 'minus', 'plus', 'copy', 'trash', 'folder', 'globe', 'search', 'panel', 'target', 'layers', 'paperclip', 'text', 'pencil', 'chevron-down']) {
+    for (const name of ['cursor', 'terminal', 'note', 'portal', 'link', 'close', 'map', 'minus', 'plus', 'copy', 'trash', 'folder', 'globe', 'search', 'panel', 'target', 'layers', 'paperclip', 'text', 'pencil', 'chevron-down', 'settings']) {
       expect(ICON_META[name as keyof typeof ICON_META]?.label, `missing icon ${name}`).toBeTruthy()
     }
   })
