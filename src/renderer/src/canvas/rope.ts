@@ -1,3 +1,9 @@
+const ROPE_SAG_RATIO = 0.06
+const ROPE_GRAVITY = 260
+const ROPE_DAMPING = 0.985
+const ROPE_SUBSTEPS = 8
+const ROPE_ITERATIONS = 4
+
 export interface RopePoint {
   x: number
   y: number
@@ -21,7 +27,7 @@ export function createRope(
   const dy = to.y - from.y
   const dist = Math.hypot(dx, dy) || 1
   const rest = dist / (n - 1)
-  const sag = dist * 0.12
+  const sag = dist * ROPE_SAG_RATIO
 
   const points: RopePoint[] = []
   const prev: RopePoint[] = []
@@ -46,16 +52,24 @@ export function createRope(
   }
 }
 
+export function setRopeEndpoints(
+  rope: Rope,
+  from: { x: number; y: number },
+  to: { x: number; y: number }
+): void {
+  rope.from = { x: from.x, y: from.y }
+  rope.to = { x: to.x, y: to.y }
+  const segments = Math.max(1, rope.points.length - 1)
+  rope.rest = Math.hypot(to.x - from.x, to.y - from.y) / segments || 1
+}
+
 export function stepRope(rope: Rope, dt: number): void {
   const clampedDt = Math.min(dt, 1 / 30)
-  const damping = 0.98
-  const gravity = 900
   const n = rope.points.length
 
-  const substeps = 12
-  const h = clampedDt / substeps
+  const h = clampedDt / ROPE_SUBSTEPS
 
-  for (let s = 0; s < substeps; s++) {
+  for (let s = 0; s < ROPE_SUBSTEPS; s++) {
     // fixar extremidades
     rope.points[0].x = rope.from.x
     rope.points[0].y = rope.from.y
@@ -70,17 +84,17 @@ export function stepRope(rope: Rope, dt: number): void {
     for (let i = 1; i < n - 1; i++) {
       const p = rope.points[i]
       const pr = rope.prev[i]
-      const vx = (p.x - pr.x) * damping
-      const vy = (p.y - pr.y) * damping
+      const vx = (p.x - pr.x) * ROPE_DAMPING
+      const vy = (p.y - pr.y) * ROPE_DAMPING
       const newX = p.x + vx
-      const newY = p.y + vy + gravity * h * h
+      const newY = p.y + vy + ROPE_GRAVITY * h * h
       rope.prev[i] = { x: p.x, y: p.y }
       p.x = newX
       p.y = newY
     }
 
-    // constraints (3 iterações)
-    for (let iter = 0; iter < 3; iter++) {
+    // constraints
+    for (let iter = 0; iter < ROPE_ITERATIONS; iter++) {
       for (let i = 0; i < n - 1; i++) {
         const a = rope.points[i]
         const b = rope.points[i + 1]
