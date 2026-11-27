@@ -4,8 +4,10 @@ import type { PtyManager } from './pty'
 import { stripAnsi, tailLines } from './buffers'
 import { MessageBus } from './messageBus'
 import type { PageController } from './pageController'
+import type { ObsidianVault } from './obsidian'
 import { normalizePageAction } from '../shared/pageActions'
 import { normalizeNodeTitle } from '../shared/nodeNames'
+import { isSafeVaultPath, vaultNotePath } from '../shared/obsidian'
 
 type AskRenderer = (action: string, payload: any) => Promise<any>
 
@@ -18,7 +20,8 @@ export class CliBridge {
     private appVersion: string,
     private bus: MessageBus = new MessageBus(),
     private getSettings: () => AppSettings = () => DEFAULT_SETTINGS,
-    private pageController?: PageController
+    private pageController?: PageController,
+    private obsidian?: ObsidianVault
   ) {}
 
   async handle(req: CliRequest): Promise<CliResponse> {
@@ -270,6 +273,106 @@ export class CliBridge {
           const data = await this.pageController.run(resolved.item, pageAction)
           if (data.result?.error) return { ok: false, error: String(data.result.error) }
           return { ok: true, data }
+        } catch (error) {
+          return { ok: false, error: error instanceof Error ? error.message : String(error) }
+        }
+      }
+
+      case 'obsidian': {
+        if (!this.obsidian) return { ok: false, error: 'obsidian indisponível' }
+        const action = String(this.arg(req, 'action') ?? 'status').toLowerCase()
+        const target = this.arg(req, 'target')
+        const terminalId = String(req.terminalId || '')
+        const safeTarget = target === undefined || target === null || !String(target).trim()
+          ? undefined
+          : String(target)
+
+        try {
+          switch (action) {
+            case 'status':
+              return { ok: true, data: this.obsidian.status() }
+
+            case 'connect': {
+              const rawPath = this.arg(req, 'path')
+              if (rawPath === undefined || rawPath === null || !String(rawPath).trim()) {
+                return { ok: false, error: 'caminho do vault ausente' }
+              }
+              const resolved = this.obsidian.resolveRoot(String(rawPath))
+              if (!resolved) return { ok: false, error: `diretório do vault não encontrado: ${rawPath}` }
+              const data = await this.askRenderer('vault', {
+                action: 'connect', terminalId, payload: { path: resolved }
+              })
+              return { ok: true, data }
+            }
+
+            case 'disconnect': {
+              const data = await this.askRenderer('vault', { action: 'disconnect', terminalId, payload: {} })
+              return { ok: true, data }
+            }
+
+            case 'list':
+              return { ok: true, data: this.obsidian.list() }
+
+            case 'search': {
+              const query = String(this.arg(req, 'query') ?? '')
+              return { ok: true, data: this.obsidian.search(query) }
+            }
+
+            case 'read': {
+              if (!safeTarget || !isSafeVaultPath(safeTarget)) {
+                return { ok: false, error: 'caminho fora do vault do obsidian' }
+              }
+              return { ok: true, data: this.obsidian.read(safeTarget) }
+            }
+
+            case 'write': {
+              if (!safeTarget || !isSafeVaultPath(safeTarget)) {
+                return { ok: false, error: 'caminho fora do vault do obsidian' }
+              }
+              let content = String(this.arg(req, 'content') ?? '')
+              const append = this.arg(req, 'append')
+              if (append !== undefined && append !== null && String(append).trim()) {
+                let existing = ''
+                try { existing = this.obsidian!.read(safeTarget) } catch { existing = '' }
+                const separator = existing && !existing.endsWith('\n') ? '\n' : ''
+                content = `${existing}${separator}${String(append)}`
+              }
+              this.obsidian.write(safeTarget, content)
+              const data = await this.askRenderer('vault', {
+                action: 'update', terminalId, payload: { path: safeTarget, content }
+              })
+              return { ok: true, data }
+            }
+
+            case 'create': {
+              const title = String(this.arg(req, 'title') ?? '').trim() || 'Nota'
+              const content = String(this.arg(req, 'content') ?? '')
+              const path = vaultNotePath(title)
+              this.obsidian.write(path, content)
+              const data = await this.askRenderer('vault', {
+                action: 'attach', terminalId, payload: { path, title, content }
+              })
+              return { ok: true, data }
+            }
+
+            case 'open': {
+              if (safeTarget && !isSafeVaultPath(safeTarget)) {
+                return { ok: false, error: 'caminho fora do vault do obsidian' }
+              }
+              return { ok: true, data: this.obsidian.open(safeTarget) }
+            }
+
+            case 'import': {
+              const notes = this.obsidian.list()
+              const data = await this.askRenderer('vault', {
+                action: 'import', terminalId, payload: { notes }
+              })
+              return { ok: true, data }
+            }
+
+            default:
+              return { ok: false, error: `ação obsidian inválida: ${action}` }
+          }
         } catch (error) {
           return { ok: false, error: error instanceof Error ? error.message : String(error) }
         }

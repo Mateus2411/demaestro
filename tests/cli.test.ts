@@ -111,6 +111,49 @@ describe('parseArgv', () => {
   });
 });
 
+describe('parseArgv obsidian', () => {
+  it('parses status and the no-argument default', () => {
+    expect(parseArgv(['obsidian', 'status'])).toEqual({
+      command: 'obsidian',
+      args: { action: 'status' }
+    });
+    expect(parseArgv(['obsidian'])).toEqual({
+      command: 'obsidian',
+      args: { action: 'status' }
+    });
+  });
+
+  it('parses connect with a positional path', () => {
+    expect(parseArgv(['obsidian', 'connect', 'C:\\Notas'])).toEqual({
+      command: 'obsidian',
+      args: { action: 'connect', path: 'C:\\Notas' }
+    });
+  });
+
+  it('parses create with a title and content flag', () => {
+    expect(parseArgv(['obsidian', 'create', 'Relatório', '--content', 'oi']).args)
+      .toMatchObject({ action: 'create', title: 'Relatório', content: 'oi' });
+    expect(parseArgv(['obsidian', 'create', '--title', 'Spec']).args)
+      .toMatchObject({ action: 'create', title: 'Spec' });
+  });
+
+  it('parses read, write, open and import targets', () => {
+    expect(parseArgv(['obsidian', 'read', 'Notas/Relatório.md']).args)
+      .toMatchObject({ action: 'read', target: 'Notas/Relatório.md' });
+    expect(parseArgv(['obsidian', 'write', 'Notas/Relatório.md', '--append', 'linha']).args)
+      .toMatchObject({ action: 'write', target: 'Notas/Relatório.md', append: 'linha' });
+    expect(parseArgv(['obsidian', 'open', 'Notas/Relatório.md']).args)
+      .toMatchObject({ action: 'open', target: 'Notas/Relatório.md' });
+    expect(parseArgv(['obsidian', 'import']).args).toMatchObject({ action: 'import' });
+  });
+
+  it('parses search terms and disconnect', () => {
+    expect(parseArgv(['obsidian', 'search', 'plano', 'release']).args)
+      .toMatchObject({ action: 'search', query: 'plano release' });
+    expect(parseArgv(['obsidian', 'disconnect']).args).toMatchObject({ action: 'disconnect' });
+  });
+});
+
 describe('no connection', () => {
   beforeEach(() => {
     delete process.env.MAESTRI_PORT;
@@ -180,6 +223,23 @@ describe('printResult', () => {
     const out = log.mock.calls.map((call) => String(call[0])).join('\n');
     expect(out).toContain('Docs');
     expect(out).toContain('https://example.com');
+    log.mockRestore();
+  });
+
+  it('prints obsidian status in Portuguese', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    printResult('obsidian', { action: 'status' }, { connected: true, path: 'C:\\Notas', vault: true, noteCount: 3 });
+    const out = log.mock.calls.map((call) => String(call[0])).join('\n');
+    expect(out).toContain('Conectado');
+    expect(out).toContain('C:\\Notas');
+    log.mockRestore();
+  });
+
+  it('prints obsidian notes as path: title lines', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    printResult('obsidian', { action: 'list' }, [{ path: 'Projetos/minha-nota.md', title: 'minha nota', preview: 'x' }]);
+    const out = log.mock.calls.map((call) => String(call[0])).join('\n');
+    expect(out).toContain('Projetos/minha-nota.md: minha nota');
     log.mockRestore();
   });
 });

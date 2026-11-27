@@ -351,4 +351,104 @@ describe('CliBridge', () => {
       expect(res.error).toContain('elemento não encontrado')
     })
   })
+
+  describe('obsidian', () => {
+    const makeVault = (overrides: any = {}) => ({
+      status: vi.fn().mockReturnValue({ connected: true }),
+      resolveRoot: vi.fn().mockImplementation((value: string) => value ? value : null),
+      list: vi.fn().mockReturnValue([]),
+      read: vi.fn().mockReturnValue('conteúdo da nota'),
+      write: vi.fn(),
+      search: vi.fn().mockReturnValue([]),
+      open: vi.fn().mockImplementation((value?: string) => `obsidian://open?file=${value || ''}`),
+      ...overrides
+    })
+    const askRenderer = () => vi.fn().mockResolvedValue({ ok: true })
+
+    it('reports vault status through the service', async () => {
+      const vault = makeVault()
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, undefined, vault as any)
+      const res = await bridge.handle(baseReq('obsidian', { action: 'status' }))
+      expect(res.ok).toBe(true)
+      expect(res.data).toEqual({ connected: true })
+      expect(vault.status).toHaveBeenCalled()
+    })
+
+    it('reports obsidian indisponível when the service is missing', async () => {
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0')
+      const res = await bridge.handle(baseReq('obsidian', { action: 'read', target: 'Nota.md' }))
+      expect(res.ok).toBe(false)
+      expect(res.error).toMatch(/obsidian indisponível/i)
+    })
+
+    it('rejects path traversal on write', async () => {
+      const vault = makeVault()
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, undefined, vault as any)
+      const res = await bridge.handle(baseReq('obsidian', { action: 'write', target: '../x.md', content: 'a' }))
+      expect(res.ok).toBe(false)
+      expect(vault.write).not.toHaveBeenCalled()
+    })
+
+    it('creates a note file and asks the renderer to attach it', async () => {
+      const vault = makeVault()
+      const ask = askRenderer()
+      const bridge = new CliBridge(makePty() as any, ask, '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, undefined, vault as any)
+      const res = await bridge.handle(baseReq('obsidian', { action: 'create', title: 'Spec', content: 'texto' }))
+      expect(res.ok).toBe(true)
+      expect(vault.write).toHaveBeenCalledWith('Spec.md', 'texto')
+      expect(ask).toHaveBeenCalledWith('vault', {
+        action: 'attach', terminalId: 'term-self',
+        payload: { path: 'Spec.md', title: 'Spec', content: 'texto' }
+      })
+    })
+
+    it('connects only to an existing vault directory', async () => {
+      const vault = makeVault({ resolveRoot: vi.fn().mockReturnValue(null) })
+      const ask = askRenderer()
+      const bridge = new CliBridge(makePty() as any, ask, '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, undefined, vault as any)
+      const bad = await bridge.handle(baseReq('obsidian', { action: 'connect', path: 'C:\\nao-existe' }))
+      expect(bad.ok).toBe(false)
+      expect(ask).not.toHaveBeenCalledWith('vault', expect.anything())
+
+      const goodVault = makeVault()
+      const goodAsk = askRenderer()
+      const goodBridge = new CliBridge(makePty() as any, goodAsk, '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, undefined, goodVault as any)
+      const good = await goodBridge.handle(baseReq('obsidian', { action: 'connect', path: 'C:\\Notas' }))
+      expect(good.ok).toBe(true)
+      expect(goodAsk).toHaveBeenCalledWith('vault', {
+        action: 'connect', terminalId: 'term-self', payload: { path: 'C:\\Notas' }
+      })
+    })
+
+    it('reads, lists and searches notes through the vault', async () => {
+      const vault = makeVault()
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, undefined, vault as any)
+      expect((await bridge.handle(baseReq('obsidian', { action: 'read', target: 'Nota.md' }))).data).toBe('conteúdo da nota')
+      expect(vault.read).toHaveBeenCalledWith('Nota.md')
+      expect((await bridge.handle(baseReq('obsidian', { action: 'list' }))).data).toEqual([])
+      expect((await bridge.handle(baseReq('obsidian', { action: 'search', query: 'plano' }))).data).toEqual([])
+      expect(vault.search).toHaveBeenCalledWith('plano')
+    })
+
+    it('imports notes through the renderer', async () => {
+      const notes = [{ path: 'Nota.md', title: 'Nota' }]
+      const vault = makeVault({ list: vi.fn().mockReturnValue(notes) })
+      const ask = askRenderer()
+      const bridge = new CliBridge(makePty() as any, ask, '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, undefined, vault as any)
+      const res = await bridge.handle(baseReq('obsidian', { action: 'import' }))
+      expect(res.ok).toBe(true)
+      expect(ask).toHaveBeenCalledWith('vault', {
+        action: 'import', terminalId: 'term-self', payload: { notes }
+      })
+    })
+
+    it('opens a note through the vault service', async () => {
+      const vault = makeVault()
+      const bridge = new CliBridge(makePty() as any, askRenderer(), '1.0.0', new MessageBus(), () => DEFAULT_SETTINGS, undefined, vault as any)
+      const res = await bridge.handle(baseReq('obsidian', { action: 'open', target: 'Nota.md' }))
+      expect(res.ok).toBe(true)
+      expect(res.data).toBe('obsidian://open?file=Nota.md')
+      expect(vault.open).toHaveBeenCalledWith('Nota.md')
+    })
+  })
 })

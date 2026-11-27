@@ -36,12 +36,12 @@ export function parseArgv(argv) {
       flags[key] = toNumber(token.slice(eq + 1));
       continue;
     }
-    if (token === '--title' || token === '--name' || token === '--stack' || token === '--content' || token === '--append' || token === '--target' || token === '--selector') {
+    if (token === '--title' || token === '--name' || token === '--stack' || token === '--content' || token === '--append' || token === '--target' || token === '--selector' || token === '--path') {
       const key = token.slice(2);
       flags[key] = input[++i];
       continue;
     }
-    if (token.startsWith('--title=') || token.startsWith('--name=') || token.startsWith('--stack=') || token.startsWith('--content=') || token.startsWith('--append=') || token.startsWith('--target=') || token.startsWith('--selector=')) {
+    if (token.startsWith('--title=') || token.startsWith('--name=') || token.startsWith('--stack=') || token.startsWith('--content=') || token.startsWith('--append=') || token.startsWith('--target=') || token.startsWith('--selector=') || token.startsWith('--path=')) {
       const eq = token.indexOf('=');
       const key = token.slice(2, eq);
       flags[key] = token.slice(eq + 1);
@@ -67,6 +67,7 @@ export function parseArgv(argv) {
   if (flags.content !== undefined) args.content = flags.content;
   if (flags.append !== undefined) args.append = flags.append;
   if (flags.target !== undefined) args.target = flags.target;
+  if (flags.path !== undefined) args.path = flags.path;
 
   switch (command) {
     case 'list':
@@ -219,6 +220,27 @@ export function parseArgv(argv) {
       break;
     }
 
+    case 'obsidian': {
+      const action = positionals.shift() || 'status';
+      args.action = action;
+      if (action === 'connect') {
+        if (args.path === undefined) {
+          const value = positionals.shift();
+          if (value !== undefined) args.path = value;
+        }
+      } else if (action === 'create') {
+        const title = flags.title !== undefined ? String(flags.title) : positionals.shift();
+        if (title !== undefined && args.title === undefined) args.title = title;
+      } else if (action === 'search') {
+        const query = positionals.join(' ');
+        if (query && args.query === undefined) args.query = query;
+      } else if (!['status', 'disconnect', 'list', 'import'].includes(action)) {
+        const target = flags.target !== undefined ? flags.target : positionals.shift();
+        if (target !== undefined && args.target === undefined) args.target = String(target);
+      }
+      break;
+    }
+
     default:
       break;
   }
@@ -336,6 +358,19 @@ export function printResult(command, args, data) {
       else console.log(`${label}: ${value}`);
     }
     return;
+  }
+
+  if (command === 'obsidian') {
+    if (data && typeof data === 'object' && !Array.isArray(data) && 'connected' in data) {
+      console.log(`Conectado: ${data.connected ? 'sim' : 'não'}${data.path ? ` (${data.path})` : ''}`);
+      console.log(`Vault Obsidian: ${data.vault ? 'sim' : 'não'}`);
+      console.log(`Notas: ${Number(data.noteCount) || 0}`);
+      return;
+    }
+    if (Array.isArray(data)) {
+      for (const note of data) console.log(`  - ${note.path || ''}: ${note.title || ''}`);
+      return;
+    }
   }
 
   if (command === 'rename' && data && typeof data === 'object') {
