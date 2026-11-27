@@ -52,6 +52,7 @@ function normalizeNode(raw: Record<string, unknown>, index: number): CanvasNode 
       ...base,
       type: 'note',
       content: String(raw.content ?? ''),
+      vaultPath: typeof raw.vaultPath === 'string' && raw.vaultPath ? raw.vaultPath : null,
       stack: (raw.stack as string | null) ?? null,
       mode: (raw.mode as 'edit' | 'preview') ?? 'edit'
     }
