@@ -22,4 +22,10 @@ describe('pacote de instruções da IA', () => {
     expect(skill.toLowerCase()).toContain('segurança')
     expect(skill).toContain('allowedOrigins')
   })
+
+  it('é instalado junto com o CLI no instalador', () => {
+    const yml = readFileSync(resolve(root, 'electron-builder.yml'), 'utf8')
+    expect(yml).toMatch(/from:\s*skills\s*\n\s*to:\s*skills/)
+    expect(yml).toMatch(/from:\s*cli\s*\n\s*to:\s*cli/)
+  })
 })
