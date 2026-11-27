@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { MouseEvent as ReactMouseEvent } from 'react'
 import { PRESETS, PRESET_IDS } from '@shared/types'
 import type { PresetId, ThemeMode } from '@shared/types'
 import { useSettings } from '../settings'
@@ -33,7 +34,11 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [vaultStatus, setVaultStatus] = useState<VaultStatus | null>(null)
   const [registry, setRegistry] = useState<WorkspaceRegistry | null>(null)
   const [newWorkspaceName, setNewWorkspaceName] = useState('')
+  const [workspaceMenu, setWorkspaceMenu] = useState<{ x: number; y: number; id: string | null } | null>(null)
   const themeRef = useRef<HTMLSelectElement | null>(null)
+  const menuRef = useRef<HTMLDivElement | null>(null)
+  const workspaceMenuRef = useRef(workspaceMenu)
+  workspaceMenuRef.current = workspaceMenu
 
   type NumberKey = 'terminalFontSize' | 'busReplyTimeout' | 'pageActionTimeout'
 
@@ -56,7 +61,11 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     if (!open) return
     themeRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeRef.current()
+      if (event.key !== 'Escape') return
+      if (workspaceMenuRef.current) {
+        event.stopPropagation()
+        window.dispatchEvent(new CustomEvent('demaestro:close-workspace-menu'))
+      } else closeRef.current()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -80,6 +89,20 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
       if (alive) setRegistry(loaded)
     }).catch(() => {})
     return () => { alive = false }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const close = () => setWorkspaceMenu(null)
+    const onDocMouseDown = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) close()
+    }
+    window.addEventListener('demaestro:close-workspace-menu', close)
+    document.addEventListener('mousedown', onDocMouseDown)
+    return () => {
+      window.removeEventListener('demaestro:close-workspace-menu', close)
+      document.removeEventListener('mousedown', onDocMouseDown)
+    }
   }, [open])
 
   if (!open) return null
@@ -115,31 +138,49 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     window.dispatchEvent(new CustomEvent('demaestro:activate-workspace', { detail: { id } }))
   }
 
-  const rename = (name: string) => {
-    if (!registry || !selected) return
-    applyRegistry(renameWorkspace(registry, selected.workspace.id, name))
+  const targetId = (id?: string | null) => id ?? selected?.workspace.id ?? ''
+
+  const rename = (name: string, id?: string | null) => {
+    const target = targetId(id)
+    if (!registry || !target) return
+    applyRegistry(renameWorkspace(registry, target, name))
   }
 
-  const duplicate = () => {
-    if (!registry || !selected) return
-    applyRegistry(duplicateWorkspace(registry, selected.workspace.id))
+  const duplicate = (id?: string | null) => {
+    const target = targetId(id)
+    if (!registry || !target) return
+    applyRegistry(duplicateWorkspace(registry, target))
   }
 
-  const remove = () => {
-    if (!registry || !selected || registry.workspaces.length < 2) return
-    const removedId = selected.workspace.id
-    const next = removeWorkspace(registry, removedId)
+  const remove = (id?: string | null) => {
+    const target = targetId(id)
+    if (!registry || !target || registry.workspaces.length < 2) return
+    const next = removeWorkspace(registry, target)
     applyRegistry(next)
-    if (next.activeId !== removedId) {
+    if (next.activeId !== target) {
       window.dispatchEvent(new CustomEvent('demaestro:activate-workspace', { detail: { id: next.activeId } }))
     }
   }
 
-  const setStartup = (openOnStart: boolean) => {
-    if (!registry || !selected) return
-    applyRegistry(setWorkspaceOpenOnStart(registry, selected.workspace.id, openOnStart))
-    if (openOnStart) setSettings({ startupWorkspaceId: selected.workspace.id })
+  const setStartup = (openOnStart: boolean, id?: string | null) => {
+    const target = targetId(id)
+    if (!registry || !target) return
+    applyRegistry(setWorkspaceOpenOnStart(registry, target, openOnStart))
+    if (openOnStart) setSettings({ startupWorkspaceId: target })
   }
+
+  const menuPosition = (event: ReactMouseEvent) => ({
+    x: Math.max(4, Math.min(event.clientX, window.innerWidth - 210)),
+    y: Math.max(4, Math.min(event.clientY, window.innerHeight - 190))
+  })
+
+  const runMenuAction = (action: () => void) => {
+    action()
+    window.dispatchEvent(new CustomEvent('demaestro:close-workspace-menu'))
+  }
+
+  const menuRecord = registry?.workspaces.find((item) => item.workspace.id === workspaceMenu?.id) ?? null
+  const menuId = menuRecord?.workspace.id ?? null
 
   const vaultMissing = !settings.obsidianVaultPath || (vaultStatus !== null && !vaultStatus.connected)
   const vaultIsPlainFolder = vaultStatus?.connected === true && vaultStatus.vault === false
@@ -322,13 +363,25 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
 
         <div className="settings-section" id="settings-workspaces">
           <h3 className="settings-section-title">Workspaces</h3>
-          <div className="workspace-list" id="workspace-list">
+          <div
+            className="workspace-list"
+            id="workspace-list"
+            onContextMenu={(event) => {
+              event.preventDefault()
+              setWorkspaceMenu({ ...menuPosition(event), id: null })
+            }}
+          >
             {(registry?.workspaces ?? []).map((item) => (
               <button
                 key={item.workspace.id}
                 type="button"
                 className={`workspace-item${item.workspace.id === registry?.activeId ? ' active' : ''}`}
                 onClick={() => activate(item.workspace.id)}
+                onContextMenu={(event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  setWorkspaceMenu({ ...menuPosition(event), id: item.workspace.id })
+                }}
               >
                 <span>{item.workspace.name}</span>
                 <span className="workspace-item-meta">
@@ -358,13 +411,13 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
                 const name = window.prompt('Novo nome do workspace', selected?.workspace.name ?? '')
                 if (name !== null) rename(name)
               }}>Renomear</button>
-              <button type="button" id="workspace-duplicate" className="btn-secondary" onClick={duplicate}>Duplicar</button>
+              <button type="button" id="workspace-duplicate" className="btn-secondary" onClick={() => duplicate()}>Duplicar</button>
               <button
                 type="button"
                 id="workspace-delete"
                 className="btn-secondary"
                 disabled={(registry?.workspaces.length ?? 1) < 2}
-                onClick={remove}
+                onClick={() => remove()}
               >Excluir</button>
               <button
                 type="button"
@@ -401,6 +454,43 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             ))}
           </div>
         </div>
+
+        {workspaceMenu && (
+          <div
+            ref={menuRef}
+            className="workspace-context-menu"
+            style={{ left: workspaceMenu.x, top: workspaceMenu.y }}
+            onContextMenu={(event) => event.preventDefault()}
+          >
+            {menuRecord && (
+              <button type="button" onClick={() => runMenuAction(() => activate(menuRecord.workspace.id))}>
+                Abrir workspace
+              </button>
+            )}
+            <button type="button" onClick={() => runMenuAction(addWorkspace)}>
+              Criar novo workspace
+            </button>
+            {menuRecord && (
+              <>
+                <button type="button" onClick={() => runMenuAction(() => {
+                  const name = window.prompt('Novo nome do workspace', menuRecord.workspace.name)
+                  if (name !== null) rename(name, menuId)
+                })}>Renomear…</button>
+                <button type="button" onClick={() => runMenuAction(() => duplicate(menuId))}>
+                  Duplicar
+                </button>
+                <button
+                  type="button"
+                  disabled={(registry?.workspaces.length ?? 1) < 2}
+                  onClick={() => runMenuAction(() => remove(menuId))}
+                >Excluir</button>
+                <button type="button" onClick={() => runMenuAction(() => setStartup(!menuRecord.openOnStart, menuId))}>
+                  Abrir ao iniciar
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="dialog-actions">
           <button type="button" className="btn-primary" onClick={closeDialog}>Fechar</button>
