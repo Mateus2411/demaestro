@@ -1,5 +1,7 @@
 import http from 'node:http'
 import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
 import { createStore } from './store.mjs'
 import { createHub } from './sse.mjs'
 import { hashPassword, verifyPassword, randomToken, hashToken } from './crypto.mjs'
@@ -266,6 +268,33 @@ export function createApp({ dataDir, origin }) {
         hub.publish(key, 'pty:data', payload)
         json(res, 200, { ok: true })
       })
+      return
+    }
+
+    // releases (público: o app verifica antes de entrar com conta)
+    if (req.method === 'GET' && urlPath === '/api/releases/latest') {
+      const manifest = store.readJSON('releases/latest.json', null)
+      if (!manifest) { json(res, 404, { ok: false, error: 'nenhuma versão publicada' }); return }
+      json(res, 200, manifest)
+      return
+    }
+
+    if (req.method === 'GET' && urlPath.startsWith('/api/releases/download/')) {
+      const raw = urlPath.slice('/api/releases/download/'.length)
+      let name = ''
+      try { name = decodeURIComponent(raw) } catch { name = '' }
+      if (!name || name !== path.basename(name) || name.includes('..') || name.includes('/') || name.includes('\\')) {
+        json(res, 400, { ok: false, error: 'nome de arquivo inválido' })
+        return
+      }
+      const file = path.join(store.rootDir, 'releases', name)
+      let stat = null
+      try { stat = fs.statSync(file) } catch { stat = null }
+      if (!stat || !stat.isFile()) { json(res, 404, { ok: false, error: 'arquivo não encontrado' }); return }
+      res.statusCode = 200
+      res.setHeader('content-type', 'application/octet-stream')
+      res.setHeader('content-length', String(stat.size))
+      fs.createReadStream(file).pipe(res)
       return
     }
 
