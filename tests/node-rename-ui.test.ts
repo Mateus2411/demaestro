@@ -13,7 +13,7 @@ describe('node rename UI', () => {
     expect(app).toContain("demaestro:rename-node")
     expect(app).toContain('NODE_NAME_SUGGESTIONS')
     expect(app).toContain('datalist id="demaestro-node-names"')
-    const guard = app.indexOf("['INPUT', 'TEXTAREA', 'SELECT', 'WEBVIEW']")
+    const guard = app.indexOf('isTextEntryTarget(event.target)')
     expect(guard).toBeGreaterThan(-1)
     expect(app.indexOf('isRenameShortcut(event)')).toBeGreaterThan(guard)
   })
