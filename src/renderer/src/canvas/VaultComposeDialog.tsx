@@ -256,7 +256,13 @@ export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialog
           </aside>
 
           <section className="note-workspace-editor" aria-label="Conteúdo da nota">
-            <div className="note-column-title"><Icon name="note" size={13} /> Nota Markdown</div>
+            <div className="note-field-head">
+              <div className="note-column-title"><Icon name="note" size={13} /> Nota Markdown</div>
+              <details className="note-preview-details note-preview-inline">
+                <summary>Prévia</summary>
+                <MarkdownPreview content={content} />
+              </details>
+            </div>
             <label className="note-field-label" htmlFor="vault-compose-title">Título</label>
             <input
               id="vault-compose-title"
@@ -276,10 +282,6 @@ export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialog
               placeholder={'# Título\n\nEscreva aqui em Markdown…'}
               onChange={(event) => setContent(event.target.value)}
             />
-            <details className="note-preview-details">
-              <summary>Prévia</summary>
-              <MarkdownPreview content={content} />
-            </details>
           </section>
 
           <aside className="note-workspace-chat" aria-label="Conversa com a IA">

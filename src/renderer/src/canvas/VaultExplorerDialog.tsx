@@ -22,7 +22,6 @@ export function VaultExplorerDialog({ open, onClose }: VaultExplorerDialogProps)
   const [saved, setSaved] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-  const searchRef = useRef<HTMLInputElement | null>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
 
@@ -41,7 +40,6 @@ export function VaultExplorerDialog({ open, onClose }: VaultExplorerDialogProps)
 
   useEffect(() => {
     if (!open) return
-    searchRef.current?.focus()
     let alive = true
     setError('')
     void Promise.all([api.vaultStatus(), api.vaultList(), api.vaultFolders()]).then(([nextStatus, nextNotes, nextFolders]) => {
@@ -114,7 +112,7 @@ export function VaultExplorerDialog({ open, onClose }: VaultExplorerDialogProps)
   return (
     <div className="dialog-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
       <section
-        className="vault-explorer dialog"
+        className={`vault-explorer dialog${connected ? '' : ' vault-explorer-empty-state'}`}
         role="dialog"
         aria-modal="true"
         aria-label="Explorador da vault"
@@ -156,7 +154,6 @@ export function VaultExplorerDialog({ open, onClose }: VaultExplorerDialogProps)
               <Icon name="search" size={14} />
               <input
                 id="vault-explorer-search"
-                ref={searchRef}
                 type="search"
                 value={query}
                 placeholder="Buscar notas..."
@@ -170,7 +167,7 @@ export function VaultExplorerDialog({ open, onClose }: VaultExplorerDialogProps)
                 : (
                   <div className="vault-explorer-empty">
                     <Icon name="search" size={16} />
-                    <p className="note-column-hint">Nenhuma nota encontrada.</p>
+                    <p className="note-column-hint">Nenhuma nota no vault.</p>
                   </div>
                 )}
             </div>
@@ -208,6 +205,9 @@ export function VaultExplorerDialog({ open, onClose }: VaultExplorerDialogProps)
         {error && <p className="compose-error" role="alert">{error}</p>}
 
         <div className="dialog-actions">
+          <button type="button" className="btn-primary vault-explorer-setup" onClick={openSettings}>
+            Configurar Obsidian
+          </button>
           <button
             type="button"
             id="vault-explorer-save"

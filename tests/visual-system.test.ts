@@ -20,6 +20,14 @@ describe('visual system', () => {
     }
   })
 
+  it('resolves every custom property used in the stylesheet', () => {
+    const defined = new Set([...css.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((match) => match[1]))
+    const inline = new Set(['--grid-x', '--grid-y', '--grid-size', '--grid-opacity', '--preset-color'])
+    const missing = [...new Set([...css.matchAll(/var\((--[\w-]+)/g)].map((match) => match[1]))]
+      .filter((token) => !defined.has(token) && !inline.has(token))
+    expect(missing).toEqual([])
+  })
+
   it('centers floating pills without the entrance animation overriding the offset', () => {
     for (const selector of ['.toolbar', '.context-toolbar']) {
       const rule = css.match(new RegExp(`${selector} \\{[\\s\\S]*?\\}`))?.[0] ?? ''
