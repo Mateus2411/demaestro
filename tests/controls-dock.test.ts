@@ -4,7 +4,12 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { ZoomControls } from '../src/renderer/src/canvas/ZoomControls'
 
 function dockMarkup(): string {
-  return renderToStaticMarkup(createElement(ZoomControls, { minimapOpen: false, onToggleMinimap() {} }))
+  return renderToStaticMarkup(createElement(ZoomControls, {
+    minimapOpen: false,
+    onToggleMinimap() {},
+    layersOpen: false,
+    onToggleLayers() {}
+  }))
 }
 
 describe('inline controls dock', () => {
@@ -17,7 +22,7 @@ describe('inline controls dock', () => {
 
   it('keeps the layers, minimap, zoom and percentage controls visible', () => {
     const html = dockMarkup()
-    expect(html).toContain('title="Camadas"')
+    expect(html).toContain('aria-label="Mostrar ou ocultar camadas"')
     expect(html).toContain('aria-label="Mostrar ou ocultar minimapa"')
     expect(html).toContain('aria-label="Reduzir zoom"')
     expect(html).toContain('aria-label="Aumentar zoom"')
