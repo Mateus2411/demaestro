@@ -1,6 +1,6 @@
 # Polimento do fluxo Obsidian Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Tornar o estado do vault evidente, criar notas no vault direto do canvas com pastas pré-carregadas e revisão por agente, melhorar o preview Markdown e adicionar chat de preset.
 
@@ -42,7 +42,7 @@
 - Consumes: `api.vaultStatus()` (`VaultStatus`), `settings.obsidianVaultPath`, `note.vaultPath`, `api.vaultRead/vaultWrite`.
 - Produces: `window` event `demaestro:open-settings`; textos `Nenhum vault selecionado`, `Vault não conectado`, `Pasta Markdown comum`.
 
-- [ ] **Step 1: Escrever testes RED**
+- [x] **Step 1: Escrever testes RED**
 
 Em `tests/vault-warnings.test.ts`, com leitura de arquivo e `renderToStaticMarkup`, verificar:
 ```ts
@@ -56,21 +56,21 @@ expect(css).toContain('.vault-callout')
 ```
 Em `tests/settings-dialog.test.ts`, incluir `'Nenhum vault selecionado'` na lista de textos esperados do markup renderizado (com settings padrão).
 
-- [ ] **Step 2: Rodar os testes e confirmar RED**
+- [x] **Step 2: Rodar os testes e confirmar RED**
 
 Run: `npx vitest run tests/vault-warnings.test.ts tests/settings-dialog.test.ts`
 Expected: FAIL com "expected ... to contain 'Nenhum vault selecionado'".
 
-- [ ] **Step 3: Implementar os avisos**
+- [x] **Step 3: Implementar os avisos**
 
 Em `SettingsDialog`, calcular `const vaultMissing = !settings.obsidianVaultPath || (vaultStatus !== null && !vaultStatus.connected)` e renderizar, antes da seção Obsidian, `<div className="vault-callout" role="alert">` com o texto `Nenhum vault selecionado. Escolha uma pasta em Configurações → Obsidian.` quando `vaultMissing`. Quando conectado sem `.obsidian`, mostrar `<div className="vault-callout vault-callout-info">` com `Pasta Markdown comum conectada (sem .obsidian).`. Em `NoteNode`, adicionar estado `syncError: string | null`, preenchido nos `.catch` de leitura/gravação com mensagem amigável, e renderizar `<div className="vault-node-alert" role="alert">` com prefixo `Vault não conectado` e botão `Configurar vault` que dispara `demaestro:open-settings`. Em `ObsidianVault.currentRoot()` e no check de `open()`, trocar o erro para `Nenhum vault selecionado. Use: omaestri obsidian connect "caminho"`. Adicionar CSS para `.vault-callout`, `.vault-callout-info` e `.vault-node-alert`.
 
-- [ ] **Step 4: Rodar os testes e confirmar GREEN**
+- [x] **Step 4: Rodar os testes e confirmar GREEN**
 
 Run: `npx vitest run tests/vault-warnings.test.ts tests/settings-dialog.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/renderer/src/canvas/SettingsDialog.tsx src/renderer/src/canvas/NoteNode.tsx src/main/obsidian.ts src/renderer/src/styles.css tests/vault-warnings.test.ts tests/settings-dialog.test.ts
@@ -90,7 +90,7 @@ git commit -m "feat: avisos visíveis de vault não conectado"
 - Consumes: `CliBridge(pty, askRenderer, version, bus, getSettings, pageController, obsidian)`, `PtyManager.mark/waitForIdle/since/write/list`, `stripAnsi`.
 - Produces: `api.ask(target: string, prompt: string, wait?: number): Promise<string>` e IPC `app:ask`.
 
-- [ ] **Step 1: Escrever testes RED**
+- [x] **Step 1: Escrever testes RED**
 
 Em `tests/app-ask.test.ts`, usando o padrão de mocks de `tests/cliBridge.test.ts`:
 ```ts
@@ -113,12 +113,12 @@ it('falha com mensagem clara quando o agente não existe', async () => { ... })
 ```
 Acrescentar checagem de código-fonte: `app:ask` presente em `src/main/index.ts`, `src/preload/index.ts` e `ask:` em `src/renderer/src/api.ts`.
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [x] **Step 2: Rodar o teste e confirmar RED**
 
 Run: `npx vitest run tests/app-ask.test.ts`
 Expected: FAIL com "askFromApp is not a function".
 
-- [ ] **Step 3: Implementar `askFromApp` e o IPC**
+- [x] **Step 3: Implementar `askFromApp` e o IPC**
 
 Em `CliBridge`, adicionar método público:
 ```ts
@@ -126,12 +126,12 @@ async askFromApp(target: string, prompt: string, wait = 900): Promise<string>
 ```
 Reusar `resolveAgent`, `pty.mark`, `pty.write(id, prompt + '\r')`, `pty.waitForIdle(id, wait)`, `pty.since(id, mark)` e `stripAnsi`; remover eco do prompt (`startsWith` ou índice < 40) e aparar quebras iniciais; se vazio, lançar erro `terminal ocupado ou sem resposta`. Em `src/main/index.ts`, guardar a instância do bridge em variável de módulo e registrar `ipcMain.handle('app:ask', ...)` validando `target`/`prompt` como strings não vazias. Em `src/preload/index.ts`, expor `ask: (target, prompt, wait) => ipcRenderer.invoke('app:ask', target, prompt, wait)`. Em `src/renderer/src/api.ts`, adicionar `ask` à interface `Bridge` e ao objeto `api`.
 
-- [ ] **Step 4: Rodar o teste e confirmar GREEN**
+- [x] **Step 4: Rodar o teste e confirmar GREEN**
 
 Run: `npx vitest run tests/app-ask.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/main/cliBridge.ts src/main/index.ts src/preload/index.ts src/renderer/src/api.ts tests/app-ask.test.ts
@@ -150,12 +150,12 @@ git commit -m "feat: ponte para perguntar a agentes pelo app"
 - Consumes: texto `content` de `NoteNode`.
 - Produces: componente `MarkdownPreview({ content }: { content: string })`.
 
-- [ ] **Step 1: Escrever testes RED**
+- [x] **Step 1: Escrever testes RED**
 
 Em `tests/markdown-preview.test.ts`, renderizar com `renderToStaticMarkup`:
 ```ts
 const html = renderToStaticMarkup(createElement(MarkdownPreview, {
-  content: '# Título\n\n## Seção\n\nTexto **forte** e `código`.\n\n1. primeiro\n2. segundo\n\n> citação\n\n```js\nconst a = 1\n```\n\n---\n\n- [x] pronto\n- [ ] pendente'
+  content: '# Título\n\n## Seção\n\nTexto **forte** e `código`.\n\n1. primeiro\n2. segundo\n\n> citação\n\n```js\nconst a = 1\n```\n\n---\n\n- [x] pronto\n- [x] pendente'
 }))
 expect(html).toContain('<h1>')
 expect(html).toContain('<h2>')
@@ -167,21 +167,21 @@ expect(html).toContain('<hr')
 expect(html).toContain('type="checkbox"')
 ```
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [x] **Step 2: Rodar o teste e confirmar RED**
 
 Run: `npx vitest run tests/markdown-preview.test.ts`
 Expected: FAIL com "Failed to resolve import .../MarkdownPreview".
 
-- [ ] **Step 3: Extrair e ampliar o preview**
+- [x] **Step 3: Extrair e ampliar o preview**
 
 Mover `renderInline` e `MarkdownPreview` de `NoteNode.tsx` para o novo arquivo. Manter `renderInline` privado e estender para itálico (`*...*` / `_..._`) e strikethrough (`~~...~~`) sem aceitar HTML. No parser de blocos, agrupar linhas consecutivas de lista ordenada, lista não ordenada/tarefas e citação; cercar blocos de código com ``` em `<pre><code>`; tratar `---` como `<hr />`; manter quebras vazias. Em `NoteNode`, importar o componente e remover as funções locais. Adicionar CSS para `.note-preview h1/h2/h3/h4`, `.note-preview blockquote`, `.note-preview pre`, `.note-preview ol`, `.note-preview hr`, `.note-tasks`, `.note-preview code`.
 
-- [ ] **Step 4: Rodar o teste e confirmar GREEN**
+- [x] **Step 4: Rodar o teste e confirmar GREEN**
 
 Run: `npx vitest run tests/markdown-preview.test.ts tests/edit-intents.test.ts`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/renderer/src/canvas/MarkdownPreview.tsx src/renderer/src/canvas/NoteNode.tsx src/renderer/src/styles.css tests/markdown-preview.test.ts
@@ -204,7 +204,7 @@ git commit -m "feat: preview markdown hierárquico em notas"
 - Consumes: `api.ask`, `api.vaultStatus/vaultList/vaultWrite/vaultSearch`, `createCanvasNode`, `useWorkspace`, `vaultNotePath`, `isSafeVaultPath`, `PRESET_IDS`.
 - Produces: eventos `demaestro:open-vault-compose` e `demaestro:open-preset-chat`; `CreateNodeOptions.vaultPath?: string | null`.
 
-- [ ] **Step 1: Escrever testes RED**
+- [x] **Step 1: Escrever testes RED**
 
 Em `tests/vault-compose-ui.test.ts`, confrontar código-fonte e markup:
 ```ts
@@ -227,12 +227,12 @@ expect(chat).toContain('api.ask(')
 expect(chat).toContain('Aplicar como padrão')
 ```
 
-- [ ] **Step 2: Rodar os testes e confirmar RED**
+- [x] **Step 2: Rodar os testes e confirmar RED**
 
 Run: `npx vitest run tests/vault-compose-ui.test.ts tests/preset-chat-ui.test.ts tests/toolbar-parity.test.ts`
 Expected: FAIL com "Failed to resolve import .../VaultComposeDialog".
 
-- [ ] **Step 3: Implementar diálogos e dock**
+- [x] **Step 3: Implementar diálogos e dock**
 
 `VaultComposeDialog({ open, onClose })`: ao abrir, carregar `api.vaultStatus()` e `api.vaultList()`; derivar pastas únicas dos caminhos (`path.split('/').slice(0, -1).join('/')`) e incluir `''` como `(raiz do vault)`; estados `folder`, `title`, `content`, `agent`, `response`, `error`. Terminais vêm de `useWorkspace((s) => s.workspace.nodes.filter((n) => n.type === 'terminal'))`. **Pedir revisão à IA** monta prompt contendo `Pastas do vault: ...`, `Rascunho: ...` e a pergunta `Posso adicionar esta nota ao vault? Está boa assim? Sugira ajustes.`; chama `api.ask(agent, prompt)` e mostra a resposta em `<pre id="vault-compose-response">`. **Usar resposta** copia a resposta para `content`. **Criar nota no vault** calcula `relative = folder ? folder + '/' + vaultNotePath(title) : vaultNotePath(title)`, valida com `isSafeVaultPath`, grava com `api.vaultWrite`, cria nó `createCanvasNode('note', ..., { title, content, vaultPath: relative })`, adiciona, seleciona e fecha. Sem vault, desabilitar os botões e mostrar aviso com `demaestro:open-settings`.
 
@@ -240,12 +240,12 @@ Expected: FAIL com "Failed to resolve import .../VaultComposeDialog".
 
 `QuickActions()`: dois botões com `aria-label` `Nota no vault` e `Chat de preset`, disparando os eventos acima; renderizados em `<div className="quick-dock">`. Em `App.tsx`, adicionar estados dos diálogos, listeners dos eventos e renderização após `ContextToolbar`. Em `createNode.ts`, estender `CreateNodeOptions` com `vaultPath?: string | null`; no ramo `note`, usar `vaultPath: opts.vaultPath ?? null`, `stack: opts.vaultPath ? 'Obsidian' : null`, `mode: opts.vaultPath ? 'preview' : 'edit'`. Atualizar README com o novo fluxo. Adicionar CSS para `.quick-dock`, `.quick-action`, `.compose-*`, `.chat-*` e `.preset-*`.
 
-- [ ] **Step 4: Rodar os testes e confirmar GREEN**
+- [x] **Step 4: Rodar os testes e confirmar GREEN**
 
 Run: `npx vitest run tests/vault-compose-ui.test.ts tests/preset-chat-ui.test.ts tests/toolbar-parity.test.ts tests/settings-dialog.test.ts`
 Expected: PASS (toolbar continua com 8 botões).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/renderer/src/canvas/VaultComposeDialog.tsx src/renderer/src/canvas/PresetChatDialog.tsx src/renderer/src/canvas/QuickActions.tsx src/renderer/src/canvas/createNode.ts src/renderer/src/App.tsx src/renderer/src/styles.css README.md tests/vault-compose-ui.test.ts tests/preset-chat-ui.test.ts
@@ -256,7 +256,7 @@ git commit -m "feat: nota no vault com revisão e chat de preset"
 
 **Files:** nenhum código novo.
 
-- [ ] **Step 1: Rodar verificação completa com log**
+- [x] **Step 1: Rodar verificação completa com log**
 
 Run:
 ```bash
@@ -267,6 +267,6 @@ git status --short
 ```
 Expected: typecheck OK, testes verdes, builds OK, nenhum padrão de erro, árvore limpa.
 
-- [ ] **Step 2: Registrar no ledger e encerrar**
+- [x] **Step 2: Registrar no ledger e encerrar**
 
 Adicionar ao `.superpowers/sdd/.../progress.md` (ou criar ledger equivalente) o resultado da verificação e o HEAD final. Não fazer push.
