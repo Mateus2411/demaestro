@@ -6,7 +6,12 @@ export function sidebarBadge(count: number): string {
   return String(count)
 }
 
-export function WorkspaceSidebar() {
+interface WorkspaceSidebarProps {
+  open?: boolean
+  onToggle?(): void
+}
+
+export function WorkspaceSidebar({ open = true, onToggle }: WorkspaceSidebarProps) {
   const name = useWorkspace((s) => s.workspace.name)
   const count = useWorkspace((s) => s.workspace.nodes.length)
 
@@ -15,6 +20,20 @@ export function WorkspaceSidebar() {
     const node = createCanvasNode('terminal', store.workspace.nodes, store.workspace.viewport)
     store.addNode(node)
     store.select(node.id)
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        className="sidebar-reveal"
+        onClick={onToggle}
+        title="Mostrar sidebar"
+        aria-label="Mostrar sidebar"
+      >
+        <Icon name="panel" size={15} />
+      </button>
+    )
   }
 
   return (
@@ -39,7 +58,15 @@ export function WorkspaceSidebar() {
           >
             <Icon name="settings" size={15} />
           </button>
-          <span className="sidebar-panel" aria-hidden="true"><Icon name="panel" size={15} /></span>
+          <button
+            type="button"
+            className="sidebar-panel"
+            onClick={onToggle}
+            title="Ocultar sidebar"
+            aria-label="Ocultar sidebar"
+          >
+            <Icon name="panel" size={15} />
+          </button>
         </div>
       </div>
 

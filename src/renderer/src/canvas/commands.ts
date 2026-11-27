@@ -13,6 +13,7 @@ export const COMMANDS: Command[] = [
   { id: 'preset-chat', label: 'Chat de preset', hint: 'Montar um preset com ajuda de um agente', event: 'demaestro:open-preset-chat' },
   { id: 'layers', label: 'Camadas', hint: 'Mostrar ou ocultar camadas', event: 'demaestro:toggle-layers' },
   { id: 'minimap', label: 'Minimapa', hint: 'Mostrar ou ocultar minimapa', event: 'demaestro:toggle-minimap' },
+  { id: 'sidebar', label: 'Sidebar', hint: 'Mostrar ou ocultar a sidebar', event: 'demaestro:toggle-sidebar' },
   { id: 'settings', label: 'Configurações', hint: 'Abrir configurações', event: 'demaestro:open-settings' }
 ]
 

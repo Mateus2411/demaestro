@@ -50,8 +50,10 @@ export default function App() {
   const [editorNodeId, setEditorNodeId] = useState<string | null>(null)
   const [presetChatOpen, setPresetChatOpen] = useState(false)
   const [layersOpen, setLayersOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [ready, setReady] = useState(false)
+  const toggleSidebar = () => setSidebarOpen((open) => !open)
 
   useEffect(() => {
     const openSettings = () => setSettingsOpen(true)
@@ -74,6 +76,7 @@ export default function App() {
     const openVaultExplorer = () => setExplorerOpen(true)
     const toggleLayers = () => setLayersOpen((open) => !open)
     const toggleMinimap = () => setMinimapOpen((open) => !open)
+    window.addEventListener('demaestro:toggle-sidebar', toggleSidebar)
     const createTerminal = () => { addCanvasNode('terminal') }
     const createNote = () => { addCanvasNode('note') }
     window.addEventListener('demaestro:open-vault-compose', openCompose)
@@ -91,6 +94,7 @@ export default function App() {
       window.removeEventListener('demaestro:open-preset-chat', openPresetChat)
       window.removeEventListener('demaestro:toggle-layers', toggleLayers)
       window.removeEventListener('demaestro:toggle-minimap', toggleMinimap)
+      window.removeEventListener('demaestro:toggle-sidebar', toggleSidebar)
       window.removeEventListener('demaestro:create-terminal', createTerminal)
       window.removeEventListener('demaestro:create-note', createNote)
     }
@@ -263,8 +267,8 @@ export default function App() {
   if (!ready) return null
 
   return (
-    <div className="app">
-      <WorkspaceSidebar />
+    <div className={`app${sidebarOpen ? '' : ' sidebar-hidden'}`}>
+      <WorkspaceSidebar open={sidebarOpen} onToggle={toggleSidebar} />
       <Toolbar />
       <ContextToolbar />
       <QuickActions />

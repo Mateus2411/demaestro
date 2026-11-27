@@ -128,7 +128,9 @@ O preview das notas entende `#` a `####`, listas, tarefas, citações, blocos de
 
 O ícone de **Camadas** na dock inferior direita abre um painel com os nós em ordem de `z` (frente primeiro). Clique em um nó para selecioná-lo; use **↑** para trazer para frente e **↓** para enviar para trás. `Esc` fecha o painel.
 
-`Ctrl+K` (ou `Cmd+K`) abre a paleta de comandos: digite para filtrar, use `↑`/`↓` para navegar, `Enter` para executar e `Esc` para fechar. Os comandos são **Novo terminal**, **Nova nota**, **Nota no vault**, **Explorador da vault**, **Chat de preset**, **Camadas**, **Minimapa** e **Configurações** — nenhum botão novo foi adicionado à toolbar principal.
+O ícone de painel no canto superior direito da sidebar esconde a sidebar; um botão no canto superior esquerdo a traz de volta. O comando **Sidebar** na paleta faz o mesmo.
+
+`Ctrl+K` (ou `Cmd+K`) abre a paleta de comandos: digite para filtrar, use `↑`/`↓` para navegar, `Enter` para executar e `Esc` para fechar. Os comandos são **Novo terminal**, **Nova nota**, **Nota no vault**, **Explorador da vault**, **Chat de preset**, **Camadas**, **Minimapa**, **Sidebar** e **Configurações** — nenhum botão novo foi adicionado à toolbar principal.
 
 ## Atalhos do canvas
 
