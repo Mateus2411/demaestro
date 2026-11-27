@@ -1042,6 +1042,31 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .palette-item-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--text-tertiary); }
 .palette-footer { padding: 7px 9px 2px; border-top: 1px solid var(--border); font-size: 10px; color: var(--text-tertiary); }
 
+/* Consciência do agente */
+.awareness-dialog { width: 720px; max-height: min(86vh, 900px); display: flex; flex-direction: column; padding: 0; }
+.awareness-header { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 20px 12px; border-bottom: 1px solid var(--border); }
+.awareness-header .dialog-title { margin-bottom: 4px; }
+.awareness-header p { margin: 0; font-size: 11px; color: var(--text-tertiary); }
+.dialog-icon-button { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.dialog-icon-button:hover { background: var(--surface-muted); }
+.dialog-icon-button .icon { width: 14px; height: 14px; }
+.awareness-content { overflow-y: auto; padding: 6px 20px 12px; }
+.awareness-section { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.awareness-section:last-child { border-bottom: 0; }
+.awareness-section h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.awareness-section h3 .icon { width: 15px; height: 15px; color: var(--accent); }
+.awareness-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.awareness-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 7px 9px; background: var(--surface-muted); border-radius: 8px; }
+.awareness-field span { font-size: 9px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-tertiary); }
+.awareness-field strong { font-size: 11px; font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+.awareness-hint { margin: 0 0 8px; font-size: 11px; color: var(--text-tertiary); }
+.awareness-briefing { max-height: 180px; overflow: auto; margin: 0 0 10px; padding: 12px; background: var(--surface-muted); border: 1px solid var(--border); border-radius: 8px; font-family: var(--mono); font-size: 10px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.awareness-control { display: grid; grid-template-columns: 76px minmax(120px, 1fr) minmax(120px, 1fr) auto; align-items: center; gap: 8px; margin-bottom: 8px; }
+.awareness-control label { font-size: 10px; font-weight: 500; text-transform: uppercase; color: var(--text-secondary); }
+.awareness-control .dialog-input, .awareness-control .dialog-select { height: 30px; font-size: 11px; }
+.awareness-error { margin: 10px 0 0; padding: 8px 10px; border: 1px solid #d98880; border-radius: 8px; background: #fff3f1; color: #a03027; font-size: 11px; }
+.awareness-dialog .dialog-actions { padding: 12px 20px; margin: 0; border-top: 1px solid var(--border); }
+
 @keyframes rise-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

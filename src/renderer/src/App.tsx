@@ -14,6 +14,7 @@ import { QuickActions } from './canvas/QuickActions'
 import { VaultComposeDialog } from './canvas/VaultComposeDialog'
 import { VaultExplorerDialog } from './canvas/VaultExplorerDialog'
 import { PresetChatDialog } from './canvas/PresetChatDialog'
+import { AgentAwarenessDialog } from './canvas/AgentAwarenessDialog'
 import { ConnectedLayersPanel } from './canvas/LayersPanel'
 import { CommandPalette } from './canvas/CommandPalette'
 import { portals } from './canvas/portalRegistry'
@@ -26,6 +27,7 @@ import { handleNote } from './cliHandlers/notes'
 import { handleNode } from './cliHandlers/nodes'
 import { handlePortal } from './cliHandlers/portals'
 import { handleVault } from './cliHandlers/vault'
+import { handleAwarenessControl } from './cliHandlers/awareness'
 import type { StoreState } from './store'
 
 function summarize(store: StoreState) {
@@ -49,6 +51,7 @@ export default function App() {
   const [explorerOpen, setExplorerOpen] = useState(false)
   const [editorNodeId, setEditorNodeId] = useState<string | null>(null)
   const [presetChatOpen, setPresetChatOpen] = useState(false)
+  const [awarenessOpen, setAwarenessOpen] = useState(false)
   const [layersOpen, setLayersOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -73,6 +76,7 @@ export default function App() {
       setComposeOpen(true)
     }
     const openPresetChat = () => setPresetChatOpen(true)
+    const openAwareness = () => setAwarenessOpen(true)
     const openVaultExplorer = () => setExplorerOpen(true)
     const toggleLayers = () => setLayersOpen((open) => !open)
     const toggleMinimap = () => setMinimapOpen((open) => !open)
@@ -104,6 +108,7 @@ export default function App() {
     window.addEventListener('demaestro:open-vault-explorer', openVaultExplorer)
     window.addEventListener('demaestro:open-note-editor', openNoteEditor)
     window.addEventListener('demaestro:open-preset-chat', openPresetChat)
+    window.addEventListener('demaestro:open-awareness', openAwareness)
     window.addEventListener('demaestro:toggle-layers', toggleLayers)
     window.addEventListener('demaestro:toggle-minimap', toggleMinimap)
     window.addEventListener('demaestro:create-terminal', createTerminal)
@@ -113,6 +118,7 @@ export default function App() {
       window.removeEventListener('demaestro:open-vault-explorer', openVaultExplorer)
       window.removeEventListener('demaestro:open-note-editor', openNoteEditor)
       window.removeEventListener('demaestro:open-preset-chat', openPresetChat)
+      window.removeEventListener('demaestro:open-awareness', openAwareness)
       window.removeEventListener('demaestro:toggle-layers', toggleLayers)
       window.removeEventListener('demaestro:toggle-minimap', toggleMinimap)
       window.removeEventListener('demaestro:create-flow', createFlow)
@@ -218,6 +224,31 @@ export default function App() {
             store,
             setSettings: (patch) => useSettings.getState().setSettings(patch)
           })
+        } else if (action === 'context') {
+          let detectedAgents: Array<{ name: string; available: boolean }> = []
+          try {
+            detectedAgents = (await api.agentsList()).map((agent) => ({ name: agent.name, available: agent.available }))
+          } catch { /* ambiente sem agentes detectáveis */ }
+          let cloudStatus = ''
+          try { cloudStatus = await api.cloudStatus() } catch { /* nuvem indisponível */ }
+          let appVersion = ''
+          try { appVersion = await api.appVersion() } catch { /* versão indisponível */ }
+          data = {
+            workspace: store.workspace,
+            agents: store.workspace.nodes
+              .filter((node) => node.type === 'terminal')
+              .map((node) => ({ id: node.id, name: node.title, status: node.status, preset: node.preset })),
+            settings: useSettings.getState().settings,
+            detectedAgents,
+            appVersion,
+            platform: 'desktop',
+            cloudStatus
+          }
+        } else if (action === 'control') {
+          data = await handleAwarenessControl(payload.action, payload, {
+            store,
+            viewportSize: { w: window.innerWidth, h: window.innerHeight }
+          })
         } else throw new Error('unknown renderer action: ' + action)
         api.sendCliResponse({ requestId, ok: true, data })
       } catch (error) {
@@ -322,6 +353,7 @@ export default function App() {
         onClose={() => setExplorerOpen(false)}
       />
       <PresetChatDialog open={presetChatOpen} onClose={() => setPresetChatOpen(false)} />
+      <AgentAwarenessDialog open={awarenessOpen} onClose={() => setAwarenessOpen(false)} />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <datalist id="demaestro-node-names">
         {NODE_NAME_SUGGESTIONS.map((name) => <option key={name} value={name} />)}

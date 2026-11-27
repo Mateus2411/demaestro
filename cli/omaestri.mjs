@@ -428,6 +428,7 @@ export async function main(argv = process.argv.slice(2)) {
 
   if (!command) {
     console.error('Uso: omaestri <comando> ...');
+    console.error('Consciência: self, context, briefing, control focus|rename|message|interrupt <alvo>');
     process.exitCode = 1;
     process.exit(1);
     return;

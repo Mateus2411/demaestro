@@ -87,6 +87,7 @@ function registerIpc() {
   })
   ipcMain.handle('cloud:status', () => cloud.getState())
   ipcMain.handle('agents:list', async () => detectAgents({ cache: false }))
+  ipcMain.handle('app:version', () => app.getVersion())
   ipcMain.on('cloud:pty-input', (_event, input: { nodeId?: unknown; data?: unknown }) => {
     const id = String(input?.nodeId ?? '')
     if (id) pty.write(id, String(input?.data ?? ''))

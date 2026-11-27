@@ -51,6 +51,7 @@ interface Bridge {
   cloudStatus(): Promise<string>
   onCloudStatus(cb: (status: string) => void): () => void
   agentsList(): Promise<Array<{ name: string; command: string; available: boolean; path: string }>>
+  appVersion(): Promise<string>
 }
 
 const globalBridge = typeof window === 'undefined'
@@ -93,5 +94,6 @@ export const api: Bridge = {
   cloudSync: () => bridge.cloudSync(),
   cloudStatus: () => bridge.cloudStatus(),
   onCloudStatus: (cb) => bridge.onCloudStatus(cb),
-  agentsList: () => bridge.agentsList()
+  agentsList: () => bridge.agentsList(),
+  appVersion: () => bridge.appVersion()
 }

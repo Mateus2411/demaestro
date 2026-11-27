@@ -43,7 +43,8 @@ const bridge = {
   cloudSync: () => ipcRenderer.invoke('cloud:sync'),
   cloudStatus: () => ipcRenderer.invoke('cloud:status'),
   onCloudStatus: (cb: AnyFn) => listener('cloud:status', cb),
-  agentsList: () => ipcRenderer.invoke('agents:list')
+  agentsList: () => ipcRenderer.invoke('agents:list'),
+  appVersion: () => ipcRenderer.invoke('app:version')
 }
 
 contextBridge.exposeInMainWorld('demaestro', bridge)

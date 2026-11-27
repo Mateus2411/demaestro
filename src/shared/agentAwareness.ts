@@ -82,7 +82,7 @@ export function buildAgentIdentity(input: AgentIdentityInput): AgentIdentity {
 
   return {
     id: match?.id ?? 'cli',
-    name: match?.title ?? match?.name ?? 'CLI',
+    name: match && 'title' in match ? match.title : match?.name ?? 'CLI',
     preset,
     presetLabel,
     role: `Agente ${presetLabel}`,

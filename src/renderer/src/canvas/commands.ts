@@ -17,7 +17,8 @@ export const COMMANDS: Command[] = [
   { id: 'settings', label: 'Configurações', hint: 'Abrir configurações', event: 'demaestro:open-settings' },
   { id: 'cloud-connect', label: 'Nuvem: conectar', hint: 'Conectar a conta na nuvem', event: 'demaestro:cloud-connect' },
   { id: 'cloud-sync', label: 'Nuvem: sincronizar agora', hint: 'Enviar workspace e registry para a nuvem', event: 'demaestro:cloud-sync' },
-  { id: 'flow', label: 'Fluxo: criar a partir de descrição', hint: 'Pedir à IA para montar nós e conexões', event: 'demaestro:create-flow' }
+  { id: 'flow', label: 'Fluxo: criar a partir de descrição', hint: 'Pedir à IA para montar nós e conexões', event: 'demaestro:create-flow' },
+  { id: 'awareness', label: 'Consciência do agente', hint: 'Ver identidade, ambiente e controles do agente', event: 'demaestro:open-awareness' }
 ]
 
 export function filterCommands(query: string): Command[] {
