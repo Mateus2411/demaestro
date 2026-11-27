@@ -137,6 +137,8 @@ O ícone de **Camadas** na dock inferior direita abre um painel com os nós em o
 - Delete: remover nó selecionado; Ctrl+0: resetar zoom
 - Ctrl+K / Cmd+K: abrir ou fechar a paleta de comandos
 
+As cordas entre nós usam um solver Verlet leve: leve queda, amortecimento e pontas presas às bordas. Ao arrastar um nó, a corda balança a partir da posição atual em vez de reiniciar.
+
 ## Arquitetura
 
 - `src/main`: PTYs (node-pty/ConPTY), servidor HTTP local, bridge do CLI, persistência atômica

@@ -1,3 +1,3 @@
 # Backlog do Demaestro
 
-- [ ] **Física das cordas do canvas** — revisar as conexões entre nós: o desenho atual está estranho. Colocar uma física mais natural, com leve elasticidade e amortecimento, mantendo as cordas presas às bordas dos nós e sem mudar a API nem a persistência do workspace.
+- [x] **Física das cordas do canvas** — revisar as conexões entre nós: o desenho atual estava estranho. Gravidade e sag suavizados, amortecimento aumentado e pontas atualizadas sem recriar a corda ao arrastar nós; API e persistência inalteradas.
