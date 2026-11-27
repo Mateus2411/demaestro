@@ -13,8 +13,6 @@ function vaultError(error: unknown): string {
 
 export function NoteNode({ node }: { node: CanvasNode }) {
   const note = node as NoteNodeType
-  const updateNode = useWorkspace((s) => s.updateNode)
-  const [editing, setEditing] = useState(false)
   const [syncError, setSyncError] = useState<string | null>(null)
   const lastSynced = useRef<string | null>(null)
   const ready = useRef(false)
@@ -49,7 +47,9 @@ export function NoteNode({ node }: { node: CanvasNode }) {
 
   useEffect(() => {
     const edit = () => {
-      if (useWorkspace.getState().selectedId === note.id) setEditing(true)
+      if (useWorkspace.getState().selectedId === note.id) {
+        window.dispatchEvent(new CustomEvent('demaestro:open-note-editor', { detail: { id: note.id } }))
+      }
     }
     window.addEventListener('demaestro:edit-node', edit)
     return () => window.removeEventListener('demaestro:edit-node', edit)
@@ -68,19 +68,12 @@ export function NoteNode({ node }: { node: CanvasNode }) {
           </button>
         </div>
       )}
-      {editing ? (
-        <textarea
-          className="note-textarea"
-          value={note.content}
-          onChange={(e) => updateNode(note.id, { content: e.target.value })}
-          onBlur={() => setEditing(false)}
-          autoFocus
-        />
-      ) : (
-        <div onDoubleClick={() => setEditing(true)} style={{ height: '100%' }}>
-          <MarkdownPreview content={note.content} />
-        </div>
-      )}
+      <div
+        onDoubleClick={() => window.dispatchEvent(new CustomEvent('demaestro:open-note-editor', { detail: { id: note.id } }))}
+        style={{ height: '100%' }}
+      >
+        <MarkdownPreview content={note.content} />
+      </div>
     </NodeShell>
   )
 }

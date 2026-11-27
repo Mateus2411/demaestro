@@ -14,10 +14,18 @@ describe('edit intents from the toolbar', () => {
     expect(code).toContain('setEditingTitle(true)')
   })
 
-  it('lets the selected note start editing', () => {
+  it('abre o editor do vault para a nota selecionada', () => {
     const code = source('NoteNode.tsx')
     expect(code).toContain("'demaestro:edit-node'")
     expect(code).toContain('useWorkspace.getState().selectedId === note.id')
-    expect(code).toContain('setEditing(true)')
+    expect(code).toContain("'demaestro:open-note-editor'")
+    expect(code).toContain('detail: { id: note.id }')
+    expect(code).not.toContain('note-textarea')
+  })
+
+  it('liga o evento do editor ao diálogo com o id da nota', () => {
+    const app = readFileSync(resolve(__dirname, '../src/renderer/src/App.tsx'), 'utf8')
+    expect(app).toContain('demaestro:open-note-editor')
+    expect(app).toContain('nodeId={editorNodeId}')
   })
 })

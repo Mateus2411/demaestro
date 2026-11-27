@@ -44,6 +44,7 @@ export default function App() {
   const [minimapOpen, setMinimapOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [composeOpen, setComposeOpen] = useState(false)
+  const [editorNodeId, setEditorNodeId] = useState<string | null>(null)
   const [presetChatOpen, setPresetChatOpen] = useState(false)
   const [layersOpen, setLayersOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -56,13 +57,23 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const openCompose = () => setComposeOpen(true)
+    const openCompose = () => {
+      setEditorNodeId(null)
+      setComposeOpen(true)
+    }
+    const openNoteEditor = (event: Event) => {
+      const detail = (event as CustomEvent<{ id?: string }>).detail
+      if (!detail?.id) return
+      setEditorNodeId(detail.id)
+      setComposeOpen(true)
+    }
     const openPresetChat = () => setPresetChatOpen(true)
     const toggleLayers = () => setLayersOpen((open) => !open)
     const toggleMinimap = () => setMinimapOpen((open) => !open)
     const createTerminal = () => { addCanvasNode('terminal') }
     const createNote = () => { addCanvasNode('note') }
     window.addEventListener('demaestro:open-vault-compose', openCompose)
+    window.addEventListener('demaestro:open-note-editor', openNoteEditor)
     window.addEventListener('demaestro:open-preset-chat', openPresetChat)
     window.addEventListener('demaestro:toggle-layers', toggleLayers)
     window.addEventListener('demaestro:toggle-minimap', toggleMinimap)
@@ -70,6 +81,7 @@ export default function App() {
     window.addEventListener('demaestro:create-note', createNote)
     return () => {
       window.removeEventListener('demaestro:open-vault-compose', openCompose)
+      window.removeEventListener('demaestro:open-note-editor', openNoteEditor)
       window.removeEventListener('demaestro:open-preset-chat', openPresetChat)
       window.removeEventListener('demaestro:toggle-layers', toggleLayers)
       window.removeEventListener('demaestro:toggle-minimap', toggleMinimap)
@@ -236,7 +248,14 @@ export default function App() {
       </div>
       <ConnectedLayersPanel open={layersOpen} onClose={() => setLayersOpen(false)} />
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-      <VaultComposeDialog open={composeOpen} onClose={() => setComposeOpen(false)} />
+      <VaultComposeDialog
+        open={composeOpen}
+        nodeId={editorNodeId}
+        onClose={() => {
+          setComposeOpen(false)
+          setEditorNodeId(null)
+        }}
+      />
       <PresetChatDialog open={presetChatOpen} onClose={() => setPresetChatOpen(false)} />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <datalist id="demaestro-node-names">
