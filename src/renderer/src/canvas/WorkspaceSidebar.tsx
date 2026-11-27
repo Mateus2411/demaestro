@@ -11,7 +11,7 @@ interface WorkspaceSidebarProps {
   onToggle?(): void
 }
 
-export function WorkspaceSidebar({ open = true, onToggle }: WorkspaceSidebarProps) {
+export function WorkspaceSidebar({ open = true, onToggle = () => {} }: WorkspaceSidebarProps) {
   const name = useWorkspace((s) => s.workspace.name)
   const count = useWorkspace((s) => s.workspace.nodes.length)
 
