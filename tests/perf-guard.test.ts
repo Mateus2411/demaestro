@@ -22,4 +22,9 @@ describe('otimizações de CPU e empacotamento', () => {
     expect(yml).toContain('*.node')
     expect(yml).not.toMatch(/\*\*\/node-pty\/\*\*\s*$/m)
   })
+
+  it('desliga smartUnpack para não arrastar .iobj/.ipdb/.tlog do node-pty', () => {
+    const yml = read('electron-builder.yml')
+    expect(yml).toMatch(/smartUnpack:\s*false/)
+  })
 })

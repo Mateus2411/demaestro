@@ -27,7 +27,7 @@ O Demaestro hoje é um app Electron desktop:
 - `src/main/server.ts` é um HTTP local (`127.0.0.1`, porta efêmera) **somente para o CLI**, com token e body limit de 1 MB.
 - Persistência em arquivos atômicos em `app.getPath('userData')`: `workspace.json`, `workspaces.json`, `settings.json`.
 - PTY nativo (`node-pty` + ConPTY) e portais (`<webview>`) só existem no desktop.
-- Build: instalador NSIS ~129 MB, `win-unpacked` ~250 MB, 55 locales (~51 MB), `node-pty` desempacotado com `.iobj/.ipdb` (~16 MB).
+- Build (baseline anterior): instalador NSIS ~129 MB, 55 locales (~51 MB), `node-pty` desempacotado com `.iobj/.ipdb` (~16 MB). O `win-unpacked` real medido depois das otimizações é ~353 MB (a estimativa inicial de ~250 MB estava subestimada).
 
 ## Restrições honestas (fora do escopo de código)
 
@@ -83,9 +83,9 @@ O trabalho é dividido em quatro planos independentes, cada um entregando softwa
 ### 4. Otimizações
 
 **Tamanho**
-- `electron-builder.yml`: `compression: maximum`, `electronLanguages: [en, pt-BR]`, `asarUnpack` restrito a `**/node-pty/**/*.{node,dll,exe}`.
-- Remover `@xterm/addon-webgl`? **Não remover**: é opcional com fallback e melhora performance. Em vez disso, carregar sob demanda.
-- Meta: instalador < 90 MB e unpacked < 180 MB (medir antes/depois).
+- `electron-builder.yml`: `compression: maximum`, `electronLanguages: [en, pt-BR]`, `asar.smartUnpack: false` + `asarUnpack` restrito a `**/node-pty/**/*.{node,dll,exe}`.
+- Remover `@xterm/addon-webgl`? **Não remover**: é opcional com fallback e melhora performance. Em vez disso, carregar sob demanda (IntersectionObserver).
+- Meta: instalador < 90 MB e unpacked < 180 MB. **Resultado medido (27/11/2026, limpo):** instalador 115,3 MB (antes 129 MB, −10,6%); `win-unpacked` 352,9 MB (o total não caiu porque os arquivos saíram de `app.asar.unpacked` e entraram em `app.asar`, mas `app.asar.unpacked` caiu de 25,2 MB para 8,7 MB); locales de 55 para 3 (1,8 MB). A meta < 90 MB **não foi atingida**: o piso é o binário do Electron 45 (`Demaestro.exe` sozinho com ~239 MB); reduções maiores exigiriam trocar de runtime ou remover funcionalidade.
 
 **RAM/CPU**
 - `Connections.tsx`: guardar `requestAnimationFrame` quando não há conexões ou quando o canvas não está visível.

@@ -9,6 +9,8 @@ directories:
 files:
   - out/**/*
   - package.json
+asar:
+  smartUnpack: false
 asarUnpack:
   - "**/node-pty/**/*.node"
   - "**/node-pty/**/*.dll"
