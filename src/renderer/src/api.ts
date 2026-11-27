@@ -1,4 +1,5 @@
 import type { AppSettings, BusMessage, BusPublishInput, CliResponse, PresetId, TerminalStatus, Workspace } from '@shared/types'
+import type { WorkspaceRegistry } from '@shared/workspaces'
 
 export interface VaultNote {
   path: string
@@ -15,8 +16,10 @@ export interface VaultStatus {
 }
 
 interface Bridge {
-  loadWorkspace(): Promise<Workspace>
+  loadWorkspace(id?: string): Promise<Workspace>
   saveWorkspace(ws: Workspace): Promise<void>
+  workspacesLoad(): Promise<WorkspaceRegistry>
+  workspacesSave(registry: WorkspaceRegistry): Promise<void>
   loadSettings(): Promise<AppSettings>
   saveSettings(settings: AppSettings): Promise<void>
   ptyCreate(o: { id: string; preset: PresetId; cwd: string | null; cols: number; rows: number }): Promise<void>
@@ -49,8 +52,10 @@ const globalBridge = typeof window === 'undefined'
 const bridge = globalBridge as Bridge
 
 export const api: Bridge = {
-  loadWorkspace: () => bridge.loadWorkspace(),
+  loadWorkspace: (id) => bridge.loadWorkspace(id),
   saveWorkspace: (ws) => bridge.saveWorkspace(ws),
+  workspacesLoad: () => bridge.workspacesLoad(),
+  workspacesSave: (registry) => bridge.workspacesSave(registry),
   loadSettings: () => bridge.loadSettings(),
   saveSettings: (settings) => bridge.saveSettings(settings),
   ptyCreate: (o) => bridge.ptyCreate(o),

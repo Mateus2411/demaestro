@@ -2,7 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { join } from 'path'
 import { randomBytes } from 'crypto'
 import { pathToFileURL } from 'url'
-import type { AppSettings, BusPublishInput, CliRequest, TerminalStatus, Workspace } from '../shared/types'
+import type { AppSettings, BusPublishInput, CliRequest, TerminalStatus } from '../shared/types'
 import { DEFAULT_SETTINGS } from '../shared/types'
 import { normalizeSettings } from '../shared/settings'
 import { originAllowed } from '../shared/origins'
@@ -10,7 +10,7 @@ import { PtyManager } from './pty'
 import { startServer } from './server'
 import { CliBridge } from './cliBridge'
 import { MessageBus } from './messageBus'
-import { loadWorkspace, saveWorkspace } from './workspace'
+import { registerWorkspaceIpc } from './workspaces'
 import { loadSettings, saveSettings } from './settings'
 import { PageController } from './pageController'
 import { ObsidianVault } from './obsidian'
@@ -54,8 +54,7 @@ function askRenderer(action: string, payload: any): Promise<any> {
 }
 
 function registerIpc() {
-  ipcMain.handle('workspace:load', () => loadWorkspace())
-  ipcMain.handle('workspace:save', (_event, ws: Workspace) => saveWorkspace(ws))
+  registerWorkspaceIpc()
   ipcMain.handle('settings:load', () => settings)
   ipcMain.handle('settings:save', (_event, next: AppSettings) => {
     settings = normalizeSettings(next)

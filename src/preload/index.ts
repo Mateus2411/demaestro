@@ -9,8 +9,10 @@ function listener(channel: string, cb: AnyFn) {
 }
 
 const bridge = {
-  loadWorkspace: () => ipcRenderer.invoke('workspace:load'),
+  loadWorkspace: (id?: string) => ipcRenderer.invoke('workspace:load', id),
   saveWorkspace: (ws: unknown) => ipcRenderer.invoke('workspace:save', ws),
+  workspacesLoad: () => ipcRenderer.invoke('workspaces:load'),
+  workspacesSave: (registry: unknown) => ipcRenderer.invoke('workspaces:save', registry),
   loadSettings: () => ipcRenderer.invoke('settings:load'),
   saveSettings: (settings: unknown) => ipcRenderer.invoke('settings:save', settings),
   ptyCreate: (options: unknown) => ipcRenderer.invoke('pty:create', options),
