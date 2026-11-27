@@ -13,6 +13,10 @@ describe('explorador da vault', () => {
   it('renderiza busca, árvore e ações de edição', () => {
     const html = renderToStaticMarkup(createElement(VaultExplorerDialog, { open: true, onClose: () => {} }))
     expect(html).toContain('aria-label="Explorador da vault"')
+    expect(html).toContain('Vault · Explorador')
+    expect(html).toContain('vault-explorer-stats')
+    expect(html).toContain('vault-explorer-status')
+    expect(html).toContain('vault-explorer-empty')
     expect(html).toContain('id="vault-explorer-search"')
     expect(html).toContain('id="vault-explorer-tree"')
     expect(html).toContain('Selecione uma nota na árvore para editar.')

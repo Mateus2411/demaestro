@@ -120,11 +120,22 @@ export function VaultExplorerDialog({ open, onClose }: VaultExplorerDialogProps)
         aria-label="Explorador da vault"
       >
         <header className="vault-explorer-header">
-          <div>
-            <h2 className="dialog-title">Explorador da vault</h2>
-            <p className="note-workspace-path">
-              {connected ? status?.path : 'Nenhum vault selecionado'} · {notes.length} notas · {folders.length} pastas
-            </p>
+          <div className="dialog-heading">
+            <span className="dialog-mark"><Icon name="folder" size={15} /></span>
+            <div>
+              <p className="dialog-eyebrow">Vault · Explorador</p>
+              <h2 className="dialog-title">Explorador da vault</h2>
+              <p className="dialog-path">
+                <Icon name="target" size={12} /> {connected ? status?.path : 'Nenhum vault selecionado'}
+              </p>
+              <div className="vault-explorer-stats">
+                <span>{notes.length} notas</span>
+                <span>{folders.length} pastas</span>
+                <span className={`vault-explorer-status${connected ? '' : ' offline'}`}>
+                  <i aria-hidden="true" /> {connected ? 'Vault pronto' : 'Sem vault'}
+                </span>
+              </div>
+            </div>
           </div>
           <button type="button" className="dialog-close" aria-label="Fechar explorador" onClick={onClose}>
             <Icon name="close" size={14} />
@@ -156,7 +167,12 @@ export function VaultExplorerDialog({ open, onClose }: VaultExplorerDialogProps)
             <div id="vault-explorer-tree" className="vault-tree">
               {filtered.length
                 ? <VaultTree node={tree} activePath={selectedPath} onNote={chooseNote} />
-                : <p className="note-column-hint">Nenhuma nota encontrada.</p>}
+                : (
+                  <div className="vault-explorer-empty">
+                    <Icon name="search" size={16} />
+                    <p className="note-column-hint">Nenhuma nota encontrada.</p>
+                  </div>
+                )}
             </div>
             <p className="note-column-hint">Clique numa nota para abrir e editar. Pastas vazias também aparecem.</p>
           </aside>
@@ -168,7 +184,7 @@ export function VaultExplorerDialog({ open, onClose }: VaultExplorerDialogProps)
                 <div className="vault-explorer-meta">
                   <code id="vault-explorer-path">{selectedPath}</code>
                   <span className={`vault-explorer-state${dirty ? ' dirty' : ''}`}>
-                    {dirty ? 'Alterações não salvas' : 'Sem alterações'}
+                    <i aria-hidden="true" /> {dirty ? 'Alterações não salvas' : 'Sem alterações'}
                   </span>
                 </div>
                 <textarea

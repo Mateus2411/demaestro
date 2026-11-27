@@ -777,9 +777,38 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .vault-explorer-header {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
   padding: 14px 18px 10px; border-bottom: .5px solid var(--border);
+  background: linear-gradient(180deg, var(--surface-solid), var(--surface-muted));
+}
+.vault-explorer .dialog-heading { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.vault-explorer .dialog-mark {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.vault-explorer .dialog-eyebrow {
+  margin: 0 0 2px; color: var(--accent); font-size: 9.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .1em;
 }
 .vault-explorer-header .dialog-title { margin: 0; }
+.vault-explorer .dialog-path {
+  display: flex; align-items: center; gap: 5px; margin: 5px 0 0;
+  color: var(--text-secondary); font-size: 11px; min-width: 0;
+}
+.vault-explorer .dialog-path svg { flex: none; color: var(--accent); }
+.vault-explorer .dialog-path code { font-family: var(--mono); color: var(--text); word-break: break-all; }
 .vault-explorer .note-workspace-path { margin: 5px 0 0; color: var(--text-secondary); font-size: 11px; }
+.vault-explorer-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.vault-explorer-stats > span {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 7px; border: .5px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text-tertiary);
+  font-size: 10px; line-height: 1.4;
+}
+.vault-explorer-status i {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.vault-explorer-status.offline i { background: var(--amber); box-shadow: none; }
 .vault-explorer-body { display: grid; grid-template-columns: 280px minmax(0, 1fr); flex: 1; min-height: 0; }
 .vault-explorer-sidebar, .vault-explorer-editor {
   display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0;
@@ -801,8 +830,25 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   font-size: 11px; color: var(--text-secondary);
 }
 .vault-explorer-meta code { font-family: var(--mono); color: var(--text); word-break: break-all; }
-.vault-explorer-state { flex: none; color: var(--text-tertiary); }
+.vault-explorer-state {
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
+  padding: 2px 8px; border: .5px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text-secondary); font-size: 10px;
+}
+.vault-explorer-state i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .vault-explorer-state.dirty { color: var(--amber); }
+.vault-explorer-state.dirty i { background: var(--amber); box-shadow: 0 0 0 2px rgba(255, 159, 10, .16); }
+.vault-explorer-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 7px; min-height: 120px; color: var(--text-tertiary); text-align: center;
+}
+.vault-explorer-empty svg { color: var(--accent); opacity: .75; }
+.vault-explorer .vault-tree-folder.active, .vault-explorer .vault-tree-note.active {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.vault-explorer-editor .dialog-input:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft);
+}
 .vault-explorer-editor .compose-content {
   flex: 1; min-height: 220px; resize: none; line-height: 1.55;
   font-family: var(--mono); font-size: 12px;
