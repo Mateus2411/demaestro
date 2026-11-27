@@ -39,6 +39,19 @@ describe('explorador da vault', () => {
     expect(explorer).toContain('Alterações não salvas')
   })
 
+  it('mantém as novas regras do explorador escopadas', () => {
+    const css = source('styles.css')
+    for (const selector of [
+      'vault-explorer-stats',
+      'vault-explorer-status',
+      'vault-explorer-empty',
+      'vault-explorer-state'
+    ]) {
+      expect(css).toContain(`.vault-explorer .${selector}`)
+      expect(css).not.toContain(`\n.${selector}`)
+    }
+  })
+
   it('abre pelo dock, pela paleta e pelo App', () => {
     expect(source('canvas/QuickActions.tsx')).toContain('demaestro:open-vault-explorer')
     expect(source('canvas/QuickActions.tsx')).toContain('Explorador da vault')

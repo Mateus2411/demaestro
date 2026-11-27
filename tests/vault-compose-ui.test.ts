@@ -56,6 +56,13 @@ describe('composer de nota no vault', () => {
     expect(compose).toContain('demaestro:open-settings')
   })
 
+  it('mantém o cabeçalho de conteúdo escopado ao editor', () => {
+    const css = source('styles.css')
+    expect(css).toContain('.note-workspace .note-field-head')
+    expect(css).toContain('.note-workspace .note-field-head .note-column-count')
+    expect(css).not.toContain('\n.note-field-head')
+  })
+
   it('expõe a ação no dock sem mexer na toolbar principal', () => {
     const quick = source('canvas/QuickActions.tsx')
     expect(quick).toContain('Nota no vault')
