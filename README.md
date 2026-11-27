@@ -144,7 +144,9 @@ O ícone de **Camadas** na dock inferior direita abre um painel com os nós em o
 - `src/renderer`: canvas React, xterm, webview, store Zustand
 - `cli`: CLI Node puro (`omaestri.mjs`) e shim Windows
 
-O workspace é salvo em `%APPDATA%/demaestro/workspace.json` com `schemaVersion: 2`.
+O workspace ativo é salvo em `%APPDATA%/demaestro/workspace.json` com `schemaVersion: 2`. O registro de workspaces fica em `%APPDATA%/demaestro/workspaces.json` (`schemaVersion: 1`): cada entrada guarda o `Workspace` completo, se ele abre ao iniciar (`openOnStart`) e quais nós devem ser abertos (`startupNodeIds`). O arquivo antigo é migrado automaticamente para o registro na primeira execução.
+
+Em Configurações (`Ctrl+,`), a seção **Workspaces** fica logo abaixo de **Obsidian**: crie, renomeie, duplique, exclua e ative workspaces. Marque **Abrir ao iniciar** no workspace desejado — o id escolhido também é gravado em `startupWorkspaceId` no `settings.json` — e use as caixas em **O que abrir neste workspace** para escolher os nós que devem ser carregados. Terminais fora dessa seleção aparecem no canvas, mas só criam a sessão PTY quando **Iniciar terminal** é clicado; o workspace alternado carrega nós e conexões do registro sem misturar estados.
 
 ## Licença
 
