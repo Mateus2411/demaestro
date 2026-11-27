@@ -1,0 +1,14 @@
+version: '3.9'
+services:
+  demaestro-cloud:
+    build: .
+    ports:
+      - "${DEMAESTRO_PORT:-8787}:8787"
+    environment:
+      DEMAESTRO_PORT: ${DEMAESTRO_PORT:-8787}
+      DEMAESTRO_DATA_DIR: /data
+      DEMAESTRO_ORIGIN: ${DEMAESTRO_ORIGIN:-*}
+    volumes:
+      - cloud-data:/data
+volumes:
+  cloud-data:
