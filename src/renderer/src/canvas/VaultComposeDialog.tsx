@@ -5,7 +5,6 @@ import {
   noteDestinationPath,
   titleFromVaultPath
 } from '@shared/obsidian'
-import type { VaultTreeNode } from '@shared/obsidian'
 import type { NoteNode as NoteNodeType } from '@shared/types'
 import { api } from '../api'
 import type { VaultNote, VaultStatus } from '../api'
@@ -13,6 +12,7 @@ import { useWorkspace } from '../store'
 import { createCanvasNode } from './createNode'
 import { Icon } from './Icons'
 import { MarkdownPreview } from './MarkdownPreview'
+import { VaultTree } from './VaultTree'
 
 interface VaultComposeDialogProps {
   open: boolean
@@ -31,73 +31,6 @@ function folderOf(relative: string): string {
   const parts = String(relative ?? '').split('/')
   parts.pop()
   return parts.join('/')
-}
-
-function TreeBranch({
-  node,
-  activeFolder,
-  activePath,
-  onFolder,
-  onNote
-}: {
-  node: VaultTreeNode
-  activeFolder: string
-  activePath: string
-  onFolder(path: string): void
-  onNote(note: { path: string; title: string }): void
-}) {
-  const [expanded, setExpanded] = useState(true)
-
-  return (
-    <div className="vault-tree-branch">
-      {node.path && (
-        <div className="vault-tree-row">
-          <button
-            type="button"
-            className="vault-tree-twisty"
-            aria-label={`${expanded ? 'Contrair' : 'Expandir'} ${node.name}`}
-            onClick={() => setExpanded((current) => !current)}
-          >
-            <Icon name="chevron-down" size={12} />
-          </button>
-          <button
-            type="button"
-            className={`vault-tree-folder${activeFolder === node.path ? ' active' : ''}`}
-            onClick={() => onFolder(node.path)}
-          >
-            <Icon name="folder" size={13} />
-            <span>{node.name}</span>
-          </button>
-        </div>
-      )}
-      {(node.path ? expanded : true) && (
-        <div className={`vault-tree-children${node.path ? ' indented' : ''}`}>
-          {node.folders.map((child) => (
-            <TreeBranch
-              key={child.path}
-              node={child}
-              activeFolder={activeFolder}
-              activePath={activePath}
-              onFolder={onFolder}
-              onNote={onNote}
-            />
-          ))}
-          {node.notes.map((note) => (
-            <button
-              type="button"
-              key={note.path}
-              className={`vault-tree-note${activePath === note.path ? ' active' : ''}`}
-              title={note.path}
-              onClick={() => onNote(note)}
-            >
-              <Icon name="note" size={13} />
-              <span>{note.title}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
 }
 
 export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialogProps) {
@@ -304,7 +237,7 @@ export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialog
           <aside className="note-workspace-tree" aria-label="Pastas do vault">
             <div className="note-column-title"><Icon name="folder" size={13} /> Pastas do vault</div>
             <div id="vault-compose-folder" className="vault-tree">
-              <TreeBranch
+              <VaultTree
                 node={tree}
                 activeFolder={folder}
                 activePath={relative}

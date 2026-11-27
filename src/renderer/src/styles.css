@@ -676,6 +676,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .vault-tree-folder span, .vault-tree-note span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vault-tree-twisty:hover, .vault-tree-folder:hover, .vault-tree-note:hover { background: var(--surface); color: var(--text); }
 .vault-tree-folder.active, .vault-tree-note.active { background: var(--surface); color: var(--text); }
+.vault-folder-label {
+  display: inline-flex; align-items: center; gap: 5px; min-width: 0; flex: 1;
+  padding: 4px 5px; color: var(--text-secondary);
+}
+.vault-folder-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vault-chat-log {
   flex: 1; min-height: 120px; overflow: auto; display: flex; flex-direction: column; gap: 6px;
   padding: 8px; border: .5px solid var(--border); border-radius: 6px; background: var(--surface);

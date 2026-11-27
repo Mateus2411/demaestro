@@ -30,6 +30,8 @@ describe('composer de nota no vault', () => {
 
   it('carrega a árvore, valida o caminho e cria nota vinculada', () => {
     const compose = source('canvas/VaultComposeDialog.tsx')
+    expect(compose).toContain("from './VaultTree'")
+    expect(compose).not.toContain('function TreeBranch(')
     expect(compose).toContain('buildVaultTree(')
     expect(compose).toContain('noteDestinationPath(')
     expect(compose).toContain("setSourcePath('')")
