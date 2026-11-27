@@ -7,6 +7,7 @@ import type { VaultStatus } from '../api'
 import { useSettings } from '../settings'
 import { useWorkspace } from '../store'
 import { createCanvasNode } from './createNode'
+import { Icon } from './Icons'
 
 interface PresetChatDialogProps {
   open: boolean
@@ -109,36 +110,60 @@ export function PresetChatDialog({ open, onClose }: PresetChatDialogProps) {
   return (
     <div className="dialog-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
       <section className="chat-dialog dialog" role="dialog" aria-modal="true" aria-label="Chat de preset">
-        <h2 className="dialog-title">Chat de preset</h2>
+        <header className="chat-header">
+          <div className="dialog-heading">
+            <span className="dialog-mark"><Icon name="terminal" size={15} /></span>
+            <div>
+              <p className="dialog-eyebrow">Agente · Preset</p>
+              <h2 className="dialog-title">Chat de preset</h2>
+            </div>
+          </div>
+          <button type="button" className="dialog-close" aria-label="Fechar chat" onClick={onClose}>
+            <Icon name="close" size={14} />
+          </button>
+        </header>
         <p className="chat-intro">Descreva o que você quer estudar ou desenvolver. O agente devolve um preset em {PRESET_FORMAT}.</p>
 
-        <div className="chat-row">
-          <label htmlFor="preset-chat-agent">Agente</label>
-          <select
-            id="preset-chat-agent"
-            className="dialog-select"
-            value={agent}
-            onChange={(event) => setAgent(event.target.value)}
-          >
-            {!terminals.length && <option value="">Nenhum terminal aberto</option>}
-            {terminals.map((terminal) => (
-              <option key={terminal.id} value={terminal.id}>{terminal.title}</option>
-            ))}
-          </select>
+        <div className="chat-context">
+          <div className="chat-row">
+            <label htmlFor="preset-chat-agent">Agente</label>
+            <select
+              id="preset-chat-agent"
+              className="dialog-select"
+              value={agent}
+              onChange={(event) => setAgent(event.target.value)}
+            >
+              {!terminals.length && <option value="">Nenhum terminal aberto</option>}
+              {terminals.map((terminal) => (
+                <option key={terminal.id} value={terminal.id}>{terminal.title}</option>
+              ))}
+            </select>
+          </div>
+
+          {!terminals.length && (
+            <p className="chat-hint">
+              <Icon name="terminal" size={12} /> Abra um terminal de agente no canvas para começar.
+            </p>
+          )}
         </div>
 
-        {!terminals.length && (
-          <p className="chat-hint">Abra um terminal de agente no canvas para começar.</p>
-        )}
-
         <div id="preset-chat-log" className="chat-log" role="log" aria-live="polite">
-          {messages.length === 0 && <p className="chat-empty">Nenhuma mensagem ainda. Escolha uma sugestão ou escreva abaixo.</p>}
+          {messages.length === 0 && (
+            <div className="chat-empty-state">
+              <Icon name="paperclip" size={18} />
+              <p className="chat-empty">Nenhuma mensagem ainda. Escolha uma sugestão ou escreva abaixo.</p>
+            </div>
+          )}
           {messages.map((message, i) => (
             <div key={i} className={`chat-message ${message.role}`}>
-              <span className="chat-role">{message.role === 'user' ? 'Você' : 'Agente'}</span>
-              <pre className="chat-text">{message.text}</pre>
+              <span className="chat-avatar">{message.role === 'user' ? 'V' : 'IA'}</span>
+              <div className="chat-message-body">
+                <span className="chat-role">{message.role === 'user' ? 'Você' : 'Agente'}</span>
+                <pre className="chat-text">{message.text}</pre>
+              </div>
             </div>
           ))}
+          {busy && <div className="chat-typing" aria-hidden="true"><span /><span /><span /></div>}
         </div>
 
         <div className="chat-suggestions">
@@ -150,7 +175,7 @@ export function PresetChatDialog({ open, onClose }: PresetChatDialogProps) {
               disabled={!agent || busy}
               onClick={() => send(suggestion.prompt)}
             >
-              {suggestion.label}
+              <Icon name="target" size={13} /> {suggestion.label}
             </button>
           ))}
         </div>
@@ -181,6 +206,7 @@ export function PresetChatDialog({ open, onClose }: PresetChatDialogProps) {
             {busy ? 'Pensando…' : 'Enviar'}
           </button>
         </div>
+        <p className="chat-help">Enter envia · Shift+Enter quebra linha</p>
 
         {error && <p className="compose-error" role="alert">{error}</p>}
 

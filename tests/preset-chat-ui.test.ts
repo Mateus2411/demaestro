@@ -12,6 +12,11 @@ function source(file: string): string {
 describe('chat de preset', () => {
   it('oferece agente, campo de mensagem e log', () => {
     const html = renderToStaticMarkup(createElement(PresetChatDialog, { open: true, onClose: () => {} }))
+    expect(html).toContain('class="chat-header"')
+    expect(html).toContain('Agente · Preset')
+    expect(html).toContain('chat-empty-state')
+    expect(html).toContain('chat-help')
+    expect(html).toContain('aria-label="Fechar chat"')
     expect(html).toContain('id="preset-chat-agent"')
     expect(html).toContain('id="preset-chat-input"')
     expect(html).toContain('id="preset-chat-send"')
