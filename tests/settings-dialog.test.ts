@@ -10,7 +10,7 @@ describe('settings dialog', () => {
     for (const label of ['Tema', 'Mostrar grade', 'Tamanho da fonte do terminal',
       'Preset padrão', 'Bus de mensagens', 'Origens permitidas', 'Timeout de resposta',
       'Controle de portal', 'Permitir controle de portais', 'Timeout de ação',
-      'Obsidian', 'Escolher vault…']) {
+      'Obsidian', 'Escolher vault…', 'Nenhum vault selecionado']) {
       expect(html).toContain(label)
     }
     expect(html).toContain('id="settings-page-control"')

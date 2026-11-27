@@ -61,10 +61,17 @@ function MarkdownPreview({ content }: { content: string }) {
   return <div className="note-preview">{blocks}</div>
 }
 
+function vaultError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error)
+  if (/não conectado|não encontrada|not found/i.test(message)) return 'Vault não conectado ou nota não encontrada.'
+  return `Vault não conectado ou indisponível: ${message}`
+}
+
 export function NoteNode({ node }: { node: CanvasNode }) {
   const note = node as NoteNodeType
   const updateNode = useWorkspace((s) => s.updateNode)
   const [editing, setEditing] = useState(false)
+  const [syncError, setSyncError] = useState<string | null>(null)
   const lastSynced = useRef<string | null>(null)
   const ready = useRef(false)
 
@@ -73,12 +80,15 @@ export function NoteNode({ node }: { node: CanvasNode }) {
     let alive = true
     void api.vaultRead(note.vaultPath!).then((content) => {
       lastSynced.current = content
+      if (alive) setSyncError(null)
       if (!alive) return
       const current = useWorkspace.getState().workspace.nodes.find((n) => n.id === note.id)
       if (current && current.type === 'note' && current.content !== content) {
         useWorkspace.getState().updateNode(note.id, { content })
       }
-    }).catch(() => {}).finally(() => { ready.current = true })
+    }).catch((error) => {
+      if (alive) setSyncError(vaultError(error))
+    }).finally(() => { ready.current = true })
     return () => { alive = false }
   }, [note.id, note.vaultPath])
 
@@ -87,7 +97,8 @@ export function NoteNode({ node }: { node: CanvasNode }) {
     const timer = setTimeout(() => {
       void api.vaultWrite(note.vaultPath!, note.content).then(() => {
         lastSynced.current = note.content
-      }).catch(() => {})
+        setSyncError(null)
+      }).catch((error) => setSyncError(vaultError(error)))
     }, 500)
     return () => clearTimeout(timer)
   }, [note.id, note.content, note.vaultPath])
@@ -102,6 +113,17 @@ export function NoteNode({ node }: { node: CanvasNode }) {
 
   return (
     <NodeShell node={node}>
+      {syncError && (
+        <div className="vault-node-alert" role="alert">
+          <span>{syncError}</span>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('demaestro:open-settings'))}
+          >
+            Configurar vault
+          </button>
+        </div>
+      )}
       {editing ? (
         <textarea
           className="note-textarea"

@@ -84,7 +84,7 @@ export class ObsidianVault {
   open(relative?: string): string {
     const root = normalizeVaultPath(this.getRoot())
     const resolved = root ? this.resolveRoot(root) : null
-    if (!resolved) throw new Error('vault do obsidian não conectado')
+    if (!resolved) throw new Error('Nenhum vault selecionado. Use: omaestri obsidian connect "caminho"')
     const params = [`vault=${encodeURIComponent(path.basename(resolved))}`]
     if (relative !== undefined && relative !== null && String(relative).trim()) {
       const safe = this.resolveInside(String(relative))
@@ -99,7 +99,7 @@ export class ObsidianVault {
   private currentRoot(): string {
     const root = normalizeVaultPath(this.getRoot())
     const resolved = root ? this.resolveRoot(root) : null
-    if (!resolved) throw new Error('vault do obsidian não conectado')
+    if (!resolved) throw new Error('Nenhum vault selecionado. Use: omaestri obsidian connect "caminho"')
     return resolved
   }
 

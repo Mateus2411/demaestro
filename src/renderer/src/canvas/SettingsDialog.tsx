@@ -70,6 +70,9 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
 
   if (!open) return null
 
+  const vaultMissing = !settings.obsidianVaultPath || (vaultStatus !== null && !vaultStatus.connected)
+  const vaultIsPlainFolder = vaultStatus?.connected === true && vaultStatus.vault === false
+
   const commitOnBlur = (value: string, min: number, max: number, key: NumberKey) => {
     if (value.trim()) setSettings({ [key]: boundedNumber(value, min, max, settings[key]) })
   }
@@ -206,6 +209,17 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             />
           </div>
         </div>
+
+        {vaultMissing && (
+          <div className="vault-callout" role="alert">
+            <strong>Nenhum vault selecionado.</strong> Escolha uma pasta em Configurações → Obsidian para usar notas Markdown.
+          </div>
+        )}
+        {vaultIsPlainFolder && (
+          <div className="vault-callout vault-callout-info" role="status">
+            Pasta Markdown comum conectada (sem .obsidian). As notas funcionam normalmente.
+          </div>
+        )}
 
         <div className="settings-section">
           <h3 className="settings-section-title">Obsidian</h3>

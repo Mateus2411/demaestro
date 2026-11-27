@@ -473,6 +473,25 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .settings-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
 .settings-row .settings-actions { display: flex; gap: 6px; }
 .settings-row .settings-status { color: var(--text-tertiary); font-size: 11px; }
+.vault-callout {
+  margin: 0 0 14px; padding: 10px 12px; border-radius: 6px;
+  border: 1px solid #e2a7a7; background: #fff1f1; color: #8c2020;
+  font-size: 12px; line-height: 1.45;
+}
+.vault-callout strong { font-weight: 600; }
+.vault-callout-info { border-color: #a9c7ea; background: #f0f6ff; color: #274c77; }
+.vault-node-alert {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-bottom: .5px solid #e2a7a7;
+  background: #fff1f1; color: #8c2020; font-size: 11px;
+}
+.vault-node-alert button {
+  flex: none; border: .5px solid currentColor; border-radius: 4px;
+  background: transparent; color: inherit; padding: 3px 6px; cursor: pointer;
+}
+:root[data-theme="dark"] .vault-callout { background: #382020; color: #ffb4b4; border-color: #7d3b3b; }
+:root[data-theme="dark"] .vault-callout-info { background: #1c2b3d; color: #b4d2ff; border-color: #3d5f86; }
+:root[data-theme="dark"] .vault-node-alert { background: #382020; color: #ffb4b4; border-color: #7d3b3b; }
 
 @keyframes rise-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
