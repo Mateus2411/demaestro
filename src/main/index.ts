@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { join } from 'path'
 import { randomBytes } from 'crypto'
 import { pathToFileURL } from 'url'
@@ -13,6 +13,7 @@ import { MessageBus } from './messageBus'
 import { loadWorkspace, saveWorkspace } from './workspace'
 import { loadSettings, saveSettings } from './settings'
 import { PageController } from './pageController'
+import { ObsidianVault } from './obsidian'
 
 let mainWindow: BrowserWindow | null = null
 let pty: PtyManager
@@ -21,6 +22,10 @@ let token = ''
 let settings: AppSettings = DEFAULT_SETTINGS
 const bus = new MessageBus()
 const pageController = new PageController(() => mainWindow, () => settings)
+const obsidian = new ObsidianVault(
+  () => settings.obsidianVaultPath,
+  (url) => { void shell.openExternal(url) }
+)
 bus.on('message', (message) => sendToRenderer('bus:message', message))
 const pending = new Map<string, (value: any) => void>()
 
@@ -61,6 +66,26 @@ function registerIpc() {
     pageController.attach(String(portalId), Number(webContentsId))
   )
   ipcMain.handle('page:detach', (_event, portalId: unknown) => pageController.detach(String(portalId)))
+
+  ipcMain.handle('vault:pick', async () => {
+    const result = await dialog.showOpenDialog({
+      title: 'Escolher vault Obsidian',
+      properties: ['openDirectory']
+    })
+    if (result.canceled || !result.filePaths.length) return null
+    return result.filePaths[0]
+  })
+  ipcMain.handle('vault:status', () => obsidian.status())
+  ipcMain.handle('vault:list', () => obsidian.list())
+  ipcMain.handle('vault:read', (_event, relative: unknown) => obsidian.read(String(relative ?? '')))
+  ipcMain.handle('vault:write', (_event, relative: unknown, content: unknown) => {
+    obsidian.write(String(relative ?? ''), String(content ?? ''))
+  })
+  ipcMain.handle('vault:search', (_event, query: unknown) => obsidian.search(String(query ?? '')))
+  ipcMain.handle('vault:open', (_event, relative?: unknown) =>
+    obsidian.open(relative === undefined || relative === null ? undefined : String(relative))
+  )
+
   ipcMain.handle('bus:subscribe', (_event, input: { origin?: unknown; channel?: unknown }) => {
     if (!settings.busEnabled) return false
     const channel = typeof input?.channel === 'string' ? input.channel.trim() : ''
@@ -151,7 +176,7 @@ app.whenReady().then(async () => {
   pty.on('status', (e: { id: string; status: TerminalStatus }) => sendToRenderer('pty:status', e))
 
   registerIpc()
-  const bridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings, pageController)
+  const bridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings, pageController, obsidian)
   server = await startServer(token, (req: CliRequest) => bridge.handle(req))
   createWindow()
 

@@ -1,5 +1,19 @@
 import type { AppSettings, BusMessage, BusPublishInput, CliResponse, PresetId, TerminalStatus, Workspace } from '@shared/types'
 
+export interface VaultNote {
+  path: string
+  title: string
+  preview: string
+  modified: number
+}
+
+export interface VaultStatus {
+  connected: boolean
+  path: string
+  vault: boolean
+  noteCount: number
+}
+
 interface Bridge {
   loadWorkspace(): Promise<Workspace>
   saveWorkspace(ws: Workspace): Promise<void>
@@ -19,6 +33,13 @@ interface Bridge {
   onBusMessage(cb: (m: BusMessage) => void): () => void
   pageAttach(portalId: string, webContentsId: number): Promise<boolean>
   pageDetach(portalId: string): Promise<void>
+  vaultPick(): Promise<string | null>
+  vaultStatus(): Promise<VaultStatus>
+  vaultList(): Promise<VaultNote[]>
+  vaultRead(relative: string): Promise<string>
+  vaultWrite(relative: string, content: string): Promise<void>
+  vaultSearch(query: string): Promise<VaultNote[]>
+  vaultOpen(relative?: string): Promise<string>
 }
 
 const bridge = (window as unknown as { demaestro: Bridge }).demaestro
@@ -41,5 +62,12 @@ export const api: Bridge = {
   busSubscribe: (input) => bridge.busSubscribe(input),
   onBusMessage: (cb) => bridge.onBusMessage(cb),
   pageAttach: (portalId, webContentsId) => bridge.pageAttach(portalId, webContentsId),
-  pageDetach: (portalId) => bridge.pageDetach(portalId)
+  pageDetach: (portalId) => bridge.pageDetach(portalId),
+  vaultPick: () => bridge.vaultPick(),
+  vaultStatus: () => bridge.vaultStatus(),
+  vaultList: () => bridge.vaultList(),
+  vaultRead: (relative) => bridge.vaultRead(relative),
+  vaultWrite: (relative, content) => bridge.vaultWrite(relative, content),
+  vaultSearch: (query) => bridge.vaultSearch(query),
+  vaultOpen: (relative) => bridge.vaultOpen(relative)
 }

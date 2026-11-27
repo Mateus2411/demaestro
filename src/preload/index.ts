@@ -26,7 +26,14 @@ const bridge = {
   busSubscribe: (input: unknown) => ipcRenderer.invoke('bus:subscribe', input),
   onBusMessage: (cb: AnyFn) => listener('bus:message', cb),
   pageAttach: (portalId: string, webContentsId: number) => ipcRenderer.invoke('page:attach', portalId, webContentsId),
-  pageDetach: (portalId: string) => ipcRenderer.invoke('page:detach', portalId)
+  pageDetach: (portalId: string) => ipcRenderer.invoke('page:detach', portalId),
+  vaultPick: () => ipcRenderer.invoke('vault:pick'),
+  vaultStatus: () => ipcRenderer.invoke('vault:status'),
+  vaultList: () => ipcRenderer.invoke('vault:list'),
+  vaultRead: (relative: string) => ipcRenderer.invoke('vault:read', relative),
+  vaultWrite: (relative: string, content: string) => ipcRenderer.invoke('vault:write', relative, content),
+  vaultSearch: (query: string) => ipcRenderer.invoke('vault:search', query),
+  vaultOpen: (relative?: string) => ipcRenderer.invoke('vault:open', relative)
 }
 
 contextBridge.exposeInMainWorld('demaestro', bridge)

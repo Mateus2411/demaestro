@@ -18,6 +18,7 @@ import { createCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
 import { handleNode } from './cliHandlers/nodes'
 import { handlePortal } from './cliHandlers/portals'
+import { handleVault } from './cliHandlers/vault'
 import type { StoreState } from './store'
 
 function summarize(store: StoreState) {
@@ -107,6 +108,11 @@ export default function App() {
           data = await handleNode(payload.action, payload.payload, {
             store,
             sourceTerminalId: String(payload.terminalId ?? '')
+          })
+        } else if (action === 'vault') {
+          data = await handleVault(payload.action, payload.payload, {
+            store,
+            setSettings: (patch) => useSettings.getState().setSettings(patch)
           })
         } else throw new Error('unknown renderer action: ' + action)
         api.sendCliResponse({ requestId, ok: true, data })
