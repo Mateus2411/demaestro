@@ -37,6 +37,8 @@ export interface AppSettings {
   cloudUrl: string
   cloudEmail: string
   cloudToken: string
+  updateUrl: string
+  autoCheckEnabled: boolean
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -53,7 +55,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   startupWorkspaceId: '',
   cloudUrl: '',
   cloudEmail: '',
-  cloudToken: ''
+  cloudToken: '',
+  updateUrl: '',
+  autoCheckEnabled: true
 }
 
 export interface Frame {

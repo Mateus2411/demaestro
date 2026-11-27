@@ -47,6 +47,10 @@ export function normalizeSettings(raw: unknown): AppSettings {
     startupWorkspaceId: typeof value.startupWorkspaceId === 'string' ? value.startupWorkspaceId.trim() : '',
     cloudUrl: typeof value.cloudUrl === 'string' ? value.cloudUrl.trim() : '',
     cloudEmail: typeof value.cloudEmail === 'string' ? value.cloudEmail.trim() : '',
-    cloudToken: typeof value.cloudToken === 'string' ? value.cloudToken.trim() : ''
+    cloudToken: typeof value.cloudToken === 'string' ? value.cloudToken.trim() : '',
+    updateUrl: typeof value.updateUrl === 'string' ? value.updateUrl.trim() : '',
+    autoCheckEnabled: typeof value.autoCheckEnabled === 'boolean'
+      ? value.autoCheckEnabled
+      : DEFAULT_SETTINGS.autoCheckEnabled
   }
 }

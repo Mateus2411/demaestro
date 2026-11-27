@@ -8,7 +8,8 @@ describe('settings', () => {
       theme: 'light', showGrid: true, terminalFontSize: 13, defaultPreset: 'shell',
       busEnabled: true, allowedOrigins: ['*'], busReplyTimeout: 10000,
       pageControlEnabled: true, pageActionTimeout: 5000, obsidianVaultPath: '', startupWorkspaceId: '',
-      cloudUrl: '', cloudEmail: '', cloudToken: ''
+      cloudUrl: '', cloudEmail: '', cloudToken: '',
+      updateUrl: '', autoCheckEnabled: true
     })
   })
 
