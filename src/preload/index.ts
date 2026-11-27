@@ -27,6 +27,7 @@ const bridge = {
   onBusMessage: (cb: AnyFn) => listener('bus:message', cb),
   pageAttach: (portalId: string, webContentsId: number) => ipcRenderer.invoke('page:attach', portalId, webContentsId),
   pageDetach: (portalId: string) => ipcRenderer.invoke('page:detach', portalId),
+  ask: (target: string, prompt: string, wait?: number) => ipcRenderer.invoke('app:ask', target, prompt, wait),
   vaultPick: () => ipcRenderer.invoke('vault:pick'),
   vaultStatus: () => ipcRenderer.invoke('vault:status'),
   vaultList: () => ipcRenderer.invoke('vault:list'),

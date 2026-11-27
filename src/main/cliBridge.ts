@@ -417,6 +417,32 @@ export class CliBridge {
     }
   }
 
+  async askFromApp(target: string, prompt: string, wait = 900): Promise<string> {
+    const name = String(target ?? '').trim()
+    const text = String(prompt ?? '')
+    if (!name) throw new Error('destinatário ausente')
+    if (!text.trim()) throw new Error('mensagem ausente')
+
+    const renderer = await this.askRenderer('list', {})
+    const agents: AgentSummary[] = Array.isArray(renderer?.agents) ? renderer.agents : []
+    const resolved = this.resolveAgent(agents, name)
+    if (!resolved.item) throw new Error(String(resolved.error ?? 'agente não encontrado'))
+
+    const id = resolved.item.id
+    const mark = this.pty.mark(id)
+    this.pty.write(id, text + '\r')
+    await this.pty.waitForIdle(id, Number.isFinite(wait) && wait > 0 ? wait : 900)
+    let out = stripAnsi(this.pty.since(id, mark) || '')
+    if (out.startsWith(text)) out = out.slice(text.length)
+    else {
+      const echoed = out.indexOf(text)
+      if (echoed >= 0 && echoed < 40) out = out.slice(echoed + text.length)
+    }
+    out = out.replace(/^[\r\n]+/, '').trim()
+    if (!out) throw new Error('terminal ocupado ou sem resposta')
+    return out
+  }
+
   private arg(req: CliRequest, key: string): unknown {
     return req.args ? req.args[key] : undefined
   }

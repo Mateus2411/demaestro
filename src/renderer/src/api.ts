@@ -33,6 +33,7 @@ interface Bridge {
   onBusMessage(cb: (m: BusMessage) => void): () => void
   pageAttach(portalId: string, webContentsId: number): Promise<boolean>
   pageDetach(portalId: string): Promise<void>
+  ask(target: string, prompt: string, wait?: number): Promise<string>
   vaultPick(): Promise<string | null>
   vaultStatus(): Promise<VaultStatus>
   vaultList(): Promise<VaultNote[]>
@@ -66,6 +67,7 @@ export const api: Bridge = {
   onBusMessage: (cb) => bridge.onBusMessage(cb),
   pageAttach: (portalId, webContentsId) => bridge.pageAttach(portalId, webContentsId),
   pageDetach: (portalId) => bridge.pageDetach(portalId),
+  ask: (target, prompt, wait) => bridge.ask(target, prompt, wait),
   vaultPick: () => bridge.vaultPick(),
   vaultStatus: () => bridge.vaultStatus(),
   vaultList: () => bridge.vaultList(),

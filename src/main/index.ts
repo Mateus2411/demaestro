@@ -18,6 +18,7 @@ import { ObsidianVault } from './obsidian'
 let mainWindow: BrowserWindow | null = null
 let pty: PtyManager
 let server: { port: number; close(): void } | null = null
+let bridge: CliBridge | null = null
 let token = ''
 let settings: AppSettings = DEFAULT_SETTINGS
 const bus = new MessageBus()
@@ -66,6 +67,15 @@ function registerIpc() {
     pageController.attach(String(portalId), Number(webContentsId))
   )
   ipcMain.handle('page:detach', (_event, portalId: unknown) => pageController.detach(String(portalId)))
+
+  ipcMain.handle('app:ask', async (_event, target: unknown, prompt: unknown, wait: unknown) => {
+    if (typeof target !== 'string' || !target.trim()) throw new Error('destinatário ausente')
+    if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('mensagem ausente')
+    if (!bridge) throw new Error('ponte de agentes indisponível')
+    const requested = Number(wait)
+    const timeout = Number.isFinite(requested) && requested > 0 ? Math.min(requested, 60000) : 900
+    return bridge.askFromApp(target, prompt, timeout)
+  })
 
   ipcMain.handle('vault:pick', async () => {
     const result = await dialog.showOpenDialog({
@@ -176,8 +186,9 @@ app.whenReady().then(async () => {
   pty.on('status', (e: { id: string; status: TerminalStatus }) => sendToRenderer('pty:status', e))
 
   registerIpc()
-  const bridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings, pageController, obsidian)
-  server = await startServer(token, (req: CliRequest) => bridge.handle(req))
+  const cliBridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings, pageController, obsidian)
+  bridge = cliBridge
+  server = await startServer(token, (req: CliRequest) => cliBridge.handle(req))
   createWindow()
 
   app.on('activate', () => {
