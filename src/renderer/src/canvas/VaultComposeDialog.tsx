@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   buildVaultTree,
   isSafeVaultPath,
-  titleFromVaultPath,
-  vaultNotePath
+  noteDestinationPath,
+  titleFromVaultPath
 } from '@shared/obsidian'
 import type { VaultTreeNode } from '@shared/obsidian'
 import type { NoteNode as NoteNodeType } from '@shared/types'
@@ -107,6 +107,7 @@ export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialog
   const [notes, setNotes] = useState<VaultNote[]>([])
   const [folder, setFolder] = useState('')
   const [title, setTitle] = useState('')
+  const [sourcePath, setSourcePath] = useState('')
   const [content, setContent] = useState('')
   const [agent, setAgent] = useState('')
   const [chat, setChat] = useState<ChatMessage[]>([])
@@ -132,20 +133,35 @@ export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialog
       if (alive) setNotes([])
     })
 
-    if (nodeId) {
-      const current = nodes.find((node) => node.id === nodeId) as NoteNodeType | undefined
-      if (current) {
-        const relative = current.vaultPath && isSafeVaultPath(current.vaultPath) ? current.vaultPath : ''
-        setTitle(current.title)
-        setContent(current.content ?? '')
-        setFolder(folderOf(relative))
-        if (relative) {
-          void api.vaultRead(relative).then((file) => {
-            if (alive) setContent(file)
-          }).catch(() => {
-            if (alive) setContent(current.content ?? '')
-          })
-        }
+    if (!nodeId) {
+      setTitle('')
+      setContent('')
+      setFolder('')
+      setSourcePath('')
+      setChat([])
+      setPrompt('')
+      setResponse('')
+      setError('')
+      return () => { alive = false }
+    }
+
+    const current = nodes.find((node) => node.id === nodeId) as NoteNodeType | undefined
+    if (current) {
+      const relative = current.vaultPath && isSafeVaultPath(current.vaultPath) ? current.vaultPath : ''
+      setTitle(current.title)
+      setContent(current.content ?? '')
+      setFolder(folderOf(relative))
+      setSourcePath(relative)
+      setChat([])
+      setPrompt('')
+      setResponse('')
+      setError('')
+      if (relative) {
+        void api.vaultRead(relative).then((file) => {
+          if (alive) setContent(file)
+        }).catch(() => {
+          if (alive) setContent(current.content ?? '')
+        })
       }
     }
     return () => { alive = false }
@@ -163,19 +179,20 @@ export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialog
   if (!open) return null
 
   const connected = status?.connected === true
-  const file = vaultNotePath(title)
-  const relative = folder ? `${folder}/${file}` : file
+  const relative = noteDestinationPath(title, folder, sourcePath)
   const destination = `${status?.path ? `${status.path}/` : ''}${relative}`
   const openSettings = () => window.dispatchEvent(new CustomEvent('demaestro:open-settings'))
 
   const chooseFolder = (path: string) => {
     setFolder(path)
+    setSourcePath('')
     setError('')
   }
 
   const chooseNote = (note: { path: string; title: string }) => {
     setFolder(folderOf(note.path))
     setTitle(note.title)
+    setSourcePath(note.path)
     setError('')
     void api.vaultRead(note.path).then((value) => {
       setContent(value)

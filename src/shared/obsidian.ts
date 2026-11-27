@@ -41,6 +41,20 @@ export function titleFromVaultPath(relative: string): string {
   return file.replace(/\.md$/i, '').replace(/[-_]+/g, ' ').trim() || 'Nota'
 }
 
+/**
+ * Resolves where a note should be written. A loaded note keeps its exact
+ * filename while its title is unchanged; a new note or a changed title uses
+ * the safe Markdown filename derived from the title.
+ */
+export function noteDestinationPath(title: string, folder: string, sourcePath = ''): string {
+  const source = typeof sourcePath === 'string' ? sourcePath.trim() : ''
+  if (isSafeVaultPath(source) && titleFromVaultPath(source) === String(title ?? '').trim()) {
+    return source
+  }
+  const file = vaultNotePath(title)
+  return folder ? `${folder}/${file}` : file
+}
+
 export interface VaultTreeNode {
   path: string
   name: string

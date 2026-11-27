@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildVaultTree } from '../src/shared/obsidian'
+import { buildVaultTree, noteDestinationPath } from '../src/shared/obsidian'
 
 describe('vault folder tree', () => {
   it('agrupa pastas e notas e recusa caminhos inseguros', () => {
@@ -23,5 +23,21 @@ describe('vault folder tree', () => {
     const tree = buildVaultTree(['B/z.md', 'A/b.md', 'A/a.md'])
     expect(tree.folders.map((f) => f.name)).toEqual(['A', 'B'])
     expect(tree.folders[0].notes.map((n) => n.title)).toEqual(['a', 'b'])
+  })
+})
+
+describe('destino da nota', () => {
+  it('preserva o arquivo original quando o título não muda', () => {
+    expect(noteDestinationPath('2026 11 26', 'Arquivos', 'Arquivos/2026_11_26.md'))
+      .toBe('Arquivos/2026_11_26.md')
+    expect(noteDestinationPath('Alpha', 'Projetos', 'Projetos/Alpha.md'))
+      .toBe('Projetos/Alpha.md')
+  })
+
+  it('usa o título quando a nota é nova ou muda de destino', () => {
+    expect(noteDestinationPath('Novo titulo', '', '')).toBe('Novo-titulo.md')
+    expect(noteDestinationPath('Alpha', 'Outra', '')).toBe('Outra/Alpha.md')
+    expect(noteDestinationPath('Novo titulo', 'Arquivos', 'Arquivos/2026_11_26.md'))
+      .toBe('Arquivos/Novo-titulo.md')
   })
 })
