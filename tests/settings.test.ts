@@ -7,7 +7,7 @@ describe('settings', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       theme: 'light', showGrid: true, terminalFontSize: 13, defaultPreset: 'shell',
       busEnabled: true, allowedOrigins: ['*'], busReplyTimeout: 10000,
-      pageControlEnabled: true, pageActionTimeout: 5000, obsidianVaultPath: ''
+      pageControlEnabled: true, pageActionTimeout: 5000, obsidianVaultPath: '', startupWorkspaceId: ''
     })
   })
 

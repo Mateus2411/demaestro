@@ -43,6 +43,7 @@ export function normalizeSettings(raw: unknown): AppSettings {
       ? value.pageControlEnabled
       : DEFAULT_SETTINGS.pageControlEnabled,
     pageActionTimeout: boundedNumber(value.pageActionTimeout, 500, 30000, DEFAULT_SETTINGS.pageActionTimeout),
-    obsidianVaultPath: normalizeVaultPath(value.obsidianVaultPath)
+    obsidianVaultPath: normalizeVaultPath(value.obsidianVaultPath),
+    startupWorkspaceId: typeof value.startupWorkspaceId === 'string' ? value.startupWorkspaceId.trim() : ''
   }
 }
