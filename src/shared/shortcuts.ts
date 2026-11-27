@@ -7,6 +7,15 @@ export function isRenameShortcut(event: { key?: string }): boolean {
   return event.key === 'F2'
 }
 
+/** Ctrl+K / Cmd+K opens the command palette (caller guards text fields). */
+export function isCommandPaletteShortcut(event: {
+  ctrlKey?: boolean
+  metaKey?: boolean
+  key?: string
+}): boolean {
+  return Boolean((event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'k')
+}
+
 const TEXT_ENTRY_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'WEBVIEW'])
 
 /** Space is the canvas pan modifier, except while typing or inside a web page. */

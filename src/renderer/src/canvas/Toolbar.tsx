@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useWorkspace } from '../store'
 import NewTerminalDialog from './NewTerminalDialog'
 import { Icon } from './Icons'
-import { createCanvasNode } from './createNode'
+import { addCanvasNode } from './createNode'
 import type { CreateNodeOptions } from './createNode'
 import type { CanvasNode, PresetId } from '@shared/types'
 
@@ -22,10 +22,7 @@ export function Toolbar() {
   const [dialogOpen, setDialogOpen] = useState(false)
 
   function createNode(type: CanvasNode['type'], opts: CreateNodeOptions = {}) {
-    const store = useWorkspace.getState()
-    const node = createCanvasNode(type, store.workspace.nodes, store.workspace.viewport, opts)
-    store.addNode(node)
-    store.select(node.id)
+    addCanvasNode(type, opts)
   }
 
   function toggleConnect() {

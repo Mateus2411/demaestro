@@ -14,11 +14,12 @@ import { QuickActions } from './canvas/QuickActions'
 import { VaultComposeDialog } from './canvas/VaultComposeDialog'
 import { PresetChatDialog } from './canvas/PresetChatDialog'
 import { ConnectedLayersPanel } from './canvas/LayersPanel'
+import { CommandPalette } from './canvas/CommandPalette'
 import { portals } from './canvas/portalRegistry'
 import { originAllowed } from '@shared/origins'
-import { isRenameShortcut, isSettingsShortcut } from '@shared/shortcuts'
+import { isCommandPaletteShortcut, isRenameShortcut, isSettingsShortcut } from '@shared/shortcuts'
 import { NODE_NAME_SUGGESTIONS } from '@shared/nodeNames'
-import { createCanvasNode } from './canvas/createNode'
+import { addCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
 import { handleNode } from './cliHandlers/nodes'
 import { handlePortal } from './cliHandlers/portals'
@@ -45,6 +46,7 @@ export default function App() {
   const [composeOpen, setComposeOpen] = useState(false)
   const [presetChatOpen, setPresetChatOpen] = useState(false)
   const [layersOpen, setLayersOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -57,13 +59,22 @@ export default function App() {
     const openCompose = () => setComposeOpen(true)
     const openPresetChat = () => setPresetChatOpen(true)
     const toggleLayers = () => setLayersOpen((open) => !open)
+    const toggleMinimap = () => setMinimapOpen((open) => !open)
+    const createTerminal = () => { addCanvasNode('terminal') }
+    const createNote = () => { addCanvasNode('note') }
     window.addEventListener('demaestro:open-vault-compose', openCompose)
     window.addEventListener('demaestro:open-preset-chat', openPresetChat)
     window.addEventListener('demaestro:toggle-layers', toggleLayers)
+    window.addEventListener('demaestro:toggle-minimap', toggleMinimap)
+    window.addEventListener('demaestro:create-terminal', createTerminal)
+    window.addEventListener('demaestro:create-note', createNote)
     return () => {
       window.removeEventListener('demaestro:open-vault-compose', openCompose)
       window.removeEventListener('demaestro:open-preset-chat', openPresetChat)
       window.removeEventListener('demaestro:toggle-layers', toggleLayers)
+      window.removeEventListener('demaestro:toggle-minimap', toggleMinimap)
+      window.removeEventListener('demaestro:create-terminal', createTerminal)
+      window.removeEventListener('demaestro:create-note', createNote)
     }
   }, [])
 
@@ -151,6 +162,11 @@ export default function App() {
       }
       const target = event.target as HTMLElement | null
       if (target && (['INPUT', 'TEXTAREA', 'SELECT', 'WEBVIEW'].includes(target.tagName) || target.isContentEditable)) return
+      if (isCommandPaletteShortcut(event)) {
+        event.preventDefault()
+        setPaletteOpen((open) => !open)
+        return
+      }
       if (isRenameShortcut(event)) {
         if (!store.selectedId) return
         event.preventDefault()
@@ -167,9 +183,7 @@ export default function App() {
         store.setViewport({ x: 0, y: 0, zoom: 1 })
       } else if (event.ctrlKey && event.key.toLowerCase() === 'n') {
         event.preventDefault()
-        const node = createCanvasNode('terminal', store.workspace.nodes, store.workspace.viewport)
-        store.addNode(node)
-        store.select(node.id)
+        addCanvasNode('terminal')
       }
     }
     const flush = () => {
@@ -225,6 +239,7 @@ export default function App() {
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <VaultComposeDialog open={composeOpen} onClose={() => setComposeOpen(false)} />
       <PresetChatDialog open={presetChatOpen} onClose={() => setPresetChatOpen(false)} />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <datalist id="demaestro-node-names">
         {NODE_NAME_SUGGESTIONS.map((name) => <option key={name} value={name} />)}
       </datalist>

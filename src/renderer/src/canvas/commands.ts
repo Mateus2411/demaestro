@@ -1,0 +1,23 @@
+export interface Command {
+  id: string
+  label: string
+  hint: string
+  event: string
+}
+
+export const COMMANDS: Command[] = [
+  { id: 'new-terminal', label: 'Novo terminal', hint: 'Criar terminal no centro do canvas (Ctrl+N)', event: 'demaestro:create-terminal' },
+  { id: 'new-note', label: 'Nova nota', hint: 'Criar nota no canvas', event: 'demaestro:create-note' },
+  { id: 'vault-compose', label: 'Nota no vault', hint: 'Criar nota Markdown no vault conectado', event: 'demaestro:open-vault-compose' },
+  { id: 'preset-chat', label: 'Chat de preset', hint: 'Montar um preset com ajuda de um agente', event: 'demaestro:open-preset-chat' },
+  { id: 'layers', label: 'Camadas', hint: 'Mostrar ou ocultar camadas', event: 'demaestro:toggle-layers' },
+  { id: 'minimap', label: 'Minimapa', hint: 'Mostrar ou ocultar minimapa', event: 'demaestro:toggle-minimap' },
+  { id: 'settings', label: 'Configurações', hint: 'Abrir configurações', event: 'demaestro:open-settings' }
+]
+
+export function filterCommands(query: string): Command[] {
+  const needle = query.trim().toLowerCase()
+  if (!needle) return COMMANDS
+  return COMMANDS.filter((command) =>
+    `${command.label} ${command.hint}`.toLowerCase().includes(needle))
+}

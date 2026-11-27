@@ -9,6 +9,7 @@ import {
 import type { CanvasNode, NodeType, PresetId, Viewport } from '@shared/types'
 import { cryptoRandomId } from '@shared/workspace'
 import { worldFromScreen } from './geometry'
+import { useWorkspace } from '../store'
 
 export interface Point {
   x: number
@@ -79,6 +80,15 @@ export function createCanvasNode(
     id, type, title, frame, z,
     url: opts.url ?? 'https://example.com'
   }
+}
+
+/** Creates a centered node and selects it, using the live workspace state. */
+export function addCanvasNode(type: NodeType, opts: CreateNodeOptions = {}): CanvasNode {
+  const store = useWorkspace.getState()
+  const node = createCanvasNode(type, store.workspace.nodes, store.workspace.viewport, opts)
+  store.addNode(node)
+  store.select(node.id)
+  return node
 }
 
 export function duplicateNode(node: CanvasNode, nodes: CanvasNode[]): CanvasNode {
