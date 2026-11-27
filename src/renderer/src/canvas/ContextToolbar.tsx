@@ -1,7 +1,8 @@
 import { useWorkspace } from '../store'
 import { Icon } from './Icons'
 import { duplicateNode } from './createNode'
-import type { NodeType } from '@shared/types'
+import { api } from '../api'
+import type { NodeType, NoteNode as NoteNodeType } from '@shared/types'
 
 function iconFor(type: NodeType): 'terminal' | 'note' | 'portal' {
   return type === 'terminal' ? 'terminal' : type === 'note' ? 'note' : 'portal'
@@ -13,6 +14,7 @@ export function ContextToolbar() {
   const connectFrom = useWorkspace((s) => s.connectFrom)
   const node = nodes.find((n) => n.id === selectedId)
   if (!node) return null
+  const vaultPath = node.type === 'note' ? (node as NoteNodeType).vaultPath : null
 
   return (
     <div className="context-toolbar" role="toolbar" aria-label={`Ações para ${node.title}`}>
@@ -27,6 +29,32 @@ export function ContextToolbar() {
       >
         <Icon name="text" size={14} />
       </button>
+      {vaultPath && (
+        <>
+          <button
+            type="button"
+            className="context-action"
+            title="Abrir no Obsidian"
+            aria-label="Abrir no Obsidian"
+            onClick={() => { void api.vaultOpen(vaultPath).catch(() => {}) }}
+          >
+            <Icon name="folder" size={14} />
+          </button>
+          <button
+            type="button"
+            className="context-action"
+            title="Sincronizar nota"
+            aria-label="Sincronizar nota"
+            onClick={() => {
+              void api.vaultRead(vaultPath).then((content) => {
+                useWorkspace.getState().updateNode(node.id, { content })
+              }).catch(() => {})
+            }}
+          >
+            <Icon name="reload" size={14} />
+          </button>
+        </>
+      )}
       <button
         type="button"
         className={`context-action${connectFrom === node.id ? ' active' : ''}`}

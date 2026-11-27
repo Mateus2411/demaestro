@@ -3,6 +3,8 @@ import { PRESETS, PRESET_IDS } from '@shared/types'
 import type { PresetId, ThemeMode } from '@shared/types'
 import { useSettings } from '../settings'
 import { boundedNumber } from '@shared/settings'
+import { api } from '../api'
+import type { VaultStatus } from '../api'
 
 interface SettingsDialogProps {
   open: boolean
@@ -19,6 +21,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [fontSize, setFontSize] = useState(String(settings.terminalFontSize))
   const [timeout, setTimeoutValue] = useState(String(settings.busReplyTimeout))
   const [pageTimeout, setPageTimeout] = useState(String(settings.pageActionTimeout))
+  const [vaultStatus, setVaultStatus] = useState<VaultStatus | null>(null)
   const themeRef = useRef<HTMLSelectElement | null>(null)
 
   type NumberKey = 'terminalFontSize' | 'busReplyTimeout' | 'pageActionTimeout'
@@ -54,10 +57,27 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     setPageTimeout(String(settings.pageActionTimeout))
   }, [settings.terminalFontSize, settings.busReplyTimeout, settings.pageActionTimeout])
 
+  useEffect(() => {
+    if (!open) return
+    let alive = true
+    void api.vaultStatus().then((status) => {
+      if (alive) setVaultStatus(status)
+    }).catch(() => {
+      if (alive) setVaultStatus(null)
+    })
+    return () => { alive = false }
+  }, [open])
+
   if (!open) return null
 
   const commitOnBlur = (value: string, min: number, max: number, key: NumberKey) => {
     if (value.trim()) setSettings({ [key]: boundedNumber(value, min, max, settings[key]) })
+  }
+
+  const pickVault = () => {
+    void api.vaultPick().then((path) => {
+      if (path) setSettings({ obsidianVaultPath: path })
+    }).catch(() => {})
   }
 
   return (
@@ -184,6 +204,34 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               onChange={(event) => setPageTimeout(event.target.value)}
               onBlur={(event) => commitOnBlur(event.target.value, 500, 30000, 'pageActionTimeout')}
             />
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <h3 className="settings-section-title">Obsidian</h3>
+          <div className="settings-row">
+            <label htmlFor="settings-vault-path">Pasta do vault</label>
+            <input
+              id="settings-vault-path"
+              className="dialog-input"
+              value={settings.obsidianVaultPath}
+              placeholder="Nenhum vault conectado"
+              readOnly
+            />
+          </div>
+          <div className="settings-row">
+            <span>Notas Markdown do vault</span>
+            <span className="settings-actions">
+              <button type="button" className="btn-secondary" onClick={pickVault}>Escolher vault…</button>
+              <button type="button" className="btn-secondary" onClick={() => { void api.vaultOpen().catch(() => {}) }}>Abrir vault</button>
+            </span>
+          </div>
+          <div className="settings-row">
+            <span className="settings-status">
+              {vaultStatus?.connected
+                ? `Conectado: ${vaultStatus.path} · ${vaultStatus.noteCount} notas${vaultStatus.vault ? ' · vault Obsidian' : ''}`
+                : 'Nenhum vault conectado'}
+            </span>
           </div>
         </div>
 

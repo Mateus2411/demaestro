@@ -91,6 +91,27 @@ omaestri page press "Docs" "#busca" Enter
 
 As ações são pré-definidas — o terminal nunca envia código JavaScript arbitrário. A origem atual do webview é validada a cada comando contra `allowedOrigins` (com allowlist explícita, inclua `null` para páginas `file://`). `Ctrl+,` controla `Permitir controle de portais` e `Timeout de ação` (500–30000 ms, padrão 5 s). O timeout encerra a espera do CLI, mas não interrompe uma ação já enviada à página. A v1 enxerga apenas o frame principal; iframes não são percorridos.
 
+## Notas Obsidian
+
+O Demaestro pode usar um vault Obsidian como fonte de notas Markdown reais — sem plugin, sem MCP e sem nuvem: o vault é um diretório `.md` no disco.
+
+Em Configurações (`Ctrl+,`), seção **Obsidian**, use **Escolher vault…** para apontar a pasta. O caminho é salvo em `obsidianVaultPath` no `settings.json`; **Abrir vault** abre o app Obsidian via `obsidian://` quando ele está instalado.
+
+```powershell
+omaestri obsidian status
+omaestri obsidian connect "C:\Notas"
+omaestri obsidian list
+omaestri obsidian read "Projetos/Nota.md"
+omaestri obsidian search "palavra"
+omaestri obsidian create "Relatório" --content "texto"
+omaestri obsidian write "Projetos/Relatório.md" --append "linha"
+omaestri obsidian open "Projetos/Nota.md"
+omaestri obsidian import
+omaestri obsidian disconnect
+```
+
+`create` e `import` também criam notas no canvas com `vaultPath`; `write` atualiza a nota vinculada. Notas vinculadas carregam o `.md` ao abrir e gravam edições no arquivo após 500 ms de inatividade. **Sincronizar nota** na barra de contexto traz a versão do disco e **Abrir no Obsidian** abre o arquivo no app. Caminhos são sempre relativos ao vault: `..`, absolutos, UNC e `.obsidian/` são recusados. Uma pasta comum de Markdown também funciona; o diretório `.obsidian/` só é necessário para o app reconhecer o vault.
+
 ## Atalhos do canvas
 
 - Scroll: pan; Ctrl/Win + scroll: zoom no cursor

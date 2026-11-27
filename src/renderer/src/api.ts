@@ -42,7 +42,10 @@ interface Bridge {
   vaultOpen(relative?: string): Promise<string>
 }
 
-const bridge = (window as unknown as { demaestro: Bridge }).demaestro
+const globalBridge = typeof window === 'undefined'
+  ? undefined
+  : (window as unknown as { demaestro: Bridge }).demaestro
+const bridge = globalBridge as Bridge
 
 export const api: Bridge = {
   loadWorkspace: () => bridge.loadWorkspace(),
