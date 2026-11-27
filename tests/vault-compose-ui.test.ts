@@ -14,6 +14,11 @@ describe('composer de nota no vault', () => {
   it('oferece árvore de pastas, título, conteúdo e chat com IA', () => {
     const html = renderToStaticMarkup(createElement(VaultComposeDialog, { open: true, onClose: () => {} }))
     expect(html).toContain('aria-label="Editor de nota no vault"')
+    expect(html).toContain('class="dialog-mark"')
+    expect(html).toContain('Vault · Obsidian')
+    expect(html).toContain('class="dialog-path"')
+    expect(html).toContain('note-column-count')
+    expect(html).toContain('vault-chat-empty')
     expect(html).toContain('id="vault-compose-folder"')
     expect(html).toContain('aria-label="Pastas do vault"')
     expect(html).toContain('id="vault-note-path"')

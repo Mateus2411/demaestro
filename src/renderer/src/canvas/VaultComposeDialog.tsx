@@ -215,11 +215,15 @@ export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialog
         aria-label="Editor de nota no vault"
       >
         <header className="note-workspace-header">
-          <div>
-            <h2 className="dialog-title">{nodeId ? 'Editar nota no vault' : 'Nova nota no vault'}</h2>
-            <p className="note-workspace-path">
-              Destino: <code id="vault-note-path">{destination}</code>
-            </p>
+          <div className="dialog-heading">
+            <span className="dialog-mark"><Icon name="note" size={15} /></span>
+            <div>
+              <p className="dialog-eyebrow">Vault · Obsidian</p>
+              <h2 className="dialog-title">{nodeId ? 'Editar nota no vault' : 'Nova nota no vault'}</h2>
+              <p className="dialog-path">
+                <Icon name="folder" size={12} /> Destino: <code id="vault-note-path">{destination}</code>
+              </p>
+            </div>
           </div>
           <button type="button" className="dialog-close" aria-label="Fechar editor" onClick={onClose}>
             <Icon name="close" size={14} />
@@ -235,7 +239,10 @@ export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialog
 
         <div className="note-workspace-body">
           <aside className="note-workspace-tree" aria-label="Pastas do vault">
-            <div className="note-column-title"><Icon name="folder" size={13} /> Pastas do vault</div>
+            <div className="note-column-title">
+              <Icon name="folder" size={13} /> Pastas do vault
+              <span className="note-column-count">{notes.length}</span>
+            </div>
             <div id="vault-compose-folder" className="vault-tree">
               <VaultTree
                 node={tree}
@@ -258,7 +265,10 @@ export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialog
               placeholder="Minha nota"
               onChange={(event) => setTitle(event.target.value)}
             />
-            <label className="note-field-label" htmlFor="vault-compose-content">Conteúdo</label>
+            <div className="note-field-head">
+              <label className="note-field-label" htmlFor="vault-compose-content">Conteúdo</label>
+              <span className="note-column-count">{content.length} caracteres</span>
+            </div>
             <textarea
               id="vault-compose-content"
               className="dialog-input compose-content"
@@ -287,7 +297,12 @@ export function VaultComposeDialog({ open, nodeId, onClose }: VaultComposeDialog
               ))}
             </select>
             <div id="vault-chat-log" className="vault-chat-log" role="log" aria-live="polite">
-              {!chat.length && <p className="note-column-hint">Peça sugestões, revisão ou um plano para esta nota.</p>}
+              {!chat.length && (
+                <div className="vault-chat-empty">
+                  <Icon name="paperclip" size={16} />
+                  <p className="note-column-hint">Peça sugestões, revisão ou um plano para esta nota.</p>
+                </div>
+              )}
               {chat.map((message, index) => (
                 <div key={index} className={`vault-chat-bubble ${message.role}`}>{message.text}</div>
               ))}
