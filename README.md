@@ -119,7 +119,13 @@ O dock flutuante do canvas traz **Nota no vault** e **Chat de preset**:
 - **Nota no vault**: abre um editor com as pastas já carregadas do vault. Escolha a pasta, escreva em Markdown e use **Pedir revisão à IA** — o prompt leva a árvore de pastas e o rascunho para um terminal seu, que responde se pode adicionar e se está bom assim. **Usar resposta** cola a sugestão no rascunho e **Criar nota no vault** grava o `.md` e abre a nota no canvas já vinculada ao arquivo.
 - **Chat de preset**: conversa com um agente para montar um preset no formato Objetivo / Comando / Prompt inicial / Critérios. A resposta pode virar nota do vault e um preset existente pode ser aplicado como padrão.
 
-O preview das notas entende `#` a `####`, listas, tarefas, citações, blocos de código, linhas horizontais, negrito, itálico e `código`.
+O preview das notas entende `#` a `####`, listas, tarefas, citações, blocos de código, linhas horizontais, negrito, itálico e `código`. Notas vinculadas mantêm o `vaultPath` ao salvar e recarregar o `workspace.json`, então continuam apontando para o mesmo `.md` depois de reiniciar o app.
+
+## Camadas e paleta de comandos
+
+O ícone de **Camadas** na dock inferior direita abre um painel com os nós em ordem de `z` (frente primeiro). Clique em um nó para selecioná-lo; use **↑** para trazer para frente e **↓** para enviar para trás. `Esc` fecha o painel.
+
+`Ctrl+K` (ou `Cmd+K`) abre a paleta de comandos: digite para filtrar, use `↑`/`↓` para navegar, `Enter` para executar e `Esc` para fechar. Os comandos são **Novo terminal**, **Nova nota**, **Nota no vault**, **Chat de preset**, **Camadas**, **Minimapa** e **Configurações** — nenhum botão novo foi adicionado à toolbar principal.
 
 ## Atalhos do canvas
 
@@ -127,6 +133,7 @@ O preview das notas entende `#` a `####`, listas, tarefas, citações, blocos de
 - Botão do meio ou Espaço + arrastar: pan
 - Clique em um nó: selecionar; modo Conectar + clique em outro nó: criar corda
 - Delete: remover nó selecionado; Ctrl+0: resetar zoom
+- Ctrl+K / Cmd+K: abrir ou fechar a paleta de comandos
 
 ## Arquitetura
 
