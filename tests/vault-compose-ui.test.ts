@@ -11,27 +11,39 @@ function source(file: string): string {
 }
 
 describe('composer de nota no vault', () => {
-  it('oferece pasta, título, conteúdo e revisão pela IA', () => {
+  it('oferece árvore de pastas, título, conteúdo e chat com IA', () => {
     const html = renderToStaticMarkup(createElement(VaultComposeDialog, { open: true, onClose: () => {} }))
+    expect(html).toContain('aria-label="Editor de nota no vault"')
     expect(html).toContain('id="vault-compose-folder"')
+    expect(html).toContain('aria-label="Pastas do vault"')
+    expect(html).toContain('id="vault-note-path"')
     expect(html).toContain('id="vault-compose-title"')
     expect(html).toContain('id="vault-compose-content"')
+    expect(html).toContain('id="vault-chat-log"')
+    expect(html).toContain('id="vault-chat-input"')
+    expect(html).toContain('id="vault-chat-send"')
+    expect(html).toContain('Aplicar resposta')
     expect(html).toContain('Pedir revisão à IA')
     expect(html).toContain('Criar nota no vault')
     expect(html).toContain('Nenhum vault selecionado')
   })
 
-  it('usa pastas carregadas, valida o caminho e cria nota vinculada', () => {
+  it('carrega a árvore, valida o caminho e cria nota vinculada', () => {
     const compose = source('canvas/VaultComposeDialog.tsx')
+    expect(compose).toContain('buildVaultTree(')
     expect(compose).toContain('vault-compose-folder')
+    expect(compose).toContain('vault-note-path')
+    expect(compose).toContain('vault-chat-log')
     expect(compose).toContain('vault-compose-response')
     expect(compose).toContain('api.vaultList()')
     expect(compose).toContain('api.vaultWrite(')
+    expect(compose).toContain('api.vaultRead(')
     expect(compose).toContain('api.ask(')
     expect(compose).toContain('Pastas do vault:')
     expect(compose).toContain('Posso adicionar esta nota ao vault? Está boa assim? Sugira ajustes.')
     expect(compose).toContain('isSafeVaultPath(relative)')
     expect(compose).toContain('vaultPath: relative')
+    expect(compose).toContain('updateNode(nodeId')
     expect(compose).toContain('demaestro:open-settings')
   })
 
