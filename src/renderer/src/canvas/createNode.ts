@@ -21,6 +21,7 @@ export interface CreateNodeOptions {
   cwd?: string | null
   content?: string
   url?: string
+  vaultPath?: string | null
 }
 
 const SIZES: Record<NodeType, { w: number; h: number }> = {
@@ -69,8 +70,9 @@ export function createCanvasNode(
     return {
       id, type, title, frame, z,
       content: opts.content ?? '',
-      stack: null,
-      mode: 'edit'
+      stack: opts.vaultPath ? 'Obsidian' : null,
+      mode: opts.vaultPath ? 'preview' : 'edit',
+      vaultPath: opts.vaultPath ?? null
     }
   }
   return {

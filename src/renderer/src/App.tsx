@@ -10,6 +10,9 @@ import { EmptyState } from './canvas/EmptyState'
 import { ZoomControls } from './canvas/ZoomControls'
 import { Minimap } from './canvas/Minimap'
 import { SettingsDialog } from './canvas/SettingsDialog'
+import { QuickActions } from './canvas/QuickActions'
+import { VaultComposeDialog } from './canvas/VaultComposeDialog'
+import { PresetChatDialog } from './canvas/PresetChatDialog'
 import { portals } from './canvas/portalRegistry'
 import { originAllowed } from '@shared/origins'
 import { isRenameShortcut, isSettingsShortcut } from '@shared/shortcuts'
@@ -38,12 +41,25 @@ function summarize(store: StoreState) {
 export default function App() {
   const [minimapOpen, setMinimapOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [composeOpen, setComposeOpen] = useState(false)
+  const [presetChatOpen, setPresetChatOpen] = useState(false)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const openSettings = () => setSettingsOpen(true)
     window.addEventListener('demaestro:open-settings', openSettings)
     return () => window.removeEventListener('demaestro:open-settings', openSettings)
+  }, [])
+
+  useEffect(() => {
+    const openCompose = () => setComposeOpen(true)
+    const openPresetChat = () => setPresetChatOpen(true)
+    window.addEventListener('demaestro:open-vault-compose', openCompose)
+    window.addEventListener('demaestro:open-preset-chat', openPresetChat)
+    return () => {
+      window.removeEventListener('demaestro:open-vault-compose', openCompose)
+      window.removeEventListener('demaestro:open-preset-chat', openPresetChat)
+    }
   }, [])
 
   useEffect(() => {
@@ -188,6 +204,7 @@ export default function App() {
       <WorkspaceSidebar />
       <Toolbar />
       <ContextToolbar />
+      <QuickActions />
       <Canvas />
       <EmptyState />
       <div className="controls-dock">
@@ -195,6 +212,8 @@ export default function App() {
         <ZoomControls minimapOpen={minimapOpen} onToggleMinimap={() => setMinimapOpen((open) => !open)} />
       </div>
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <VaultComposeDialog open={composeOpen} onClose={() => setComposeOpen(false)} />
+      <PresetChatDialog open={presetChatOpen} onClose={() => setPresetChatOpen(false)} />
       <datalist id="demaestro-node-names">
         {NODE_NAME_SUGGESTIONS.map((name) => <option key={name} value={name} />)}
       </datalist>

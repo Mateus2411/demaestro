@@ -112,6 +112,15 @@ omaestri obsidian disconnect
 
 `create` e `import` também criam notas no canvas com `vaultPath`; `write` atualiza a nota vinculada. Notas vinculadas carregam o `.md` ao abrir e gravam edições no arquivo após 500 ms de inatividade. **Sincronizar nota** na barra de contexto traz a versão do disco e **Abrir no Obsidian** abre o arquivo no app. Caminhos são sempre relativos ao vault: `..`, absolutos, UNC e `.obsidian/` são recusados. Uma pasta comum de Markdown também funciona; o diretório `.obsidian/` só é necessário para o app reconhecer o vault.
 
+Sem vault selecionado, Configurações, o composer e as notas vinculadas mostram avisos explícitos; os comandos CLI respondem com "Nenhum vault selecionado" e o comando para conectar.
+
+O dock flutuante do canvas traz **Nota no vault** e **Chat de preset**:
+
+- **Nota no vault**: abre um editor com as pastas já carregadas do vault. Escolha a pasta, escreva em Markdown e use **Pedir revisão à IA** — o prompt leva a árvore de pastas e o rascunho para um terminal seu, que responde se pode adicionar e se está bom assim. **Usar resposta** cola a sugestão no rascunho e **Criar nota no vault** grava o `.md` e abre a nota no canvas já vinculada ao arquivo.
+- **Chat de preset**: conversa com um agente para montar um preset no formato Objetivo / Comando / Prompt inicial / Critérios. A resposta pode virar nota do vault e um preset existente pode ser aplicado como padrão.
+
+O preview das notas entende `#` a `####`, listas, tarefas, citações, blocos de código, linhas horizontais, negrito, itálico e `código`.
+
 ## Atalhos do canvas
 
 - Scroll: pan; Ctrl/Win + scroll: zoom no cursor
