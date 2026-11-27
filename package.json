@@ -10,8 +10,8 @@
     "start": "electron-vite preview",
     "build": "electron-vite build && electron-builder",
     "build:dir": "electron-vite build && electron-builder --dir",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "build:mobile": "vite build --config mobile/vite.config.ts",
+    "test": "vitest run",    "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "postinstall": "node scripts/patch-node-pty.mjs && node node_modules/electron/install.js && electron-builder install-app-deps"
   },
