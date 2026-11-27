@@ -3,6 +3,15 @@ import { PRESETS, PRESET_IDS } from '@shared/types'
 import type { PresetId, ThemeMode } from '@shared/types'
 import { useSettings } from '../settings'
 import { boundedNumber } from '@shared/settings'
+import { createEmptyWorkspace } from '@shared/workspace'
+import {
+  duplicateWorkspace,
+  removeWorkspace,
+  renameWorkspace,
+  setWorkspaceOpenOnStart,
+  toggleStartupNode
+} from '@shared/workspaces'
+import type { WorkspaceRegistry } from '@shared/workspaces'
 import { api } from '../api'
 import type { VaultStatus } from '../api'
 
@@ -22,6 +31,8 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [timeout, setTimeoutValue] = useState(String(settings.busReplyTimeout))
   const [pageTimeout, setPageTimeout] = useState(String(settings.pageActionTimeout))
   const [vaultStatus, setVaultStatus] = useState<VaultStatus | null>(null)
+  const [registry, setRegistry] = useState<WorkspaceRegistry | null>(null)
+  const [newWorkspaceName, setNewWorkspaceName] = useState('')
   const themeRef = useRef<HTMLSelectElement | null>(null)
 
   type NumberKey = 'terminalFontSize' | 'busReplyTimeout' | 'pageActionTimeout'
@@ -65,10 +76,70 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     }).catch(() => {
       if (alive) setVaultStatus(null)
     })
+    void api.workspacesLoad().then((loaded) => {
+      if (alive) setRegistry(loaded)
+    }).catch(() => {})
     return () => { alive = false }
   }, [open])
 
   if (!open) return null
+
+  const selected = registry?.workspaces.find((item) => item.workspace.id === registry.activeId)
+    ?? registry?.workspaces[0]
+    ?? null
+
+  const applyRegistry = (next: WorkspaceRegistry) => {
+    setRegistry(next)
+    void api.workspacesSave(next).catch(() => {})
+  }
+
+  const addWorkspace = () => {
+    if (!registry) return
+    const name = newWorkspaceName.trim() || `Workspace ${registry.workspaces.length + 1}`
+    const fresh = createEmptyWorkspace(name)
+    applyRegistry({
+      ...registry,
+      activeId: fresh.id,
+      workspaces: [...registry.workspaces.map((item) => ({ ...item, openOnStart: false })), {
+        workspace: fresh,
+        openOnStart: true,
+        startupNodeIds: []
+      }]
+    })
+    setNewWorkspaceName('')
+  }
+
+  const activate = (id: string) => {
+    if (!registry) return
+    applyRegistry({ ...registry, activeId: id })
+    window.dispatchEvent(new CustomEvent('demaestro:activate-workspace', { detail: { id } }))
+  }
+
+  const rename = (name: string) => {
+    if (!registry || !selected) return
+    applyRegistry(renameWorkspace(registry, selected.workspace.id, name))
+  }
+
+  const duplicate = () => {
+    if (!registry || !selected) return
+    applyRegistry(duplicateWorkspace(registry, selected.workspace.id))
+  }
+
+  const remove = () => {
+    if (!registry || !selected || registry.workspaces.length < 2) return
+    const removedId = selected.workspace.id
+    const next = removeWorkspace(registry, removedId)
+    applyRegistry(next)
+    if (next.activeId !== removedId) {
+      window.dispatchEvent(new CustomEvent('demaestro:activate-workspace', { detail: { id: next.activeId } }))
+    }
+  }
+
+  const setStartup = (openOnStart: boolean) => {
+    if (!registry || !selected) return
+    applyRegistry(setWorkspaceOpenOnStart(registry, selected.workspace.id, openOnStart))
+    if (openOnStart) setSettings({ startupWorkspaceId: selected.workspace.id })
+  }
 
   const vaultMissing = !settings.obsidianVaultPath || (vaultStatus !== null && !vaultStatus.connected)
   const vaultIsPlainFolder = vaultStatus?.connected === true && vaultStatus.vault === false
@@ -246,6 +317,88 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
                 ? `Conectado: ${vaultStatus.path} · ${vaultStatus.noteCount} notas${vaultStatus.vault ? ' · vault Obsidian' : ''}`
                 : 'Nenhum vault conectado'}
             </span>
+          </div>
+        </div>
+
+        <div className="settings-section" id="settings-workspaces">
+          <h3 className="settings-section-title">Workspaces</h3>
+          <div className="workspace-list" id="workspace-list">
+            {(registry?.workspaces ?? []).map((item) => (
+              <button
+                key={item.workspace.id}
+                type="button"
+                className={`workspace-item${item.workspace.id === registry?.activeId ? ' active' : ''}`}
+                onClick={() => activate(item.workspace.id)}
+              >
+                <span>{item.workspace.name}</span>
+                <span className="workspace-item-meta">
+                  {item.openOnStart ? 'Abre ao iniciar' : `${item.workspace.nodes.length} nós`}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="settings-row">
+            <label htmlFor="workspace-new-name">Novo workspace</label>
+            <span className="settings-actions">
+              <input
+                id="workspace-new-name"
+                className="dialog-input"
+                value={newWorkspaceName}
+                placeholder="Nome do workspace"
+                onChange={(event) => setNewWorkspaceName(event.target.value)}
+                onKeyDown={(event) => { if (event.key === 'Enter') addWorkspace() }}
+              />
+              <button type="button" id="workspace-new" className="btn-secondary" onClick={addWorkspace}>Criar</button>
+            </span>
+          </div>
+          <div className="settings-row">
+            <span>Ações do workspace selecionado</span>
+            <span className="settings-actions">
+              <button type="button" id="workspace-rename" className="btn-secondary" onClick={() => {
+                const name = window.prompt('Novo nome do workspace', selected?.workspace.name ?? '')
+                if (name !== null) rename(name)
+              }}>Renomear</button>
+              <button type="button" id="workspace-duplicate" className="btn-secondary" onClick={duplicate}>Duplicar</button>
+              <button
+                type="button"
+                id="workspace-delete"
+                className="btn-secondary"
+                disabled={(registry?.workspaces.length ?? 1) < 2}
+                onClick={remove}
+              >Excluir</button>
+              <button
+                type="button"
+                id="workspace-activate"
+                className="btn-secondary"
+                disabled={!selected || selected.workspace.id === registry?.activeId}
+                onClick={() => selected && activate(selected.workspace.id)}
+              >Ativar</button>
+            </span>
+          </div>
+          <div className="settings-row">
+            <label htmlFor="workspace-startup-id">Abrir ao iniciar</label>
+            <input
+              id="workspace-startup-id"
+              type="checkbox"
+              checked={selected?.openOnStart ?? false}
+              disabled={!selected}
+              onChange={(event) => setStartup(event.target.checked)}
+            />
+          </div>
+          <div className="workspace-node-list" id="workspace-startup-list">
+            <p className="workspace-node-title">O que abrir neste workspace</p>
+            {!selected && <p className="workspace-node-empty">Carregando workspaces…</p>}
+            {selected && selected.workspace.nodes.length === 0 && <p className="workspace-node-empty">Nenhum nó neste workspace.</p>}
+            {selected?.workspace.nodes.map((node) => (
+              <label key={node.id} className="workspace-node-row">
+                <input
+                  type="checkbox"
+                  checked={selected.startupNodeIds.includes(node.id)}
+                  onChange={() => applyRegistry(toggleStartupNode(registry!, selected.workspace.id, node.id))}
+                />
+                <span>{node.title || 'Sem título'}</span>
+              </label>
+            ))}
           </div>
         </div>
 
