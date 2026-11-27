@@ -10,6 +10,7 @@ import { normalizeNodeTitle } from '../shared/nodeNames'
 import { isSafeVaultPath, vaultNotePath } from '../shared/obsidian'
 import { buildFlow } from './flows'
 import { detectAgents } from './agents'
+import { buildAgentIdentity, buildAwarenessBriefing, buildEnvironmentContext } from '../shared/agentAwareness'
 
 type AskRenderer = (action: string, payload: any) => Promise<any>
 
@@ -40,6 +41,50 @@ export class CliBridge {
       case 'agents': {
         const agents = await detectAgents({ cache: false })
         return { ok: true, data: agents }
+      }
+
+      case 'self': {
+        const snapshot = await this.askRenderer('context', { terminalId: String(req.terminalId ?? '') })
+        const target = String(this.arg(req, 'target') ?? req.terminalId ?? '')
+        return { ok: true, data: buildAgentIdentity({ terminalId: target, workspace: snapshot.workspace, agents: snapshot.agents ?? [] }) }
+      }
+
+      case 'context': {
+        const snapshot = await this.askRenderer('context', { terminalId: String(req.terminalId ?? '') })
+        return { ok: true, data: buildEnvironmentContext(snapshot) }
+      }
+
+      case 'briefing': {
+        const snapshot = await this.askRenderer('context', { terminalId: String(req.terminalId ?? '') })
+        const target = String(this.arg(req, 'target') ?? req.terminalId ?? '')
+        const identity = buildAgentIdentity({ terminalId: target, workspace: snapshot.workspace, agents: snapshot.agents ?? [] })
+        const context = buildEnvironmentContext(snapshot)
+        return { ok: true, data: buildAwarenessBriefing(identity, context) }
+      }
+
+      case 'control': {
+        const action = String(this.arg(req, 'action') ?? '').toLowerCase()
+        const rawTarget = String(this.arg(req, 'target') ?? req.terminalId ?? '')
+        if (action === 'focus') {
+          return { ok: true, data: await this.askRenderer('control', { action: 'focus', target: rawTarget }) }
+        }
+        if (action === 'rename') {
+          const name = this.arg(req, 'name') ?? this.arg(req, 'text')
+          return { ok: true, data: await this.askRenderer('node', { action: 'rename', payload: { target: rawTarget, name } }) }
+        }
+        if (action !== 'message' && action !== 'interrupt') {
+          return { ok: false, error: `ação de controle desconhecida: ${action || 'vazia'}` }
+        }
+        const id = await this.resolveTargetId(rawTarget)
+        if (action === 'interrupt') {
+          return this.pty.interrupt(id)
+            ? { ok: true, data: { id, interrupted: true } }
+            : { ok: false, error: 'não foi possível interromper o terminal' }
+        }
+        const text = String(this.arg(req, 'text') ?? this.arg(req, 'prompt') ?? '')
+        if (!text.trim()) return { ok: false, error: 'texto ausente' }
+        this.pty.write(id, text + '\r')
+        return { ok: true, data: { id, sent: text } }
       }
 
       case 'list': {
@@ -482,6 +527,16 @@ export class CliBridge {
 
   private resolveAgent(agents: AgentSummary[], target: string): { item?: AgentSummary; error?: string } {
     return this.resolveTarget(agents, target, 'agent')
+  }
+
+  private async resolveTargetId(target: string): Promise<string> {
+    if (!this.pty.list().some((item: any) => item.id === target)) {
+      const renderer = (await this.askRenderer('list', {})) as { agents?: AgentSummary[] } | undefined
+      const resolved = this.resolveAgent(renderer?.agents ?? [], target)
+      if (resolved.item) return resolved.item.id
+      if (resolved.error) throw new Error(resolved.error)
+    }
+    return target
   }
 
   private resolveTarget<T extends { id: string; name: string }>(

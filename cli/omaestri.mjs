@@ -74,7 +74,19 @@ export function parseArgv(argv) {
       break;
 
     case 'agents':
+    case 'self':
+    case 'context':
+    case 'briefing':
       break;
+
+    case 'control': {
+      args.action = positionals.shift() || 'focus';
+      const target = flags.target !== undefined ? flags.target : positionals.shift();
+      if (target !== undefined) args.target = String(target);
+      const text = positionals.join(' ');
+      if (text) args.text = text;
+      break;
+    }
 
     case 'flow': {
       args.description = positionals.join(' ');
