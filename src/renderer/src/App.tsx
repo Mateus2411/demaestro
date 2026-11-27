@@ -13,6 +13,7 @@ import { SettingsDialog } from './canvas/SettingsDialog'
 import { QuickActions } from './canvas/QuickActions'
 import { VaultComposeDialog } from './canvas/VaultComposeDialog'
 import { PresetChatDialog } from './canvas/PresetChatDialog'
+import { ConnectedLayersPanel } from './canvas/LayersPanel'
 import { portals } from './canvas/portalRegistry'
 import { originAllowed } from '@shared/origins'
 import { isRenameShortcut, isSettingsShortcut } from '@shared/shortcuts'
@@ -43,6 +44,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [composeOpen, setComposeOpen] = useState(false)
   const [presetChatOpen, setPresetChatOpen] = useState(false)
+  const [layersOpen, setLayersOpen] = useState(false)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -54,11 +56,14 @@ export default function App() {
   useEffect(() => {
     const openCompose = () => setComposeOpen(true)
     const openPresetChat = () => setPresetChatOpen(true)
+    const toggleLayers = () => setLayersOpen((open) => !open)
     window.addEventListener('demaestro:open-vault-compose', openCompose)
     window.addEventListener('demaestro:open-preset-chat', openPresetChat)
+    window.addEventListener('demaestro:toggle-layers', toggleLayers)
     return () => {
       window.removeEventListener('demaestro:open-vault-compose', openCompose)
       window.removeEventListener('demaestro:open-preset-chat', openPresetChat)
+      window.removeEventListener('demaestro:toggle-layers', toggleLayers)
     }
   }, [])
 
@@ -209,8 +214,14 @@ export default function App() {
       <EmptyState />
       <div className="controls-dock">
         <Minimap visible={minimapOpen} />
-        <ZoomControls minimapOpen={minimapOpen} onToggleMinimap={() => setMinimapOpen((open) => !open)} />
+        <ZoomControls
+          minimapOpen={minimapOpen}
+          onToggleMinimap={() => setMinimapOpen((open) => !open)}
+          layersOpen={layersOpen}
+          onToggleLayers={() => setLayersOpen((open) => !open)}
+        />
       </div>
+      <ConnectedLayersPanel open={layersOpen} onClose={() => setLayersOpen(false)} />
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <VaultComposeDialog open={composeOpen} onClose={() => setComposeOpen(false)} />
       <PresetChatDialog open={presetChatOpen} onClose={() => setPresetChatOpen(false)} />

@@ -6,9 +6,11 @@ import { formatZoom } from './visualMath'
 interface ZoomControlsProps {
   minimapOpen: boolean
   onToggleMinimap(): void
+  layersOpen: boolean
+  onToggleLayers(): void
 }
 
-export function ZoomControls({ minimapOpen, onToggleMinimap }: ZoomControlsProps) {
+export function ZoomControls({ minimapOpen, onToggleMinimap, layersOpen, onToggleLayers }: ZoomControlsProps) {
   const viewport = useWorkspace((s) => s.workspace.viewport)
   const setViewport = useWorkspace((s) => s.setViewport)
 
@@ -21,9 +23,16 @@ export function ZoomControls({ minimapOpen, onToggleMinimap }: ZoomControlsProps
 
   return (
     <>
-      <span className="dock-icon dock-layers" title="Camadas" aria-hidden="true">
+      <button
+        type="button"
+        className={`dock-icon${layersOpen ? ' active' : ''}`}
+        onClick={onToggleLayers}
+        title="Mostrar/ocultar camadas"
+        aria-label="Mostrar ou ocultar camadas"
+        aria-pressed={layersOpen}
+      >
         <Icon name="layers" size={15} />
-      </span>
+      </button>
       <button
         type="button"
         className={`dock-icon${minimapOpen ? ' active' : ''}`}

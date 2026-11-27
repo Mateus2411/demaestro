@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import type { CanvasNode, Connection, Viewport, Workspace } from '../../shared/types'
+import type { LayerDirection } from '../../shared/layers'
+import { moveLayer } from '../../shared/layers'
 import { createEmptyWorkspace, cryptoRandomId } from '../../shared/workspace'
 
 export interface StoreState {
@@ -15,6 +17,7 @@ export interface StoreState {
   setViewport(v: Viewport): void
   select(id: string | null): void
   setConnectFrom(id: string | null): void
+  moveLayer(id: string, direction: LayerDirection): void
 }
 
 export const useWorkspace = create<StoreState>()((set) => ({
@@ -106,4 +109,12 @@ export const useWorkspace = create<StoreState>()((set) => ({
     }),
 
   setConnectFrom: (id) => set({ connectFrom: id }),
+
+  moveLayer: (id, direction) =>
+    set((state) => ({
+      workspace: {
+        ...state.workspace,
+        nodes: moveLayer(state.workspace.nodes, id, direction),
+      },
+    })),
 }))
