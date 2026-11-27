@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import { useWorkspace } from '../store'
 import type { CanvasNode } from '@shared/types'
-import { createRope, stepRope, ropePath } from './rope'
+import { createRope, setRopeEndpoints, stepRope, ropePath } from './rope'
 
 type Pt = { x: number; y: number }
 
@@ -72,16 +72,9 @@ export default function Connections(): React.ReactElement {
           entry = { rope: createRope(af, at), from: af, to: at }
           ropesRef.current.set(c.id, entry)
         } else {
-          const moved =
-            entry.from.x !== af.x || entry.from.y !== af.y ||
-            entry.to.x !== at.x || entry.to.y !== at.y
-          if (moved) {
-            entry.rope = createRope(af, at)
-          }
+          setRopeEndpoints(entry.rope, af, at)
           entry.from = af
           entry.to = at
-          entry.rope.from = af
-          entry.rope.to = at
         }
 
         stepRope(entry.rope, dt)
