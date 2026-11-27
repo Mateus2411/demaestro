@@ -73,6 +73,14 @@ export function parseArgv(argv) {
     case 'list':
       break;
 
+    case 'agents':
+      break;
+
+    case 'flow': {
+      args.description = positionals.join(' ');
+      break;
+    }
+
     case 'ask': {
       const target = positionals.shift();
       if (target !== undefined) args.target = target;

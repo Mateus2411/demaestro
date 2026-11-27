@@ -14,6 +14,8 @@ import { registerWorkspaceIpc } from './workspaces'
 import { loadSettings, saveSettings } from './settings'
 import { PageController } from './pageController'
 import { ObsidianVault } from './obsidian'
+import { CloudClient } from './cloud'
+import { detectAgents } from './agents'
 
 let mainWindow: BrowserWindow | null = null
 let pty: PtyManager
@@ -27,7 +29,9 @@ const obsidian = new ObsidianVault(
   () => settings.obsidianVaultPath,
   (url) => { void shell.openExternal(url) }
 )
+const cloud = new CloudClient()
 bus.on('message', (message) => sendToRenderer('bus:message', message))
+cloud.onStatus((status) => sendToRenderer('cloud:status', status))
 const pending = new Map<string, (value: any) => void>()
 
 function cliDir(): string {
@@ -54,11 +58,38 @@ function askRenderer(action: string, payload: any): Promise<any> {
 }
 
 function registerIpc() {
-  registerWorkspaceIpc()
+  registerWorkspaceIpc((ws) => { void cloud.push('workspace', ws).catch(() => {}) })
   ipcMain.handle('settings:load', () => settings)
   ipcMain.handle('settings:save', (_event, next: AppSettings) => {
     settings = normalizeSettings(next)
     saveSettings(settings)
+    if (settings.cloudUrl && settings.cloudToken) {
+      void cloud.connect({ url: settings.cloudUrl, token: settings.cloudToken }).catch(() => {})
+    } else if (cloud.getState() !== 'offline') {
+      cloud.disconnect()
+    }
+  })
+
+  ipcMain.handle('cloud:connect', async (_event, input: { url?: unknown; token?: unknown }) => {
+    const url = String(input?.url ?? settings.cloudUrl ?? '').trim()
+    const provided = typeof input?.token === 'string' && input.token.trim()
+      ? input.token.trim()
+      : settings.cloudToken
+    if (!provided) throw new Error('Token da nuvem ausente')
+    await cloud.connect({ url, token: provided })
+    return cloud.getState()
+  })
+  ipcMain.handle('cloud:disconnect', () => { cloud.disconnect(); return cloud.getState() })
+  ipcMain.handle('cloud:sync', async () => {
+    await cloud.push('settings', settings)
+    await cloud.push('registry', await import('./workspaces').then((m) => m.loadRegistry()))
+    return cloud.getState()
+  })
+  ipcMain.handle('cloud:status', () => cloud.getState())
+  ipcMain.handle('agents:list', async () => detectAgents({ cache: false }))
+  ipcMain.on('cloud:pty-input', (_event, input: { nodeId?: unknown; data?: unknown }) => {
+    const id = String(input?.nodeId ?? '')
+    if (id) pty.write(id, String(input?.data ?? ''))
   })
   ipcMain.handle('bus:preload', () => pathToFileURL(join(__dirname, '../preload/webview.js')).href)
 
@@ -154,7 +185,7 @@ function createWindow(): BrowserWindow {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
       webviewTag: true
     }
   })
@@ -182,8 +213,15 @@ app.whenReady().then(async () => {
   token = randomBytes(24).toString('hex')
   settings = loadSettings()
   pty = new PtyManager()
-  pty.on('data', (e: { id: string; data: string }) => sendToRenderer('pty:data', e))
+  pty.on('data', (e: { id: string; data: string }) => {
+    sendToRenderer('pty:data', e)
+    void cloud.publishPty(e.id, e.data, 'output').catch(() => {})
+  })
   pty.on('status', (e: { id: string; status: TerminalStatus }) => sendToRenderer('pty:status', e))
+  cloud.onRemotePty((e) => sendToRenderer('cloud:pty-input', e))
+  if (settings.cloudUrl && settings.cloudToken) {
+    void cloud.connect({ url: settings.cloudUrl, token: settings.cloudToken }).catch(() => {})
+  }
 
   registerIpc()
   const cliBridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings, pageController, obsidian)

@@ -55,9 +55,12 @@ export async function saveWorkspace(ws: Workspace): Promise<void> {
   await saveRegistry({ ...registry, workspaces })
 }
 
-export function registerWorkspaceIpc(): void {
+export function registerWorkspaceIpc(onSaved?: (ws: Workspace) => void): void {
   ipcMain.handle('workspace:load', (_event, id?: unknown) => loadWorkspace(typeof id === 'string' ? id : undefined))
-  ipcMain.handle('workspace:save', (_event, ws: Workspace) => saveWorkspace(ws))
+  ipcMain.handle('workspace:save', async (_event, ws: Workspace) => {
+    await saveWorkspace(ws)
+    onSaved?.(ws)
+  })
   ipcMain.handle('workspaces:load', () => loadRegistry())
   ipcMain.handle('workspaces:save', (_event, registry: WorkspaceRegistry) => saveRegistry(registry))
 }

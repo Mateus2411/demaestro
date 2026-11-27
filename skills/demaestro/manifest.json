@@ -1,0 +1,7 @@
+{
+  "name": "demaestro",
+  "version": "1.0.0",
+  "description": "Instruções para IAs operarem o workspace espacial do Demaestro pelo CLI ou por comandos internos.",
+  "entry": "SKILL.md",
+  "tags": ["demaestro", "canvas", "cli", "workspace"]
+}

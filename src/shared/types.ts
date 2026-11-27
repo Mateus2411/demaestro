@@ -34,6 +34,9 @@ export interface AppSettings {
   pageActionTimeout: number
   obsidianVaultPath: string
   startupWorkspaceId: string
+  cloudUrl: string
+  cloudEmail: string
+  cloudToken: string
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -47,7 +50,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   pageControlEnabled: true,
   pageActionTimeout: 5000,
   obsidianVaultPath: '',
-  startupWorkspaceId: ''
+  startupWorkspaceId: '',
+  cloudUrl: '',
+  cloudEmail: '',
+  cloudToken: ''
 }
 
 export interface Frame {

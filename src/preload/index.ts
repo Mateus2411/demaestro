@@ -37,7 +37,13 @@ const bridge = {
   vaultRead: (relative: string) => ipcRenderer.invoke('vault:read', relative),
   vaultWrite: (relative: string, content: string) => ipcRenderer.invoke('vault:write', relative, content),
   vaultSearch: (query: string) => ipcRenderer.invoke('vault:search', query),
-  vaultOpen: (relative?: string) => ipcRenderer.invoke('vault:open', relative)
+  vaultOpen: (relative?: string) => ipcRenderer.invoke('vault:open', relative),
+  cloudConnect: (input: unknown) => ipcRenderer.invoke('cloud:connect', input),
+  cloudDisconnect: () => ipcRenderer.invoke('cloud:disconnect'),
+  cloudSync: () => ipcRenderer.invoke('cloud:sync'),
+  cloudStatus: () => ipcRenderer.invoke('cloud:status'),
+  onCloudStatus: (cb: AnyFn) => listener('cloud:status', cb),
+  agentsList: () => ipcRenderer.invoke('agents:list')
 }
 
 contextBridge.exposeInMainWorld('demaestro', bridge)

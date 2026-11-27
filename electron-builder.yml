@@ -1,18 +1,27 @@
 appId: com.demaestro.app
 productName: Demaestro
+compression: maximum
+electronLanguages:
+  - en
+  - pt-BR
 directories:
   output: dist
 files:
   - out/**/*
   - package.json
 asarUnpack:
-  - "**/node-pty/**"
+  - "**/node-pty/**/*.node"
+  - "**/node-pty/**/*.dll"
+  - "**/node-pty/**/*.exe"
 extraResources:
   - from: cli
     to: cli
 win:
   target:
     - nsis
+  # Assinatura: defina CSC_LINK (.pfx) e CSC_KEY_PASSWORD antes do build.
+  # electron-builder descobre as credenciais do ambiente automaticamente.
+  # Veja docs/signing.md.
 nsis:
   oneClick: false
   perMachine: false

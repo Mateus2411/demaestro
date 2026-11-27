@@ -76,6 +76,27 @@ export default function App() {
     const openVaultExplorer = () => setExplorerOpen(true)
     const toggleLayers = () => setLayersOpen((open) => !open)
     const toggleMinimap = () => setMinimapOpen((open) => !open)
+    const cloudConnect = () => {
+      void api.cloudStatus().then((status) => {
+        if (status === 'connected') return
+        const cloud = useSettings.getState().settings
+        void api.cloudConnect({ url: cloud.cloudUrl, token: cloud.cloudToken }).catch(() => {})
+      }).catch(() => {})
+    }
+    const cloudSync = () => { void api.cloudSync().catch(() => {}) }
+    const createFlow = () => {
+      const description = window.prompt('Descreva o fluxo que a IA deve criar')
+      if (!description?.trim()) return
+      const preset = useSettings.getState().settings.defaultPreset
+      if (preset === 'shell') {
+        setPresetChatOpen(true)
+        return
+      }
+      void api.ask(preset, `Crie um fluxo no Demaestro: ${description.trim()}`, 900).catch(() => {})
+    }
+    window.addEventListener('demaestro:create-flow', createFlow)
+    window.addEventListener('demaestro:cloud-connect', cloudConnect)
+    window.addEventListener('demaestro:cloud-sync', cloudSync)
     window.addEventListener('demaestro:toggle-sidebar', toggleSidebar)
     const createTerminal = () => { addCanvasNode('terminal') }
     const createNote = () => { addCanvasNode('note') }
@@ -94,6 +115,9 @@ export default function App() {
       window.removeEventListener('demaestro:open-preset-chat', openPresetChat)
       window.removeEventListener('demaestro:toggle-layers', toggleLayers)
       window.removeEventListener('demaestro:toggle-minimap', toggleMinimap)
+      window.removeEventListener('demaestro:create-flow', createFlow)
+      window.removeEventListener('demaestro:cloud-connect', cloudConnect)
+      window.removeEventListener('demaestro:cloud-sync', cloudSync)
       window.removeEventListener('demaestro:toggle-sidebar', toggleSidebar)
       window.removeEventListener('demaestro:create-terminal', createTerminal)
       window.removeEventListener('demaestro:create-note', createNote)

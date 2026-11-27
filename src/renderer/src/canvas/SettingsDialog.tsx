@@ -32,6 +32,8 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [timeout, setTimeoutValue] = useState(String(settings.busReplyTimeout))
   const [pageTimeout, setPageTimeout] = useState(String(settings.pageActionTimeout))
   const [vaultStatus, setVaultStatus] = useState<VaultStatus | null>(null)
+  const [cloudStatus, setCloudStatus] = useState('Desconectado')
+  const [agents, setAgents] = useState<Array<{ name: string; available: boolean }>>([])
   const [registry, setRegistry] = useState<WorkspaceRegistry | null>(null)
   const [newWorkspaceName, setNewWorkspaceName] = useState('')
   const [workspaceMenu, setWorkspaceMenu] = useState<{ x: number; y: number; id: string | null } | null>(null)
@@ -88,7 +90,16 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     void api.workspacesLoad().then((loaded) => {
       if (alive) setRegistry(loaded)
     }).catch(() => {})
-    return () => { alive = false }
+    const offCloud = api.onCloudStatus((status) => {
+      if (alive) setCloudStatus(status === 'connected' ? 'Conectado' : 'Desconectado')
+    })
+    void api.cloudStatus().then((status) => {
+      if (alive) setCloudStatus(status === 'connected' ? 'Conectado' : 'Desconectado')
+    }).catch(() => {})
+    void api.agentsList().then((list) => {
+      if (alive) setAgents(list)
+    }).catch(() => {})
+    return () => { alive = false; offCloud() }
   }, [open])
 
   useEffect(() => {
@@ -357,6 +368,68 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               {vaultStatus?.connected
                 ? `Conectado: ${vaultStatus.path} · ${vaultStatus.noteCount} notas${vaultStatus.vault ? ' · vault Obsidian' : ''}`
                 : 'Nenhum vault conectado'}
+            </span>
+          </div>
+        </div>
+
+        <div className="settings-section" id="settings-agents">
+          <h3 className="settings-section-title">Agentes detectados</h3>
+          <div className="settings-row">
+            <span>
+              {agents.length
+                ? agents.map((agent) => `${agent.name}: ${agent.available ? 'disponível' : 'não encontrado'}`).join(' · ')
+                : 'Nenhum agente verificado ainda.'}
+            </span>
+          </div>
+        </div>
+
+        <div className="settings-section" id="settings-cloud">
+          <h3 className="settings-section-title">Nuvem</h3>
+          <div className="settings-row">
+            <label htmlFor="settings-cloud-url">URL da nuvem</label>
+            <input
+              id="settings-cloud-url"
+              className="dialog-input"
+              value={settings.cloudUrl}
+              placeholder="https://nuvem.example"
+              onChange={(event) => setSettings({ cloudUrl: event.target.value })}
+            />
+          </div>
+          <div className="settings-row">
+            <label htmlFor="settings-cloud-email">E-mail</label>
+            <input
+              id="settings-cloud-email"
+              className="dialog-input"
+              value={settings.cloudEmail}
+              placeholder="voce@example.com"
+              onChange={(event) => setSettings({ cloudEmail: event.target.value })}
+            />
+          </div>
+          <div className="settings-row">
+            <span>Status</span>
+            <span className="settings-status">{cloudStatus}</span>
+          </div>
+          <div className="settings-row">
+            <span>Acesso entre dispositivos</span>
+            <span className="settings-actions">
+              <button
+                type="button"
+                id="settings-cloud-connect"
+                className="btn-secondary"
+                disabled={!settings.cloudUrl || !settings.cloudToken}
+                onClick={() => {
+                  void api.cloudConnect({ url: settings.cloudUrl, token: settings.cloudToken }).catch(() => {})
+                }}
+              >Conectar</button>
+              <button
+                type="button"
+                id="settings-cloud-sync"
+                className="btn-secondary"
+                onClick={() => { void api.cloudSync().catch(() => {}) }}
+              >Sincronizar agora</button>
+              <button type="button" id="settings-cloud-disconnect" className="btn-secondary" onClick={() => {
+                void api.cloudDisconnect().catch(() => {})
+              }}>Desconectar</button>
             </span>
           </div>
         </div>

@@ -42,12 +42,21 @@ export function TerminalNode({ node }: { node: TNode | any }) {
     termRef.current = term
     fitRef.current = fit
     term.loadAddon(fit)
+    let webgl: WebglAddon | null = null
     try {
-      const webgl = new WebglAddon()
+      webgl = new WebglAddon()
       term.loadAddon(webgl)
     } catch {
       /* fallback without webgl */
     }
+    const viewportObserver = new IntersectionObserver((entries) => {
+      const inside = entries.some((entry) => entry.isIntersecting)
+      if (!inside && webgl) {
+        try { webgl.dispose() } catch { /* ignore */ }
+        webgl = null
+      }
+    }, { rootMargin: '200px' })
+    viewportObserver.observe(container)
     term.open(container)
     fit.fit()
 
@@ -88,6 +97,8 @@ export function TerminalNode({ node }: { node: TNode | any }) {
       window.removeEventListener('demaestro-data:' + id, handleWin)
       window.removeEventListener('demaestro:edit-node', handleEdit)
       resizeObserver.disconnect()
+      viewportObserver.disconnect()
+      if (webgl) { try { webgl.dispose() } catch { /* ignore */ } }
       termRef.current = null
       fitRef.current = null
       term.dispose()

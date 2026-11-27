@@ -8,6 +8,8 @@ import type { ObsidianVault } from './obsidian'
 import { normalizePageAction } from '../shared/pageActions'
 import { normalizeNodeTitle } from '../shared/nodeNames'
 import { isSafeVaultPath, vaultNotePath } from '../shared/obsidian'
+import { buildFlow } from './flows'
+import { detectAgents } from './agents'
 
 type AskRenderer = (action: string, payload: any) => Promise<any>
 
@@ -29,6 +31,16 @@ export class CliBridge {
     switch (cmd) {
       case 'version':
         return { ok: true, data: this.appVersion }
+
+      case 'flow': {
+        const description = String(this.arg(req, 'description') ?? this.arg(req, 'text') ?? '').trim()
+        return { ok: true, data: buildFlow(description) }
+      }
+
+      case 'agents': {
+        const agents = await detectAgents({ cache: false })
+        return { ok: true, data: agents }
+      }
 
       case 'list': {
         const renderer = (await this.askRenderer('list', {})) as ListResult | any

@@ -49,8 +49,13 @@ export default function Connections(): React.ReactElement {
   useEffect(() => {
     let raf = 0
     let lastTime = performance.now()
+    let visible = !document.hidden
 
     const loop = (now: number) => {
+      if (!visible || document.hidden) {
+        raf = requestAnimationFrame(loop)
+        return
+      }
       const dt = Math.min((now - lastTime) / 1000, 1 / 30)
       lastTime = now
 
@@ -59,6 +64,11 @@ export default function Connections(): React.ReactElement {
       const nodes = ws.nodes
       const nodeById = new Map(nodes.map((n) => [n.id, n]))
       const conns = ws.connections
+
+      if (conns.length === 0) {
+        raf = requestAnimationFrame(loop)
+        return
+      }
 
       for (const c of conns) {
         const a = nodeById.get(c.from)
@@ -91,8 +101,16 @@ export default function Connections(): React.ReactElement {
       raf = requestAnimationFrame(loop)
     }
 
+    const onVisibility = () => {
+      visible = !document.hidden
+      lastTime = performance.now()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
     raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      cancelAnimationFrame(raf)
+    }
   }, [])
 
   return (

@@ -45,6 +45,12 @@ interface Bridge {
   vaultWrite(relative: string, content: string): Promise<void>
   vaultSearch(query: string): Promise<VaultNote[]>
   vaultOpen(relative?: string): Promise<string>
+  cloudConnect(input: { url: string; token: string }): Promise<void>
+  cloudDisconnect(): Promise<void>
+  cloudSync(): Promise<void>
+  cloudStatus(): Promise<string>
+  onCloudStatus(cb: (status: string) => void): () => void
+  agentsList(): Promise<Array<{ name: string; command: string; available: boolean; path: string }>>
 }
 
 const globalBridge = typeof window === 'undefined'
@@ -81,5 +87,11 @@ export const api: Bridge = {
   vaultRead: (relative) => bridge.vaultRead(relative),
   vaultWrite: (relative, content) => bridge.vaultWrite(relative, content),
   vaultSearch: (query) => bridge.vaultSearch(query),
-  vaultOpen: (relative) => bridge.vaultOpen(relative)
+  vaultOpen: (relative) => bridge.vaultOpen(relative),
+  cloudConnect: (input) => bridge.cloudConnect(input),
+  cloudDisconnect: () => bridge.cloudDisconnect(),
+  cloudSync: () => bridge.cloudSync(),
+  cloudStatus: () => bridge.cloudStatus(),
+  onCloudStatus: (cb) => bridge.onCloudStatus(cb),
+  agentsList: () => bridge.agentsList()
 }

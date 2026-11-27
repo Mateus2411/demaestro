@@ -51,6 +51,9 @@ export function Canvas() {
       const worldX = (mx - viewport.x) / viewport.zoom
       const worldY = (my - viewport.y) / viewport.zoom
       setViewport({ x: mx - worldX * newZoom, y: my - worldY * newZoom, zoom: newZoom })
+    } else if (e.shiftKey) {
+      const horizontal = e.deltaX !== 0 ? e.deltaX : e.deltaY
+      setViewport({ x: viewport.x - horizontal, y: viewport.y, zoom: viewport.zoom })
     } else {
       setViewport({ x: viewport.x - e.deltaX, y: viewport.y - e.deltaY, zoom: viewport.zoom })
     }
