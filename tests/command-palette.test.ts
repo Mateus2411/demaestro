@@ -29,6 +29,6 @@ describe('command palette', () => {
   it('abre a paleta depois do guard de campos de texto', () => {
     const app = readFileSync(resolve(__dirname, '../src/renderer/src/App.tsx'), 'utf8')
     expect(app.indexOf('isCommandPaletteShortcut(event)'))
-      .toBeGreaterThan(app.indexOf("['INPUT', 'TEXTAREA', 'SELECT', 'WEBVIEW'].includes"))
+      .toBeGreaterThan(app.indexOf('isTextEntryTarget(event.target)'))
   })
 })

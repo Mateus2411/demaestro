@@ -18,12 +18,17 @@ export function isCommandPaletteShortcut(event: {
 
 const TEXT_ENTRY_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'WEBVIEW'])
 
+/** True for text fields, webviews and descendants of editable containers. */
+export function isTextEntryTarget(target: unknown): boolean {
+  if (!target || typeof target !== 'object') return false
+  const el = target as { tagName?: string; isContentEditable?: boolean; closest?: (s: string) => unknown }
+  if (el.isContentEditable) return true
+  const tags = [el.tagName ?? '', '[contenteditable="true"]', 'webview']
+  if (typeof el.closest === 'function' && tags.some((tag) => Boolean(el.closest?.(tag)))) return true
+  return TEXT_ENTRY_TAGS.has(el.tagName ?? '')
+}
+
 /** Space is the canvas pan modifier, except while typing or inside a web page. */
 export function shouldCaptureCanvasSpace(target: unknown): boolean {
-  if (!target || typeof target !== 'object') return true
-  const el = target as { tagName?: string; isContentEditable?: boolean; closest?: (s: string) => unknown }
-  if (el.isContentEditable) return false
-  const tags = [el.tagName ?? '', '[contenteditable="true"]', 'webview']
-  if (typeof el.closest === 'function' && tags.some((tag) => Boolean(el.closest?.(tag)))) return false
-  return !TEXT_ENTRY_TAGS.has(el.tagName ?? '')
+  return !isTextEntryTarget(target)
 }

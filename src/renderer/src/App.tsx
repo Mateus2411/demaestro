@@ -17,7 +17,7 @@ import { ConnectedLayersPanel } from './canvas/LayersPanel'
 import { CommandPalette } from './canvas/CommandPalette'
 import { portals } from './canvas/portalRegistry'
 import { originAllowed } from '@shared/origins'
-import { isCommandPaletteShortcut, isRenameShortcut, isSettingsShortcut } from '@shared/shortcuts'
+import { isCommandPaletteShortcut, isRenameShortcut, isSettingsShortcut, isTextEntryTarget } from '@shared/shortcuts'
 import { NODE_NAME_SUGGESTIONS } from '@shared/nodeNames'
 import { addCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
@@ -160,8 +160,7 @@ export default function App() {
         setSettingsOpen((open) => !open)
         return
       }
-      const target = event.target as HTMLElement | null
-      if (target && (['INPUT', 'TEXTAREA', 'SELECT', 'WEBVIEW'].includes(target.tagName) || target.isContentEditable)) return
+      if (isTextEntryTarget(event.target)) return
       if (isCommandPaletteShortcut(event)) {
         event.preventDefault()
         setPaletteOpen((open) => !open)

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isRenameShortcut, isSettingsShortcut, shouldCaptureCanvasSpace } from '../src/shared/shortcuts'
+import { isRenameShortcut, isSettingsShortcut, isTextEntryTarget, shouldCaptureCanvasSpace } from '../src/shared/shortcuts'
 
 describe('settings shortcut', () => {
   it('matches Ctrl+, even when focus is inside a field', () => {
@@ -18,6 +18,18 @@ describe('rename shortcut', () => {
     expect(isRenameShortcut({ key: 'f2' })).toBe(false)
     expect(isRenameShortcut({ key: 'Enter' })).toBe(false)
     expect(isRenameShortcut({})).toBe(false)
+  })
+})
+
+describe('text entry guard', () => {
+  it('detecta descendentes de containers editáveis', () => {
+    const span = {
+      tagName: 'SPAN',
+      isContentEditable: false,
+      closest: (selector: string) => selector === '[contenteditable="true"]' ? {} : null
+    }
+    expect(isTextEntryTarget(span)).toBe(true)
+    expect(shouldCaptureCanvasSpace(span)).toBe(false)
   })
 })
 
