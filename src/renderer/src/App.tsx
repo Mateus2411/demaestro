@@ -12,6 +12,7 @@ import { Minimap } from './canvas/Minimap'
 import { SettingsDialog } from './canvas/SettingsDialog'
 import { QuickActions } from './canvas/QuickActions'
 import { VaultComposeDialog } from './canvas/VaultComposeDialog'
+import { VaultExplorerDialog } from './canvas/VaultExplorerDialog'
 import { PresetChatDialog } from './canvas/PresetChatDialog'
 import { ConnectedLayersPanel } from './canvas/LayersPanel'
 import { CommandPalette } from './canvas/CommandPalette'
@@ -45,6 +46,7 @@ export default function App() {
   const [minimapOpen, setMinimapOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [composeOpen, setComposeOpen] = useState(false)
+  const [explorerOpen, setExplorerOpen] = useState(false)
   const [editorNodeId, setEditorNodeId] = useState<string | null>(null)
   const [presetChatOpen, setPresetChatOpen] = useState(false)
   const [layersOpen, setLayersOpen] = useState(false)
@@ -69,11 +71,13 @@ export default function App() {
       setComposeOpen(true)
     }
     const openPresetChat = () => setPresetChatOpen(true)
+    const openVaultExplorer = () => setExplorerOpen(true)
     const toggleLayers = () => setLayersOpen((open) => !open)
     const toggleMinimap = () => setMinimapOpen((open) => !open)
     const createTerminal = () => { addCanvasNode('terminal') }
     const createNote = () => { addCanvasNode('note') }
     window.addEventListener('demaestro:open-vault-compose', openCompose)
+    window.addEventListener('demaestro:open-vault-explorer', openVaultExplorer)
     window.addEventListener('demaestro:open-note-editor', openNoteEditor)
     window.addEventListener('demaestro:open-preset-chat', openPresetChat)
     window.addEventListener('demaestro:toggle-layers', toggleLayers)
@@ -82,6 +86,7 @@ export default function App() {
     window.addEventListener('demaestro:create-note', createNote)
     return () => {
       window.removeEventListener('demaestro:open-vault-compose', openCompose)
+      window.removeEventListener('demaestro:open-vault-explorer', openVaultExplorer)
       window.removeEventListener('demaestro:open-note-editor', openNoteEditor)
       window.removeEventListener('demaestro:open-preset-chat', openPresetChat)
       window.removeEventListener('demaestro:toggle-layers', toggleLayers)
@@ -283,6 +288,10 @@ export default function App() {
           setComposeOpen(false)
           setEditorNodeId(null)
         }}
+      />
+      <VaultExplorerDialog
+        open={explorerOpen}
+        onClose={() => setExplorerOpen(false)}
       />
       <PresetChatDialog open={presetChatOpen} onClose={() => setPresetChatOpen(false)} />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />

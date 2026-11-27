@@ -9,7 +9,8 @@ import { CommandPalette } from '../src/renderer/src/canvas/CommandPalette'
 
 describe('command palette', () => {
   it('filtra comandos por nome sem diferenciar caixa', () => {
-    expect(filterCommands('VAU').map((c) => c.id)).toEqual(['vault-compose'])
+    expect(filterCommands('VAU').map((c) => c.id)).toEqual(['vault-compose', 'vault-explorer'])
+    expect(filterCommands('explorador').map((c) => c.id)).toEqual(['vault-explorer'])
   })
 
   it('detecta Ctrl+K e Cmd+K', () => {
@@ -23,6 +24,7 @@ describe('command palette', () => {
     expect(html).toContain('id="command-palette-input"')
     expect(html).toContain('aria-label="Paleta de comandos"')
     expect(html).toContain('Nota no vault')
+    expect(html).toContain('Explorador da vault')
     expect(html).toContain('Ctrl+K')
   })
 

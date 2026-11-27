@@ -117,6 +117,7 @@ Sem vault selecionado, Configurações, o composer e as notas vinculadas mostram
 O dock flutuante do canvas traz **Nota no vault** e **Chat de preset**:
 
 - **Nota no vault**: abre o **editor de nota do vault**, um espaço de três colunas. À esquerda, a árvore mostra pastas e arquivos `.md` reais: clique numa pasta para escolher o destino ou numa nota para carregá-la. Ao centro, o título, o conteúdo Markdown e a prévia ficam acompanhados do **destino completo**, incluindo o caminho do vault e o nome do arquivo, antes de salvar. À direita, o **IA Fluxo** conversa com um terminal seu: o prompt leva a árvore de pastas, o destino e o rascunho; **Aplicar resposta** cola a sugestão no rascunho. **Criar nota no vault** grava o `.md` e abre a nota no canvas já vinculada ao arquivo.
+- **Explorador da vault**: abre a árvore de pastas reais (inclusive vazias) com busca por notas. Clique numa nota para carregar o Markdown, edite no local e use **Salvar alterações** para gravar no `.md` ou **Abrir no Obsidian** para abrir o arquivo no app externo.
 - **Chat de preset**: conversa com um agente para montar um preset no formato Objetivo / Comando / Prompt inicial / Critérios. A resposta pode virar nota do vault e um preset existente pode ser aplicado como padrão.
 
 O botão **Editar selecionado** e o duplo clique no preview de uma nota abrem esse mesmo editor já com o `.md` da nota carregado — não há mais um bloco de notas solto no canvas. **Salvar nota no vault** mantém o `vaultPath`, atualiza o nó e grava o arquivo; notas vinculadas continuam apontando para o mesmo `.md` depois de salvar e recarregar o `workspace.json`.
@@ -127,7 +128,7 @@ O preview das notas entende `#` a `####`, listas, tarefas, citações, blocos de
 
 O ícone de **Camadas** na dock inferior direita abre um painel com os nós em ordem de `z` (frente primeiro). Clique em um nó para selecioná-lo; use **↑** para trazer para frente e **↓** para enviar para trás. `Esc` fecha o painel.
 
-`Ctrl+K` (ou `Cmd+K`) abre a paleta de comandos: digite para filtrar, use `↑`/`↓` para navegar, `Enter` para executar e `Esc` para fechar. Os comandos são **Novo terminal**, **Nova nota**, **Nota no vault**, **Chat de preset**, **Camadas**, **Minimapa** e **Configurações** — nenhum botão novo foi adicionado à toolbar principal.
+`Ctrl+K` (ou `Cmd+K`) abre a paleta de comandos: digite para filtrar, use `↑`/`↓` para navegar, `Enter` para executar e `Esc` para fechar. Os comandos são **Novo terminal**, **Nova nota**, **Nota no vault**, **Explorador da vault**, **Chat de preset**, **Camadas**, **Minimapa** e **Configurações** — nenhum botão novo foi adicionado à toolbar principal.
 
 ## Atalhos do canvas
 

@@ -16,6 +16,16 @@ export function QuickActions() {
       <button
         type="button"
         className="quick-action"
+        aria-label="Explorador da vault"
+        title="Ver pastas e editar notas do vault"
+        onClick={() => window.dispatchEvent(new CustomEvent('demaestro:open-vault-explorer'))}
+      >
+        <Icon name="folder" size={14} />
+        <span>Explorador da vault</span>
+      </button>
+      <button
+        type="button"
+        className="quick-action"
         aria-label="Chat de preset"
         title="Montar um preset com ajuda de um agente"
         onClick={() => window.dispatchEvent(new CustomEvent('demaestro:open-preset-chat'))}

@@ -9,6 +9,7 @@ export const COMMANDS: Command[] = [
   { id: 'new-terminal', label: 'Novo terminal', hint: 'Criar terminal no centro do canvas (Ctrl+N)', event: 'demaestro:create-terminal' },
   { id: 'new-note', label: 'Nova nota', hint: 'Criar nota no canvas', event: 'demaestro:create-note' },
   { id: 'vault-compose', label: 'Nota no vault', hint: 'Criar nota Markdown no vault conectado', event: 'demaestro:open-vault-compose' },
+  { id: 'vault-explorer', label: 'Explorador da vault', hint: 'Ver pastas e editar notas do vault', event: 'demaestro:open-vault-explorer' },
   { id: 'preset-chat', label: 'Chat de preset', hint: 'Montar um preset com ajuda de um agente', event: 'demaestro:open-preset-chat' },
   { id: 'layers', label: 'Camadas', hint: 'Mostrar ou ocultar camadas', event: 'demaestro:toggle-layers' },
   { id: 'minimap', label: 'Minimapa', hint: 'Mostrar ou ocultar minimapa', event: 'demaestro:toggle-minimap' },
