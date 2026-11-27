@@ -41,6 +41,47 @@ export function titleFromVaultPath(relative: string): string {
   return file.replace(/\.md$/i, '').replace(/[-_]+/g, ' ').trim() || 'Nota'
 }
 
+export interface VaultTreeNode {
+  path: string
+  name: string
+  folders: VaultTreeNode[]
+  notes: { path: string; title: string }[]
+}
+
+/** Builds a nested folder tree from safe relative Markdown paths. */
+export function buildVaultTree(paths: string[]): VaultTreeNode {
+  const root: VaultTreeNode = { path: '', name: 'vault', folders: [], notes: [] }
+
+  for (const raw of paths) {
+    const relative = String(raw ?? '')
+    if (!isSafeVaultPath(relative)) continue
+    const parts = relative.split('/')
+    const file = parts.pop() ?? ''
+    let node = root
+    parts.forEach((part, index) => {
+      let child = node.folders.find((folder) => folder.name === part)
+      if (!child) {
+        child = {
+          path: parts.slice(0, index + 1).join('/'),
+          name: part,
+          folders: [],
+          notes: []
+        }
+        node.folders.push(child)
+      }
+      node = child
+    })
+    node.notes.push({ path: relative, title: titleFromVaultPath(relative) })
+  }
+
+  const sort = (node: VaultTreeNode): VaultTreeNode => ({
+    ...node,
+    folders: node.folders.map(sort).sort((a, b) => a.name.localeCompare(b.name)),
+    notes: [...node.notes].sort((a, b) => a.title.localeCompare(b.title))
+  })
+  return sort(root)
+}
+
 /** Short single-line preview used by `obsidian list` and `obsidian search`. */
 export function previewFromMarkdown(content: string): string {
   return String(content ?? '')
