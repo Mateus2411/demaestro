@@ -40,6 +40,7 @@ interface Bridge {
   vaultPick(): Promise<string | null>
   vaultStatus(): Promise<VaultStatus>
   vaultList(): Promise<VaultNote[]>
+  vaultFolders(): Promise<string[]>
   vaultRead(relative: string): Promise<string>
   vaultWrite(relative: string, content: string): Promise<void>
   vaultSearch(query: string): Promise<VaultNote[]>
@@ -76,6 +77,7 @@ export const api: Bridge = {
   vaultPick: () => bridge.vaultPick(),
   vaultStatus: () => bridge.vaultStatus(),
   vaultList: () => bridge.vaultList(),
+  vaultFolders: () => bridge.vaultFolders(),
   vaultRead: (relative) => bridge.vaultRead(relative),
   vaultWrite: (relative, content) => bridge.vaultWrite(relative, content),
   vaultSearch: (query) => bridge.vaultSearch(query),

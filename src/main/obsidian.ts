@@ -1,6 +1,6 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
-import { isSafeVaultPath, normalizeVaultPath, previewFromMarkdown, titleFromVaultPath } from '../shared/obsidian'
+import { isSafeVaultFolderPath, isSafeVaultPath, normalizeVaultPath, previewFromMarkdown, titleFromVaultPath } from '../shared/obsidian'
 
 export interface ObsidianNote {
   path: string
@@ -73,6 +73,33 @@ export class ObsidianVault {
 
   list(limit = 500): ObsidianNote[] {
     return this.collect(limit)
+  }
+
+  folders(limit = 500): string[] {
+    const root = normalizeVaultPath(this.getRoot())
+    const resolved = root ? this.resolveRoot(root) : null
+    if (!resolved || limit <= 0) return []
+    const folders: string[] = []
+    const stack: { absolute: string; relative: string }[] = [{ absolute: resolved, relative: '' }]
+    while (stack.length && folders.length < limit) {
+      const dir = stack.shift() as { absolute: string; relative: string }
+      let entries: fs.Dirent[] = []
+      try {
+        entries = fs.readdirSync(dir.absolute, { withFileTypes: true })
+          .sort((a, b) => a.name.localeCompare(b.name))
+      } catch {
+        continue
+      }
+      for (const entry of entries) {
+        if (!entry.isDirectory() || entry.name.startsWith('.')) continue
+        const relative = dir.relative ? `${dir.relative}/${entry.name}` : entry.name
+        if (!isSafeVaultFolderPath(relative)) continue
+        folders.push(relative)
+        if (folders.length >= limit) break
+        stack.push({ absolute: path.join(dir.absolute, entry.name), relative })
+      }
+    }
+    return folders.sort((a, b) => a.localeCompare(b))
   }
 
   search(query: string, limit = 100): ObsidianNote[] {

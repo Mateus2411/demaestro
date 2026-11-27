@@ -53,6 +53,12 @@ describe('ObsidianVault', () => {
     expect(vault.list().map((n) => n.path)).toEqual(['Visível.md'])
   })
 
+  it('lists real folders and skips hidden ones', () => {
+    fs.mkdirSync(path.join(tmp, 'Projetos', 'Sub'), { recursive: true })
+    fs.mkdirSync(path.join(tmp, '.obsidian'))
+    expect(new ObsidianVault(() => tmp, vi.fn()).folders()).toEqual(['Projetos', 'Projetos/Sub'])
+  })
+
   it('opens a note through an obsidian URL only', () => {
     const opened: string[] = []
     const vault = new ObsidianVault(() => tmp, (url) => opened.push(url))

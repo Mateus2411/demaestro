@@ -35,6 +35,15 @@ export function isSafeVaultPath(raw: unknown): raw is string {
   return value.split('/').every((part) => part && part !== '.' && part !== '..' && !part.startsWith('.'))
 }
 
+/** Accepts only relative folder paths inside a vault. */
+export function isSafeVaultFolderPath(raw: unknown): raw is string {
+  if (typeof raw !== 'string') return false
+  const value = raw.trim()
+  if (!value || value.length > 500 || value.includes('\u0000') || value.includes('\\')) return false
+  if (value.startsWith('/') || /^[a-zA-Z]:/.test(value)) return false
+  return value.split('/').every((part) => part && part !== '.' && part !== '..' && !part.startsWith('.'))
+}
+
 /** Human-readable title for a note stored in the vault. */
 export function titleFromVaultPath(relative: string): string {
   const file = String(relative ?? '').split('/').pop() ?? ''
@@ -62,30 +71,41 @@ export interface VaultTreeNode {
   notes: { path: string; title: string }[]
 }
 
+function ensureFolder(root: VaultTreeNode, relative: string): VaultTreeNode {
+  const parts = relative.split('/')
+  let node = root
+  parts.forEach((part, index) => {
+    let child = node.folders.find((folder) => folder.name === part)
+    if (!child) {
+      child = {
+        path: parts.slice(0, index + 1).join('/'),
+        name: part,
+        folders: [],
+        notes: []
+      }
+      node.folders.push(child)
+    }
+    node = child
+  })
+  return node
+}
+
 /** Builds a nested folder tree from safe relative Markdown paths. */
-export function buildVaultTree(paths: string[]): VaultTreeNode {
+export function buildVaultTree(paths: string[], folders: string[] = []): VaultTreeNode {
   const root: VaultTreeNode = { path: '', name: 'vault', folders: [], notes: [] }
 
   for (const raw of paths) {
     const relative = String(raw ?? '')
     if (!isSafeVaultPath(relative)) continue
     const parts = relative.split('/')
-    const file = parts.pop() ?? ''
-    let node = root
-    parts.forEach((part, index) => {
-      let child = node.folders.find((folder) => folder.name === part)
-      if (!child) {
-        child = {
-          path: parts.slice(0, index + 1).join('/'),
-          name: part,
-          folders: [],
-          notes: []
-        }
-        node.folders.push(child)
-      }
-      node = child
-    })
+    parts.pop()
+    const node = parts.length ? ensureFolder(root, parts.join('/')) : root
     node.notes.push({ path: relative, title: titleFromVaultPath(relative) })
+  }
+
+  for (const raw of folders) {
+    if (!isSafeVaultFolderPath(raw)) continue
+    ensureFolder(root, String(raw).trim())
   }
 
   const sort = (node: VaultTreeNode): VaultTreeNode => ({

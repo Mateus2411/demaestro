@@ -86,6 +86,7 @@ function registerIpc() {
   })
   ipcMain.handle('vault:status', () => obsidian.status())
   ipcMain.handle('vault:list', () => obsidian.list())
+  ipcMain.handle('vault:folders', () => obsidian.folders())
   ipcMain.handle('vault:read', (_event, relative: unknown) => obsidian.read(String(relative ?? '')))
   ipcMain.handle('vault:write', (_event, relative: unknown, content: unknown) => {
     obsidian.write(String(relative ?? ''), String(content ?? ''))

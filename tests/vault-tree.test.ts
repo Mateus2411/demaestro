@@ -19,6 +19,13 @@ describe('vault folder tree', () => {
     expect(JSON.stringify(tree)).not.toContain('../ruim.md')
   })
 
+  it('inclui pastas vazias sem duplicar pastas vindas das notas', () => {
+    const tree = buildVaultTree(['Projetos/Alpha.md'], ['Projetos', 'Vazio/Sub'])
+    expect(tree.folders.map((f) => f.name)).toEqual(['Projetos', 'Vazio'])
+    expect(tree.folders[0].notes.map((n) => n.title)).toEqual(['Alpha'])
+    expect(tree.folders[1].folders[0].path).toBe('Vazio/Sub')
+  })
+
   it('ordena pastas e notas por nome', () => {
     const tree = buildVaultTree(['B/z.md', 'A/b.md', 'A/a.md'])
     expect(tree.folders.map((f) => f.name)).toEqual(['A', 'B'])

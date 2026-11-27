@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  isSafeVaultFolderPath,
   isSafeVaultPath,
   normalizeVaultPath,
   previewFromMarkdown,
@@ -36,6 +37,17 @@ describe('obsidian shared helpers', () => {
     ]
     for (const candidate of invalid) {
       expect(isSafeVaultPath(candidate)).toBe(false)
+    }
+  })
+
+  it('accepts safe relative folder paths', () => {
+    expect(isSafeVaultFolderPath('Projetos/Sub')).toBe(true)
+  })
+
+  it('rejects folder paths that could leave the vault', () => {
+    const invalid = ['', '../x', 'a/../b', '/x', 'C:\\x', '.obsidian', 'a/.git/b']
+    for (const candidate of invalid) {
+      expect(isSafeVaultFolderPath(candidate)).toBe(false)
     }
   })
 

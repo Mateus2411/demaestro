@@ -33,6 +33,7 @@ const bridge = {
   vaultPick: () => ipcRenderer.invoke('vault:pick'),
   vaultStatus: () => ipcRenderer.invoke('vault:status'),
   vaultList: () => ipcRenderer.invoke('vault:list'),
+  vaultFolders: () => ipcRenderer.invoke('vault:folders'),
   vaultRead: (relative: string) => ipcRenderer.invoke('vault:read', relative),
   vaultWrite: (relative: string, content: string) => ipcRenderer.invoke('vault:write', relative, content),
   vaultSearch: (query: string) => ipcRenderer.invoke('vault:search', query),
