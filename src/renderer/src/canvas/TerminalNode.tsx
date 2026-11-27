@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import { WebglAddon } from '@xterm/addon-webgl'
@@ -20,10 +20,21 @@ export function TerminalNode({ node }: { node: TNode | any }) {
   const termRef = useRef<XtermTerminal | null>(null)
   const fitRef = useRef<XtermFitAddon | null>(null)
   const fontSize = useSettings((s) => s.settings.terminalFontSize)
+  const startupNodeIds = useWorkspace((s) => s.startupNodeIds)
+  const [started, setStarted] = useState(() => useWorkspace.getState().startupNodeIds.includes(n.id))
+  const shouldStart = started || startupNodeIds.includes(n.id)
+
+  useEffect(() => {
+    const onStart = (event: Event) => {
+      if ((event as CustomEvent<{ id?: string }>).detail?.id === n.id) setStarted(true)
+    }
+    window.addEventListener('demaestro:start-terminal', onStart)
+    return () => window.removeEventListener('demaestro:start-terminal', onStart)
+  }, [n.id])
 
   useEffect(() => {
     const container = containerRef.current
-    if (!container) return
+    if (!container || !shouldStart) return
     const id = n.id
 
     const term = new Terminal(terminalOptionsFor(useSettings.getState().settings.terminalFontSize))
@@ -82,7 +93,7 @@ export function TerminalNode({ node }: { node: TNode | any }) {
       term.dispose()
       void api.ptyKill(id)
     }
-  }, [n.id])
+  }, [n.id, shouldStart])
 
   useEffect(() => {
     if (!termRef.current) return
@@ -96,6 +107,13 @@ export function TerminalNode({ node }: { node: TNode | any }) {
       <div className="terminal-footer">
         <Icon name="folder" size={11} />
         <span>{PRESETS[n.preset]?.label ?? n.preset} · {n.cwd ?? '~'}</span>
+        {!shouldStart && (
+          <button
+            type="button"
+            className="terminal-start"
+            onClick={() => window.dispatchEvent(new CustomEvent('demaestro:start-terminal', { detail: { id: n.id } }))}
+          >Iniciar terminal</button>
+        )}
       </div>
     </NodeShell>
   )

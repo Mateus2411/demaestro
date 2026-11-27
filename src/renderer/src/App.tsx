@@ -17,6 +17,7 @@ import { ConnectedLayersPanel } from './canvas/LayersPanel'
 import { CommandPalette } from './canvas/CommandPalette'
 import { portals } from './canvas/portalRegistry'
 import { originAllowed } from '@shared/origins'
+import { resolveStartupWorkspaceId } from '@shared/workspaces'
 import { isCommandPaletteShortcut, isRenameShortcut, isSettingsShortcut, isTextEntryTarget } from '@shared/shortcuts'
 import { NODE_NAME_SUGGESTIONS } from '@shared/nodeNames'
 import { addCanvasNode } from './canvas/createNode'
@@ -92,9 +93,35 @@ export default function App() {
 
   useEffect(() => {
     let alive = true
-    void api.loadWorkspace().then((ws) => {
-      if (alive && ws) useWorkspace.getState().setWorkspace(ws)
+
+    const activate = (id?: string) => {
+      void Promise.all([api.loadWorkspace(id), api.workspacesLoad()]).then(([ws, registry]) => {
+        if (!alive || !ws) return
+        useWorkspace.getState().setWorkspace(ws)
+        const record = registry.workspaces.find((item) => item.workspace.id === ws.id)
+        useWorkspace.getState().setStartupNodeIds(record?.startupNodeIds ?? [])
+      }).catch(() => {})
+    }
+
+    void api.workspacesLoad().then((registry) => {
+      if (!alive) return
+      const preferred = useSettings.getState().settings.startupWorkspaceId
+      const startupId = resolveStartupWorkspaceId(registry, preferred)
+      const record = registry.workspaces.find((item) => item.workspace.id === startupId)
+      if (record) {
+        useWorkspace.getState().setWorkspace(record.workspace)
+        useWorkspace.getState().setStartupNodeIds(record.startupNodeIds)
+      }
+      activate(startupId)
+    }).catch(() => {
+      activate()
     })
+
+    const onActivate = (event: Event) => {
+      const detail = (event as CustomEvent<{ id?: string }>).detail
+      activate(detail?.id)
+    }
+    window.addEventListener('demaestro:activate-workspace', onActivate)
 
     void api.loadSettings().then((loaded) => {
       if (alive && loaded) {
@@ -213,6 +240,7 @@ export default function App() {
 
     return () => {
       alive = false
+      window.removeEventListener('demaestro:activate-workspace', onActivate)
       offData()
       offStatus()
       offCli()
