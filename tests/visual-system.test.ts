@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const css = readFileSync(resolve(__dirname, '../src/renderer/src/styles.css'), 'utf8')
+const css = readFileSync(resolve(__dirname, '../src/renderer/src/styles.css'), 'utf8').replace(/\r\n/g, '\n')
 
 describe('visual system', () => {
   it('defines the Maestri light canvas tokens', () => {
