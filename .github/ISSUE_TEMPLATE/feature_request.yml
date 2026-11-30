@@ -1,0 +1,59 @@
+name: Sugerir uma funcionalidade
+description: Proponha uma melhoria para o Demaestro.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de propor, verifique se já existe uma issue ou discussion sobre o tema.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema isso resolve?
+      description: Descreva a dor ou o fluxo atual, não apenas a solução.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: Como você imagina a solução? Inclua exemplos de UI ou comandos, se ajudar.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Canvas e nós
+        - Terminais e PTY
+        - CLI `omaestri`
+        - Notas e vault Obsidian
+        - Portais e webview
+        - Workspaces e persistência
+        - Updater e releases
+        - Nuvem e mobile
+        - Outro
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Restrições do projeto
+      options:
+        - label: A proposta mantém o app leve (RAM, CPU e tamanho do instalador).
+          required: true
+        - label: A proposta pode ser feita sem novas dependências de runtime, ou o custo está justificado.
+          required: false

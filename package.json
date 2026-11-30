@@ -3,8 +3,19 @@
   "version": "0.1.0",
   "description": "Spatial canvas workspace for AI agents",
   "main": "./out/main/index.js",
-  "author": "keila",
+  "author": "Mateus2411",
   "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mateus2411/demaestro.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Mateus2411/demaestro/issues"
+  },
+  "homepage": "https://github.com/Mateus2411/demaestro#readme",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "electron-vite dev",
     "start": "electron-vite preview",
@@ -12,7 +23,8 @@
     "build:dir": "electron-vite build && electron-builder --dir",
     "build:mobile": "vite build --config mobile/vite.config.ts",
     "publish:release": "node scripts/publish-release.mjs",
-    "test": "vitest run",    "test:watch": "vitest",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "postinstall": "node scripts/patch-node-pty.mjs && node node_modules/electron/install.js && electron-builder install-app-deps"
   },

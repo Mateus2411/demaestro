@@ -1,6 +1,21 @@
 # Demaestro
 
+[![CI](https://github.com/Mateus2411/demaestro/actions/workflows/ci.yml/badge.svg)](https://github.com/Mateus2411/demaestro/actions/workflows/ci.yml)
+[![Licença: GPL-3.0-or-later](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![Plataforma: Windows](https://img.shields.io/badge/plataforma-Windows%2010%2F11%20x64-0078D6.svg)](#requisitos)
+[![Node.js 24+](https://img.shields.io/badge/node-24%2B-339933.svg)](#requisitos)
+
 Workspace espacial para agentes de IA no Windows: um canvas infinito onde terminais, notas e portais web vivem lado a lado, conectados por cordas e controlados por um CLI local.
+
+## Instalação
+
+Baixe o instalador mais recente na página de
+[releases](https://github.com/Mateus2411/demaestro/releases) e execute o `.exe`.
+O app verifica atualizações em **Configurações → Atualizações** (`Ctrl+,`), ou
+pelo comando `omaestri update`.
+
+> O instalador ainda não é assinado digitalmente. Na primeira execução, o
+> SmartScreen pode pedir confirmação em **Mais informações → Executar assim mesmo**.
 
 ## Requisitos
 
@@ -8,18 +23,24 @@ Workspace espacial para agentes de IA no Windows: um canvas infinito onde termin
 - Node.js 24+
 - Para agentes: CLI do agente desejado instalado e no PATH (Claude Code, Codex, Gemini CLI, OpenCode)
 
-## Uso
+## Desenvolvimento
 
 ```powershell
 npm install
 npm run dev
 ```
 
-Para gerar o instalador NSIS:
+| Comando | O que faz |
+| --- | --- |
+| `npm run typecheck` | Verifica os projetos TypeScript (Node e Web) |
+| `npm test` | Roda a suíte do Vitest |
+| `npm run build` | Gera o instalador NSIS em `dist/` |
+| `npm run build:dir` | Gera o app descompactado em `dist/win-unpacked/` |
+| `npm run build:mobile` | Gera a PWA mobile |
+| `npm run publish:release` | Publica um instalador no servidor de releases |
 
-```powershell
-npm run build
-```
+> Se `npm ci` falhar ao recompilar o `node-pty`, use `npm install`. Para rodar
+> apenas tipos e testes, `npm install --ignore-scripts` é suficiente.
 
 Dentro de qualquer terminal do Demaestro, o comando `omaestri` está no PATH:
 
@@ -153,6 +174,18 @@ O workspace ativo é salvo em `%APPDATA%/demaestro/workspace.json` com `schemaVe
 
 Em Configurações (`Ctrl+,`), a seção **Workspaces** fica logo abaixo de **Obsidian**: crie, renomeie, duplique, exclua e ative workspaces. O clique direito sobre um item abre um menu com **Abrir workspace**, **Criar novo workspace**, **Renomear…**, **Duplicar**, **Excluir** e **Abrir ao iniciar**; na área vazia da lista, o menu oferece **Criar novo workspace**. Marque **Abrir ao iniciar** no workspace desejado — o id escolhido também é gravado em `startupWorkspaceId` no `settings.json` — e use as caixas em **O que abrir neste workspace** para escolher os nós que devem ser carregados. Terminais fora dessa seleção aparecem no canvas, mas só criam a sessão PTY quando **Iniciar terminal** é clicado; o workspace alternado carrega nós e conexões do registro sem misturar estados.
 
+## Contribuindo
+
+Contribuições são bem-vindas! Leia o [CONTRIBUTING.md](CONTRIBUTING.md) para o
+ambiente, os comandos, o padrão de commits (DCO com `git commit -s`) e o fluxo de
+pull request. Ao participar, você concorda com o
+[Código de Conduta](CODE_OF_CONDUCT.md).
+
+Para falhas de segurança, siga o [SECURITY.md](SECURITY.md) e não abra issue
+pública.
+
+As mudanças relevantes ficam no [CHANGELOG.md](CHANGELOG.md).
+
 ## Licença
 
-GPL-3.0-or-later. Ver `LICENSE` e `NOTICE`.
+GPL-3.0-or-later. Ver [`LICENSE`](LICENSE) e [`NOTICE`](NOTICE).
