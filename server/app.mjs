@@ -283,7 +283,8 @@ export function createApp({ dataDir, origin }) {
       const raw = urlPath.slice('/api/releases/download/'.length)
       let name = ''
       try { name = decodeURIComponent(raw) } catch { name = '' }
-      if (!name || name !== path.basename(name) || name.includes('..') || name.includes('/') || name.includes('\\')) {
+      // allowlist explícita: sem separadores, sem byte nulo/controle, sem `..`
+      if (!/^[A-Za-z0-9 ._-]+\.exe$/i.test(name) || name.includes('..')) {
         json(res, 400, { ok: false, error: 'nome de arquivo inválido' })
         return
       }

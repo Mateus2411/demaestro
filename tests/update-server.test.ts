@@ -58,6 +58,17 @@ describe('servidor de atualizações', () => {
     expect(await res.text()).not.toContain('não vazar')
   })
 
+  it('rejeita nome com byte nulo sem derrubar o servidor', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'releases-null-'))
+    mkdirSync(join(dir, 'releases'), { recursive: true })
+    await start(dir)
+
+    const res = await fetch(`${base}/api/releases/download/a%00b.exe`)
+    expect(res.status).toBe(400)
+    const health = await fetch(`${base}/api/releases/latest`)
+    expect(health.status).toBe(404)
+  })
+
   it('gera manifesto com hash e tamanho do exe', () => {
     const dir = mkdtempSync(join(tmpdir(), 'publish-'))
     const exe = join(dir, 'Demaestro Setup 0.1.2.exe')

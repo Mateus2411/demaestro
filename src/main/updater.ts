@@ -96,13 +96,14 @@ export class Updater {
 
   private fail(error: unknown): never {
     const message = error instanceof Error ? error.message : String(error)
-    this.emit({ status: 'error', message, progress: 0 })
+    this.emit({ status: 'error', message, progress: 0, downloadedPath: undefined })
     throw error
   }
 
   async check(): Promise<UpdateState> {
     if (this.checking) return this.getState()
     this.checking = true
+    const previous = this.getState()
     try {
       const base = this.baseUrl()
       this.emit({ status: 'checking', message: 'Verificando atualizações...', progress: 0 })
@@ -115,10 +116,25 @@ export class Updater {
       this.manifest = null
       if (isNewerVersion(manifest.version, this.options.currentVersion)) {
         this.manifest = manifest
+        const ready =
+          previous.status === 'ready' &&
+          previous.availableVersion === manifest.version &&
+          Boolean(previous.downloadedPath) &&
+          existsSync(String(previous.downloadedPath))
+        if (ready) {
+          return this.emit({
+            status: 'ready',
+            availableVersion: manifest.version,
+            notes: manifest.notes,
+            progress: 100,
+            message: 'Atualização pronta para instalar.'
+          })
+        }
         return this.emit({
           status: 'available',
           availableVersion: manifest.version,
           notes: manifest.notes,
+          downloadedPath: undefined,
           message: `Atualização disponível: ${manifest.version}.`
         })
       }
@@ -126,6 +142,7 @@ export class Updater {
         status: 'up-to-date',
         availableVersion: manifest.version,
         notes: '',
+        downloadedPath: undefined,
         message: 'O Demaestro está atualizado.'
       })
     } catch (error) {
@@ -242,18 +259,21 @@ export class Updater {
       unlinkSync(file)
       throw new Error('SHA-256 do instalador pendente não confere')
     }
-    unlinkSync(file)
     // `--updated` faz o NSIS encerrar o app antigo antes de substituir os arquivos;
     // `--force-run` relança o Demaestro ao final, mesmo em instalação silenciosa.
     const args = this.options.platform === 'win32' ? ['/S', '--updated', '--force-run'] : []
+    // O marcador só sai depois de o processo ser criado: se o spawn falhar, a
+    // próxima abertura tenta de novo em vez de perder a atualização.
     const child = this.spawnFn(target, args)
-    child.on('error', (error: unknown) => this.emit({ status: 'error', message: String(error) }))
+    unlinkSync(file)
+    child.on('error', (error: unknown) => this.emit({ status: 'error', message: String(error), progress: 0, downloadedPath: undefined }))
     child.on('exit', (code: number | null) => {
       if (code === 0) {
-        unlinkSync(target)
+        try { unlinkSync(target) } catch { /* o NSIS pode já ter removido */ }
         this.options.onInstalled?.()
       } else {
-        this.emit({ status: 'error', message: `instalador terminou com código ${code}` })
+        try { unlinkSync(target) } catch { /* limpeza best-effort */ }
+        this.emit({ status: 'error', message: `instalador terminou com código ${code}`, progress: 0, downloadedPath: undefined })
       }
     })
     return true

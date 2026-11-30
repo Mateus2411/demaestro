@@ -30,6 +30,21 @@ describe('comandos e painel de atualização', () => {
     expect(updater.check).toHaveBeenCalledTimes(1)
   })
 
+  it('bridge transforma falha do updater em resposta de erro', async () => {
+    const updater = {
+      check: vi.fn(async () => { throw new Error('servidor fora do ar') }),
+      download: vi.fn(async () => { throw new Error('download falhou') }),
+      install: vi.fn(() => { throw new Error('instalador ausente') }),
+      getState: vi.fn()
+    }
+    const bridge = new CliBridge({ list: () => [] } as any, async () => ({}), '0.1.1', new MessageBus(), undefined, undefined, undefined, updater as any)
+    for (const action of ['check', 'download', 'install']) {
+      const response = await bridge.handle({ command: 'update', args: { action } } as any)
+      expect(response.ok).toBe(false)
+      expect(response.error).toMatch(/servidor fora do ar|download falhou|instalador ausente/)
+    }
+  })
+
   it('main registra canais e cria o updater', () => {
     const main = read('src/main/index.ts')
     for (const channel of ['update:check', 'update:download', 'update:install', 'update:state', 'update:status']) {

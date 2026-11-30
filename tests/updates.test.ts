@@ -16,6 +16,8 @@ describe('atualização', () => {
     expect(isNewerVersion('v0.1.1', '0.1.1')).toBe(false)
     expect(isNewerVersion('0.1.0', '0.1.0')).toBe(false)
     expect(isNewerVersion('inválida', '0.1.0')).toBe(false)
+    expect(parseVersion('9'.repeat(400))).toEqual([])
+    expect(isNewerVersion('9'.repeat(400), '0.1.0')).toBe(false)
   })
 
   it('aceita apenas https ou http local na URL de atualização', () => {

@@ -30,7 +30,9 @@ const SHA256 = /^[a-f0-9]{64}$/i
 export function parseVersion(input: unknown): number[] {
   const text = String(input ?? '').trim().replace(/^v/i, '').split(/[-+]/)[0]
   if (!/^\d+(\.\d+)*$/.test(text)) return []
-  return text.split('.').map((part) => Number(part))
+  const parts = text.split('.').map((part) => Number(part))
+  if (parts.some((part) => !Number.isSafeInteger(part))) return []
+  return parts
 }
 
 /** Verdadeiro apenas quando `candidate` é uma versão estável maior que `current`. */

@@ -92,12 +92,16 @@ export class CliBridge {
       case 'update': {
         if (!this.updater) return { ok: false, error: 'verificador de atualizações indisponível' }
         const action = String(this.arg(req, 'action') ?? 'check').toLowerCase()
-        if (action === 'check') return { ok: true, data: await this.updater.check() }
-        if (action === 'download') return { ok: true, data: await this.updater.download() }
-        if (action === 'status') return { ok: true, data: this.updater.getState() }
-        if (action === 'install') {
-          this.updater.install()
-          return { ok: true, data: this.updater.getState() }
+        try {
+          if (action === 'check') return { ok: true, data: await this.updater.check() }
+          if (action === 'download') return { ok: true, data: await this.updater.download() }
+          if (action === 'status') return { ok: true, data: this.updater.getState() }
+          if (action === 'install') {
+            this.updater.install()
+            return { ok: true, data: this.updater.getState() }
+          }
+        } catch (error) {
+          return { ok: false, error: error instanceof Error ? error.message : String(error) }
         }
         return { ok: false, error: `ação de atualização desconhecida: ${action}` }
       }

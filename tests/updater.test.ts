@@ -87,6 +87,15 @@ describe('updater', () => {
     expect(updater.getState().downloadedPath).toBeUndefined()
   })
 
+  it('mantém o instalador pronto quando a checagem automática roda de novo', async () => {
+    const { updater } = make(dir(), bytesFetch('conteudo do instalador'))
+    await updater.check()
+    const ready = await updater.download()
+    const again = await updater.check()
+    expect(again.status).toBe('ready')
+    expect(again.downloadedPath).toBe(ready.downloadedPath)
+  })
+
   it('agenda instalação gravando pending.json e pedindo o fechamento', async () => {
     const root = dir()
     const { updater, options } = make(root, bytesFetch('conteudo do instalador'))
@@ -134,5 +143,30 @@ describe('updater', () => {
     await expect(updater.applyPending()).rejects.toThrow('SHA-256')
     expect(spawnFn).not.toHaveBeenCalled()
     expect(existsSync(join(updates, 'pending.json'))).toBe(false)
+  })
+
+  it('mantém o marcador quando o instalador não consegue ser iniciado', async () => {
+    const root = dir()
+    const updates = join(root, 'updates')
+    mkdirSync(updates, { recursive: true })
+    const installer = join(updates, 'setup.exe')
+    writeFileSync(installer, 'conteudo do instalador')
+    writeFileSync(join(updates, 'pending.json'), JSON.stringify({
+      version: '0.1.2', path: installer, sha256: HASH
+    }))
+    const spawnFn = vi.fn(() => { throw new Error('sem permissão') })
+    const { updater } = make(root, jsonFetch(manifest), { spawnFn })
+    await expect(updater.applyPending()).rejects.toThrow('sem permissão')
+    expect(existsSync(join(updates, 'pending.json'))).toBe(true)
+  })
+
+  it('limpa o caminho baixado quando a instalação falha', async () => {
+    const { updater } = make(dir(), bytesFetch('conteudo do instalador'))
+    await updater.check()
+    const ready = await updater.download()
+    writeFileSync(ready.downloadedPath!, 'adulterado')
+    expect(() => updater.install()).toThrow('SHA-256')
+    expect(updater.getState().status).toBe('error')
+    expect(updater.getState().downloadedPath).toBeUndefined()
   })
 })
