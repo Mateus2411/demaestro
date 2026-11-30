@@ -250,7 +250,6 @@ app.whenReady().then(async () => {
     onState: (state) => sendToRenderer('update:status', state),
     onRequestQuit: () => app.quit(),
     onInstalled: () => {
-      app.relaunch()
       app.quit()
     }
   })

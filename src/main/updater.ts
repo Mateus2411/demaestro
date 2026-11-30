@@ -239,10 +239,13 @@ export class Updater {
       throw new Error('instalador pendente inválido')
     }
     if (hashFile(target) !== String(pending?.sha256 ?? '')) {
+      unlinkSync(file)
       throw new Error('SHA-256 do instalador pendente não confere')
     }
     unlinkSync(file)
-    const args = this.options.platform === 'win32' ? ['/S'] : []
+    // `--updated` faz o NSIS encerrar o app antigo antes de substituir os arquivos;
+    // `--force-run` relança o Demaestro ao final, mesmo em instalação silenciosa.
+    const args = this.options.platform === 'win32' ? ['/S', '--updated', '--force-run'] : []
     const child = this.spawnFn(target, args)
     child.on('error', (error: unknown) => this.emit({ status: 'error', message: String(error) }))
     child.on('exit', (code: number | null) => {
