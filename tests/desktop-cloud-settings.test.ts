@@ -17,11 +17,11 @@ describe('configurações de nuvem', () => {
     const normalized = normalizeSettings({
       ...DEFAULT_SETTINGS,
       cloudUrl: '  https://nuvem.example  ',
-      cloudEmail: '  keila@example.com ',
+      cloudEmail: '  user@example.com ',
       cloudToken: '  token-abc '
     })
     expect(normalized.cloudUrl).toBe('https://nuvem.example')
-    expect(normalized.cloudEmail).toBe('keila@example.com')
+    expect(normalized.cloudEmail).toBe('user@example.com')
     expect(normalized.cloudToken).toBe('token-abc')
     expect(normalized.theme).toBe(DEFAULT_SETTINGS.theme)
   })

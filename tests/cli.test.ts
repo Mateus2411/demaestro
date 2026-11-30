@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parseArgv, main, printResult } from '../cli/omaestri.mjs';
 
 describe('parseArgv', () => {
@@ -159,7 +161,7 @@ describe('no connection', () => {
     delete process.env.MAESTRI_PORT;
     delete process.env.MAESTRI_TOKEN;
     delete process.env.MAESTRI_TERMINAL_ID;
-    process.env.USERPROFILE = 'C:\\Users\\keila\\AppData\\Local\\Temp\\opencode\\no-demaestro-profile';
+    process.env.USERPROFILE = join(tmpdir(), 'no-demaestro-profile');
   });
 
   afterEach(() => {
