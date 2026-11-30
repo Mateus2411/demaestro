@@ -15,6 +15,10 @@ Pelo CLI (`cli/omaestri.mjs`), com o Demaestro aberto:
 - `omaestri context` — mostra o ambiente (contagens, agentes detectados, permissões, versão).
 - `omaestri briefing` — devolve um resumo em português com identidade, ambiente, comandos e regras de segurança.
 - `omaestri control focus|rename|message|interrupt <alvo> [texto]` — administra um nó do canvas.
+- `omaestri update check` — verifica no servidor configurado se há versão nova.
+- `omaestri update download` — baixa o instalador e confere o SHA-256.
+- `omaestri update install` — agenda a instalação para a próxima abertura.
+- `omaestri update status` — devolve o estado atual do verificador.
 
 ## Consciência do agente
 
@@ -36,7 +40,11 @@ Os eventos do renderer usam `window.dispatchEvent(new CustomEvent(...))`:
 - `demaestro:open-preset-chat` / `demaestro:open-settings` / `demaestro:open-awareness`
 - `demaestro:toggle-sidebar` / `demaestro:toggle-layers` / `demaestro:toggle-minimap`
 
-A ponte `window.demaestro` expõe IPC: `workspace:load`, `workspace:save`, `workspaces:load`, `workspaces:save`, `settings:load`, `settings:save`, `pty:create`, `pty:write`, `pty:resize`, `pty:kill`, `vault:list`, `bus:publish`, `page:attach`, `page:detach`, `cloud:connect`, `cloud:disconnect`, `cloud:sync`, `cloud:status`, `agents:list`, `app:version`.
+A ponte `window.demaestro` expõe IPC: `workspace:load`, `workspace:save`, `workspaces:load`, `workspaces:save`, `settings:load`, `settings:save`, `pty:create`, `pty:write`, `pty:resize`, `pty:kill`, `vault:list`, `bus:publish`, `page:attach`, `page:detach`, `cloud:connect`, `cloud:disconnect`, `cloud:sync`, `cloud:status`, `agents:list`, `app:version`, `update:check`, `update:download`, `update:install`, `update:state`.
+
+## Atualizações
+
+O app compara a versão instalada com o manifesto `latest.json` publicado pelo servidor. O download exige SHA-256 e tamanho do manifesto; a instalação é agendada para a próxima abertura. Para publicar um build já gerado, rode `npm run publish:release -- --version 0.1.1 --notes "Resumo"`. Nunca instale nem execute um instalador sem o hash conferir.
 
 ## Formato do workspace
 

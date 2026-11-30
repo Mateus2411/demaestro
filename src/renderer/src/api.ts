@@ -1,5 +1,6 @@
 import type { AppSettings, BusMessage, BusPublishInput, CliResponse, PresetId, TerminalStatus, Workspace } from '@shared/types'
 import type { WorkspaceRegistry } from '@shared/workspaces'
+import type { UpdateState } from '@shared/updates'
 
 export interface VaultNote {
   path: string
@@ -52,6 +53,11 @@ interface Bridge {
   onCloudStatus(cb: (status: string) => void): () => void
   agentsList(): Promise<Array<{ name: string; command: string; available: boolean; path: string }>>
   appVersion(): Promise<string>
+  updateState(): Promise<UpdateState | null>
+  updateCheck(): Promise<UpdateState>
+  updateDownload(): Promise<UpdateState>
+  updateInstall(): Promise<UpdateState>
+  onUpdateStatus(cb: (state: UpdateState) => void): () => void
 }
 
 const globalBridge = typeof window === 'undefined'
@@ -95,5 +101,10 @@ export const api: Bridge = {
   cloudStatus: () => bridge.cloudStatus(),
   onCloudStatus: (cb) => bridge.onCloudStatus(cb),
   agentsList: () => bridge.agentsList(),
-  appVersion: () => bridge.appVersion()
+  appVersion: () => bridge.appVersion(),
+  updateState: () => bridge.updateState(),
+  updateCheck: () => bridge.updateCheck(),
+  updateDownload: () => bridge.updateDownload(),
+  updateInstall: () => bridge.updateInstall(),
+  onUpdateStatus: (cb) => bridge.onUpdateStatus(cb)
 }

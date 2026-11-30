@@ -44,7 +44,12 @@ const bridge = {
   cloudStatus: () => ipcRenderer.invoke('cloud:status'),
   onCloudStatus: (cb: AnyFn) => listener('cloud:status', cb),
   agentsList: () => ipcRenderer.invoke('agents:list'),
-  appVersion: () => ipcRenderer.invoke('app:version')
+  appVersion: () => ipcRenderer.invoke('app:version'),
+  updateState: () => ipcRenderer.invoke('update:state'),
+  updateCheck: () => ipcRenderer.invoke('update:check'),
+  updateDownload: () => ipcRenderer.invoke('update:download'),
+  updateInstall: () => ipcRenderer.invoke('update:install'),
+  onUpdateStatus: (cb: AnyFn) => listener('update:status', cb)
 }
 
 contextBridge.exposeInMainWorld('demaestro', bridge)

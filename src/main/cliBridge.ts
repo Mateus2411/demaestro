@@ -11,6 +11,7 @@ import { isSafeVaultPath, vaultNotePath } from '../shared/obsidian'
 import { buildFlow } from './flows'
 import { detectAgents } from './agents'
 import { buildAgentIdentity, buildAwarenessBriefing, buildEnvironmentContext } from '../shared/agentAwareness'
+import type { Updater } from './updater'
 
 type AskRenderer = (action: string, payload: any) => Promise<any>
 
@@ -24,7 +25,8 @@ export class CliBridge {
     private bus: MessageBus = new MessageBus(),
     private getSettings: () => AppSettings = () => DEFAULT_SETTINGS,
     private pageController?: PageController,
-    private obsidian?: ObsidianVault
+    private obsidian?: ObsidianVault,
+    private updater?: Updater
   ) {}
 
   async handle(req: CliRequest): Promise<CliResponse> {
@@ -85,6 +87,19 @@ export class CliBridge {
         if (!text.trim()) return { ok: false, error: 'texto ausente' }
         this.pty.write(id, text + '\r')
         return { ok: true, data: { id, sent: text } }
+      }
+
+      case 'update': {
+        if (!this.updater) return { ok: false, error: 'verificador de atualizações indisponível' }
+        const action = String(this.arg(req, 'action') ?? 'check').toLowerCase()
+        if (action === 'check') return { ok: true, data: await this.updater.check() }
+        if (action === 'download') return { ok: true, data: await this.updater.download() }
+        if (action === 'status') return { ok: true, data: this.updater.getState() }
+        if (action === 'install') {
+          this.updater.install()
+          return { ok: true, data: this.updater.getState() }
+        }
+        return { ok: false, error: `ação de atualização desconhecida: ${action}` }
       }
 
       case 'list': {

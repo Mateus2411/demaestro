@@ -79,6 +79,12 @@ export function parseArgv(argv) {
     case 'briefing':
       break;
 
+    case 'update': {
+      const action = positionals.shift();
+      if (action) args.action = action;
+      break;
+    }
+
     case 'control': {
       args.action = positionals.shift() || 'focus';
       const target = flags.target !== undefined ? flags.target : positionals.shift();

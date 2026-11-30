@@ -16,11 +16,13 @@ import { PageController } from './pageController'
 import { ObsidianVault } from './obsidian'
 import { CloudClient } from './cloud'
 import { detectAgents } from './agents'
+import { Updater } from './updater'
 
 let mainWindow: BrowserWindow | null = null
 let pty: PtyManager
 let server: { port: number; close(): void } | null = null
 let bridge: CliBridge | null = null
+let updater: Updater | null = null
 let token = ''
 let settings: AppSettings = DEFAULT_SETTINGS
 const bus = new MessageBus()
@@ -68,6 +70,8 @@ function registerIpc() {
     } else if (cloud.getState() !== 'offline') {
       cloud.disconnect()
     }
+    if (settings.autoCheckEnabled) updater?.startAutoCheck()
+    else updater?.stopAutoCheck()
   })
 
   ipcMain.handle('cloud:connect', async (_event, input: { url?: unknown; token?: unknown }) => {
@@ -88,6 +92,20 @@ function registerIpc() {
   ipcMain.handle('cloud:status', () => cloud.getState())
   ipcMain.handle('agents:list', async () => detectAgents({ cache: false }))
   ipcMain.handle('app:version', () => app.getVersion())
+  ipcMain.handle('update:state', () => updater?.getState() ?? null)
+  ipcMain.handle('update:check', async () => {
+    if (!updater) throw new Error('verificador de atualizações indisponível')
+    return updater.check()
+  })
+  ipcMain.handle('update:download', async () => {
+    if (!updater) throw new Error('verificador de atualizações indisponível')
+    return updater.download()
+  })
+  ipcMain.handle('update:install', () => {
+    if (!updater) throw new Error('verificador de atualizações indisponível')
+    updater.install()
+    return updater.getState()
+  })
   ipcMain.on('cloud:pty-input', (_event, input: { nodeId?: unknown; data?: unknown }) => {
     const id = String(input?.nodeId ?? '')
     if (id) pty.write(id, String(input?.data ?? ''))
@@ -224,11 +242,32 @@ app.whenReady().then(async () => {
     void cloud.connect({ url: settings.cloudUrl, token: settings.cloudToken }).catch(() => {})
   }
 
+  updater = new Updater({
+    currentVersion: app.getVersion(),
+    getUpdateUrl: () => settings.updateUrl || settings.cloudUrl,
+    userDataDir: app.getPath('userData'),
+    platform: process.platform,
+    onState: (state) => sendToRenderer('update:status', state),
+    onRequestQuit: () => app.quit(),
+    onInstalled: () => {
+      app.relaunch()
+      app.quit()
+    }
+  })
   registerIpc()
-  const cliBridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings, pageController, obsidian)
+  const cliBridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings, pageController, obsidian, updater)
   bridge = cliBridge
   server = await startServer(token, (req: CliRequest) => cliBridge.handle(req))
   createWindow()
+
+  void updater.applyPending().then((applied) => {
+    if (applied || !settings.autoCheckEnabled) return
+    updater?.startAutoCheck()
+    void updater?.check().catch(() => {})
+  }).catch((error) => {
+    console.error('Falha ao aplicar atualização pendente:', error)
+    if (settings.autoCheckEnabled) updater?.startAutoCheck()
+  })
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

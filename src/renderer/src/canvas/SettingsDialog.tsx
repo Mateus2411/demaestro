@@ -15,6 +15,8 @@ import {
 import type { WorkspaceRegistry } from '@shared/workspaces'
 import { api } from '../api'
 import type { VaultStatus } from '../api'
+import { updateMessage } from '@shared/updates'
+import type { UpdateState } from '@shared/updates'
 
 interface SettingsDialogProps {
   open: boolean
@@ -33,6 +35,8 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [pageTimeout, setPageTimeout] = useState(String(settings.pageActionTimeout))
   const [vaultStatus, setVaultStatus] = useState<VaultStatus | null>(null)
   const [cloudStatus, setCloudStatus] = useState('Desconectado')
+  const [updateState, setUpdateState] = useState<UpdateState | null>(null)
+  const [updateBusy, setUpdateBusy] = useState(false)
   const [agents, setAgents] = useState<Array<{ name: string; available: boolean }>>([])
   const [registry, setRegistry] = useState<WorkspaceRegistry | null>(null)
   const [newWorkspaceName, setNewWorkspaceName] = useState('')
@@ -96,10 +100,16 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     void api.cloudStatus().then((status) => {
       if (alive) setCloudStatus(status === 'connected' ? 'Conectado' : 'Desconectado')
     }).catch(() => {})
+    const offUpdate = api.onUpdateStatus((state) => {
+      if (alive) setUpdateState(state)
+    })
+    void api.updateState().then((state) => {
+      if (alive && state) setUpdateState(state)
+    }).catch(() => {})
     void api.agentsList().then((list) => {
       if (alive) setAgents(list)
     }).catch(() => {})
-    return () => { alive = false; offCloud() }
+    return () => { alive = false; offCloud(); offUpdate() }
   }, [open])
 
   useEffect(() => {
@@ -204,6 +214,38 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     void api.vaultPick().then((path) => {
       if (path) setSettings({ obsidianVaultPath: path })
     }).catch(() => {})
+  }
+
+  const updateErrorState = (error: unknown): UpdateState => ({
+    status: 'error',
+    currentVersion: updateState?.currentVersion ?? '',
+    availableVersion: updateState?.availableVersion ?? '',
+    notes: '',
+    progress: 0,
+    message: error instanceof Error ? error.message : String(error)
+  })
+
+  const runUpdate = async (action: 'check' | 'download') => {
+    setUpdateBusy(true)
+    try {
+      const next = action === 'check' ? await api.updateCheck() : await api.updateDownload()
+      setUpdateState(next)
+    } catch (error) {
+      setUpdateState(updateErrorState(error))
+    } finally {
+      setUpdateBusy(false)
+    }
+  }
+
+  const installUpdate = async () => {
+    setUpdateBusy(true)
+    try {
+      setUpdateState(await api.updateInstall())
+    } catch (error) {
+      setUpdateState(updateErrorState(error))
+    } finally {
+      setUpdateBusy(false)
+    }
   }
 
   return (
@@ -430,6 +472,76 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               <button type="button" id="settings-cloud-disconnect" className="btn-secondary" onClick={() => {
                 void api.cloudDisconnect().catch(() => {})
               }}>Desconectar</button>
+            </span>
+          </div>
+        </div>
+
+        <div className="settings-section update-section" id="settings-updates">
+          <h3 className="settings-section-title">Atualizações</h3>
+          <div className="settings-row">
+            <label htmlFor="update-url">URL do servidor de atualizações</label>
+            <input
+              id="update-url"
+              className="dialog-input"
+              value={settings.updateUrl}
+              placeholder="Usa a URL da nuvem"
+              onChange={(event) => setSettings({ updateUrl: event.target.value })}
+            />
+          </div>
+          <div className="settings-row">
+            <label htmlFor="update-auto">Verificar automaticamente</label>
+            <input
+              id="update-auto"
+              type="checkbox"
+              checked={settings.autoCheckEnabled}
+              onChange={(event) => setSettings({ autoCheckEnabled: event.target.checked })}
+            />
+          </div>
+          <div className="settings-row">
+            <span>Versão instalada</span>
+            <span className="settings-status">{updateState?.currentVersion || '—'}</span>
+          </div>
+          <div className="settings-row">
+            <span className="update-status" id="update-status" role="status">
+              {updateState ? updateMessage(updateState) : 'Nenhuma verificação feita ainda.'}
+            </span>
+          </div>
+          {updateState?.status === 'downloading' && (
+            <div
+              className="update-progress"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(updateState.progress)}
+            >
+              <span style={{ width: `${Math.max(0, Math.min(100, Math.round(updateState.progress)))}%` }} />
+            </div>
+          )}
+          {updateState?.notes && <p className="update-notes">{updateState.notes}</p>}
+          <div className="settings-row">
+            <span>Ações de atualização</span>
+            <span className="settings-actions">
+              <button
+                type="button"
+                id="update-check"
+                className="btn-secondary"
+                disabled={updateBusy}
+                onClick={() => { void runUpdate('check') }}
+              >Verificar</button>
+              <button
+                type="button"
+                id="update-download"
+                className="btn-secondary"
+                disabled={updateBusy || updateState?.status !== 'available'}
+                onClick={() => { void runUpdate('download') }}
+              >Baixar</button>
+              <button
+                type="button"
+                id="update-install"
+                className="btn-secondary"
+                disabled={updateBusy || updateState?.status !== 'ready'}
+                onClick={() => { void installUpdate() }}
+              >Instalar</button>
             </span>
           </div>
         </div>
