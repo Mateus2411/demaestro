@@ -1,0 +1,94 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Demaestro">
+  <defs>
+    <linearGradient id="bg" x1="72" y1="24" x2="448" y2="492" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#141C29"/>
+      <stop offset="0.55" stop-color="#0C1119"/>
+      <stop offset="1" stop-color="#07090D"/>
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="0" cy="0" r="1" gradientTransform="translate(150 130) rotate(38) scale(250)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5AA9FF" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#5AA9FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-amber" cx="0" cy="0" r="1" gradientTransform="translate(330 400) rotate(-140) scale(230)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD60A" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFD60A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card-blue" x1="104" y1="112" x2="300" y2="252" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6FBCFF"/>
+      <stop offset="1" stop-color="#2E7DD6"/>
+    </linearGradient>
+    <linearGradient id="rope-a" x1="298" y1="188" x2="326" y2="156" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5AA9FF"/>
+      <stop offset="1" stop-color="#86EFAC"/>
+    </linearGradient>
+    <linearGradient id="rope-b" x1="248" y1="250" x2="278" y2="292" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5AA9FF"/>
+      <stop offset="1" stop-color="#FFD60A"/>
+    </linearGradient>
+    <linearGradient id="rope-c" x1="364" y1="206" x2="372" y2="290" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#86EFAC"/>
+      <stop offset="1" stop-color="#FFD60A"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <filter id="card-shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <filter id="bead-glow" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="tile">
+      <rect width="512" height="512" rx="112"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+    <rect width="512" height="512" fill="url(#grid)"/>
+    <rect width="512" height="512" fill="url(#glow-blue)"/>
+    <rect width="512" height="512" fill="url(#glow-amber)"/>
+
+    <!-- cordas -->
+    <path d="M298 190C313 182 312 162 324 154" stroke="url(#rope-a)" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+    <path d="M248 254C258 268 262 274 272 288" stroke="url(#rope-b)" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+    <path d="M366 206C374 232 378 258 374 284" stroke="url(#rope-c)" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+    <circle cx="311" cy="172" r="3.6" fill="#EAF3FF" opacity="0.95" filter="url(#bead-glow)"/>
+    <circle cx="260" cy="271" r="3.4" fill="#FFE98A" opacity="0.95" filter="url(#bead-glow)"/>
+    <circle cx="372" cy="246" r="3.2" fill="#B7F7D2" opacity="0.9" filter="url(#bead-glow)"/>
+
+    <!-- terminal -->
+    <g filter="url(#card-shadow)">
+      <rect x="104" y="112" width="196" height="140" rx="20" fill="#131A25" stroke="url(#card-blue)" stroke-width="2.4"/>
+      <circle cx="272" cy="134" r="5" fill="#86EFAC"/>
+      <path d="M131 143L142 155L131 167" stroke="#5AA9FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="153" y="141" width="82" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.34"/>
+      <rect x="131" y="179" width="118" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.3"/>
+      <rect x="131" y="197" width="86" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.2"/>
+      <rect x="131" y="215" width="64" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.12"/>
+    </g>
+
+    <!-- nota -->
+    <g filter="url(#card-shadow)">
+      <rect x="214" y="286" width="178" height="112" rx="18" fill="#FFD60A"/>
+      <rect x="236" y="310" width="96" height="9" rx="4.5" fill="#2A2205" fill-opacity="0.8"/>
+      <rect x="236" y="333" width="134" height="7" rx="3.5" fill="#2A2205" fill-opacity="0.5"/>
+      <rect x="236" y="350" width="112" height="7" rx="3.5" fill="#2A2205" fill-opacity="0.5"/>
+      <rect x="236" y="371" width="9" height="9" rx="2.5" stroke="#2A2205" stroke-opacity="0.65" stroke-width="2"/>
+      <rect x="254" y="372" width="58" height="7" rx="3.5" fill="#2A2205" fill-opacity="0.5"/>
+    </g>
+
+    <!-- portal -->
+    <g filter="url(#card-shadow)">
+      <circle cx="364" cy="160" r="44" fill="#0D2A21" stroke="#86EFAC" stroke-width="2.4"/>
+      <circle cx="364" cy="160" r="20" stroke="#86EFAC" stroke-opacity="0.85" stroke-width="1.8"/>
+      <ellipse cx="364" cy="160" rx="8.5" ry="20" stroke="#86EFAC" stroke-opacity="0.65" stroke-width="1.6"/>
+      <path d="M344 160H384" stroke="#86EFAC" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+  </g>
+  <rect x="1.2" y="1.2" width="509.6" height="509.6" rx="110.8" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="2.4"/>
+</svg>

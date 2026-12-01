@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createApp } from '../server/app.mjs'
 import { buildManifest, publishRelease } from '../scripts/publish-release.mjs'
+import { githubArtifactUrl } from '../scripts/publish-github-release.mjs'
 
 describe('servidor de atualizações', () => {
   let app: any = null
@@ -83,6 +84,26 @@ describe('servidor de atualizações', () => {
     expect(manifest.artifact.sha256).toBe(createHash('sha256').update('conteudo do instalador').digest('hex'))
     expect(manifest.artifact.size).toBe(22)
     expect(manifest.artifact.url).toBe('/api/releases/download/Demaestro%20Setup%200.1.2.exe')
+  })
+
+  it('gera manifesto com URL absoluta para release do GitHub', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'publish-github-'))
+    const exe = join(dir, 'Demaestro.Setup.0.1.2.exe')
+    writeFileSync(exe, 'conteudo do instalador')
+    const manifest = buildManifest({
+      exePath: exe,
+      version: '0.1.2',
+      artifactUrl: '/Mateus2411/demaestro/releases/download/v0.1.2/Demaestro.Setup.0.1.2.exe'
+    })
+    expect(manifest.artifact.url).toBe('/Mateus2411/demaestro/releases/download/v0.1.2/Demaestro.Setup.0.1.2.exe')
+    expect(manifest.artifact.size).toBe(22)
+  })
+
+  it('monta a URL do instalador hospedado no GitHub release', () => {
+    expect(githubArtifactUrl({ repo: 'Mateus2411/demaestro', version: 'v0.1.2', exePath: 'Demaestro.Setup.0.1.2.exe' }))
+      .toBe('/Mateus2411/demaestro/releases/download/v0.1.2/Demaestro.Setup.0.1.2.exe')
+    expect(githubArtifactUrl({ repo: 'Mateus2411/demaestro', version: '0.1.2', exePath: 'Demaestro Setup 0.1.2.exe' }))
+      .toBe('/Mateus2411/demaestro/releases/download/v0.1.2/Demaestro.Setup.0.1.2.exe')
   })
 
   it('copia o exe e grava latest.json no diretório de releases', () => {

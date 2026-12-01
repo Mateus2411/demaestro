@@ -17,6 +17,7 @@ import { ObsidianVault } from './obsidian'
 import { CloudClient } from './cloud'
 import { detectAgents } from './agents'
 import { Updater } from './updater'
+import { DEFAULT_UPDATE_URL } from '../shared/updates'
 
 let mainWindow: BrowserWindow | null = null
 let pty: PtyManager
@@ -244,7 +245,7 @@ app.whenReady().then(async () => {
 
   updater = new Updater({
     currentVersion: app.getVersion(),
-    getUpdateUrl: () => settings.updateUrl || settings.cloudUrl,
+    getUpdateUrl: () => settings.updateUrl || settings.cloudUrl || DEFAULT_UPDATE_URL,
     userDataDir: app.getPath('userData'),
     platform: process.platform,
     onState: (state) => sendToRenderer('update:status', state),

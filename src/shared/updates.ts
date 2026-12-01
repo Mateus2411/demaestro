@@ -26,6 +26,9 @@ export interface UpdateState {
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '::1', '[::1]'])
 const SHA256 = /^[a-f0-9]{64}$/i
 
+/** Último release público, consultado pela API para evitar cache de asset trocado. */
+export const DEFAULT_UPDATE_URL = 'https://api.github.com/repos/Mateus2411/demaestro/releases/latest'
+
 /** Partes numéricas de uma versão, sem prefixo `v` nem sufixo pré-release. */
 export function parseVersion(input: unknown): number[] {
   const text = String(input ?? '').trim().replace(/^v/i, '').split(/[-+]/)[0]
@@ -66,6 +69,36 @@ export function assertSafeUpdateUrl(input: unknown): string {
     throw new Error('URL de atualização inválida')
   }
   return parsed.toString().replace(/\/+$/, '')
+}
+
+/** Verifica se a URL aponta para o último release da API do GitHub. */
+export function isGitHubReleaseUrl(input: unknown): boolean {
+  try {
+    const url = new URL(assertSafeUpdateUrl(input))
+    return url.hostname.toLowerCase() === 'api.github.com' && /\/releases\/latest$/.test(url.pathname)
+  } catch {
+    return false
+  }
+}
+
+/** Localiza o asset `latest.json` na resposta da API de releases do GitHub. */
+export function githubReleaseAssetUrl(release: unknown): string {
+  const assets = (release as { assets?: unknown } | null)?.assets
+  if (!Array.isArray(assets)) return ''
+  const asset = assets.find((item: any) =>
+    item?.name === 'latest.json' && typeof item?.browser_download_url === 'string')
+  try {
+    return asset ? assertSafeUpdateUrl(asset.browser_download_url) : ''
+  } catch {
+    return ''
+  }
+}
+
+/** URL do manifesto: aceita a base do servidor, um latest.json direto ou a API de releases. */
+export function manifestUrl(input: unknown): string {
+  const base = assertSafeUpdateUrl(input)
+  if (isGitHubReleaseUrl(base) || /(?:^|\/)(?:latest\.json|api\/releases\/latest)$/i.test(base)) return base
+  return `${base}/api/releases/latest`
 }
 
 /** Artefato relativo ou absoluto, desde que na mesma origem do manifesto. */

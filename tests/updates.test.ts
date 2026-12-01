@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DEFAULT_UPDATE_URL,
   assertSafeUpdateUrl,
+  githubReleaseAssetUrl,
+  isGitHubReleaseUrl,
   isNewerVersion,
+  manifestUrl,
   normalizeManifest,
   parseVersion,
   resolveArtifactUrl,
@@ -26,6 +30,25 @@ describe('atualização', () => {
     expect(() => assertSafeUpdateUrl('file:///C:/temp')).toThrow('URL de atualização inválida')
     expect(() => assertSafeUpdateUrl('http://evil.test')).toThrow('URL de atualização inválida')
     expect(() => assertSafeUpdateUrl('https://user:pass@nuvem.test')).toThrow('URL de atualização inválida')
+  })
+
+  it('usa a API do último release do GitHub como origem padrão de atualização', () => {
+    expect(assertSafeUpdateUrl(DEFAULT_UPDATE_URL)).toBe(DEFAULT_UPDATE_URL)
+    expect(DEFAULT_UPDATE_URL).toBe('https://api.github.com/repos/Mateus2411/demaestro/releases/latest')
+    expect(manifestUrl(DEFAULT_UPDATE_URL)).toBe(DEFAULT_UPDATE_URL)
+    expect(isGitHubReleaseUrl(DEFAULT_UPDATE_URL)).toBe(true)
+    expect(isGitHubReleaseUrl('https://nuvem.test/updates')).toBe(false)
+    expect(githubReleaseAssetUrl({
+      assets: [
+        { name: 'instalador.exe', browser_download_url: 'https://github.com/o/r/releases/download/v1/a.exe' },
+        { name: 'latest.json', browser_download_url: 'https://github.com/o/r/releases/download/v1/latest.json' }
+      ]
+    })).toBe('https://github.com/o/r/releases/download/v1/latest.json')
+    expect(githubReleaseAssetUrl({ assets: [] })).toBe('')
+    expect(manifestUrl('https://nuvem.test/updates')).toBe('https://nuvem.test/updates/api/releases/latest')
+    expect(resolveArtifactUrl('https://github.com/Mateus2411/demaestro/releases/latest/download/latest.json',
+      '/Mateus2411/demaestro/releases/download/v0.1.0/setup.exe'))
+      .toBe('https://github.com/Mateus2411/demaestro/releases/download/v0.1.0/setup.exe')
   })
 
   it('resolve o artefato na mesma origem do manifesto', () => {

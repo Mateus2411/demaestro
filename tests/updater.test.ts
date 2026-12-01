@@ -62,6 +62,52 @@ describe('updater', () => {
     expect((await updater.check()).status).toBe('up-to-date')
   })
 
+  it('busca o manifesto diretamente quando a URL já aponta para latest.json', async () => {
+    const urls: string[] = []
+    const fetchFn = vi.fn(async (input: string | URL | Request) => {
+      urls.push(String(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url))
+      return new Response(JSON.stringify({ ...manifest, version: '0.1.0' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' }
+      })
+    }) as unknown as typeof fetch
+    const { updater } = make(dir(), fetchFn, {
+      getUpdateUrl: () => 'https://github.com/Mateus2411/demaestro/releases/latest/download/latest.json'
+    })
+    expect((await updater.check()).status).toBe('up-to-date')
+    expect(urls).toEqual(['https://github.com/Mateus2411/demaestro/releases/latest/download/latest.json'])
+  })
+
+  it('encontra latest.json no último release da API do GitHub e resolve o instalador por lá', async () => {
+    const urls: string[] = []
+    const githubManifest = {
+      ...manifest,
+      artifact: { ...manifest.artifact, url: '/Mateus2411/demaestro/releases/download/v0.1.2/Demaestro.Setup.0.1.2.exe' }
+    }
+    const fetchFn = vi.fn(async (input: string | URL | Request) => {
+      const url = String(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
+      urls.push(url)
+      if (url.includes('api.github.com')) {
+        return new Response(JSON.stringify({
+          tag_name: 'v0.1.2',
+          assets: [{ name: 'latest.json', browser_download_url: 'https://github.com/Mateus2411/demaestro/releases/download/v0.1.2/latest.json' }]
+        }), { status: 200, headers: { 'content-type': 'application/json' } })
+      }
+      if (url.endsWith('latest.json')) {
+        return new Response(JSON.stringify(githubManifest), { status: 200, headers: { 'content-type': 'application/json' } })
+      }
+      return new Response('conteudo do instalador', { status: 200 })
+    }) as unknown as typeof fetch
+    const { updater } = make(dir(), fetchFn, {
+      getUpdateUrl: () => 'https://api.github.com/repos/Mateus2411/demaestro/releases/latest'
+    })
+    expect((await updater.check()).status).toBe('available')
+    await updater.download()
+    expect(urls[0]).toBe('https://api.github.com/repos/Mateus2411/demaestro/releases/latest')
+    expect(urls[1]).toBe('https://github.com/Mateus2411/demaestro/releases/download/v0.1.2/latest.json')
+    expect(urls[2]).toBe('https://github.com/Mateus2411/demaestro/releases/download/v0.1.2/Demaestro.Setup.0.1.2.exe')
+  })
+
   it('falha com URL vazia sem tentar rede', async () => {
     const fetchFn = jsonFetch(manifest)
     const { updater } = make(dir(), fetchFn, { getUpdateUrl: () => '' })

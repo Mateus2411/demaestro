@@ -13,8 +13,15 @@ Workspace espacial para agentes de IA no Windows: um canvas infinito onde termin
 
 Baixe o instalador mais recente na página de
 [releases](https://github.com/Mateus2411/demaestro/releases) e execute o `.exe`.
-O app verifica atualizações em **Configurações → Atualizações** (`Ctrl+,`), ou
-pelo comando `omaestri update`.
+O app verifica atualizações automaticamente e também em
+**Configurações → Atualizações** (`Ctrl+,`), ou pelo comando `omaestri update`.
+
+Por padrão, a checagem usa o manifesto público da última release
+(`latest.json` em [releases](https://github.com/Mateus2411/demaestro/releases)),
+sem exigir conta ou servidor de nuvem configurado. O campo **URL de atualização**
+nas configurações permite apontar para outro servidor; deixe em branco para usar
+o padrão. O download só aceita artefatos cujo SHA-256 e tamanho conferem com o
+manifesto, e a instalação é concluída na próxima abertura do app.
 
 > O instalador ainda não é assinado digitalmente. Na primeira execução, o
 > SmartScreen pode pedir confirmação em **Mais informações → Executar assim mesmo**.
@@ -39,7 +46,8 @@ npm run dev
 | `npm run build` | Gera o instalador NSIS em `dist/` |
 | `npm run build:dir` | Gera o app descompactado em `dist/win-unpacked/` |
 | `npm run build:mobile` | Gera a PWA mobile |
-| `npm run publish:release` | Publica um instalador no servidor de releases |
+| `npm run publish:release` | Publica um instalador no servidor de releases local |
+| `npm run publish:github` | Sobe `latest.json` com SHA-256 para a release do GitHub |
 
 > Se `npm ci` falhar ao recompilar o `node-pty`, use `npm install`. Para rodar
 > apenas tipos e testes, `npm install --ignore-scripts` é suficiente.

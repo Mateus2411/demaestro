@@ -4,7 +4,10 @@ import { basename, join, resolve, sep } from 'node:path'
 import { spawn } from 'node:child_process'
 import {
   assertSafeUpdateUrl,
+  githubReleaseAssetUrl,
+  isGitHubReleaseUrl,
   isNewerVersion,
+  manifestUrl,
   normalizeManifest,
   resolveArtifactUrl
 } from '../shared/updates'
@@ -54,6 +57,7 @@ function safeName(url: string): string {
 export class Updater {
   private state: UpdateState
   private manifest: ReleaseManifest | null = null
+  private manifestSource = ''
   private timer: ReturnType<typeof setInterval> | undefined
   private checking = false
   private readonly fetchFn: typeof fetch
@@ -107,13 +111,25 @@ export class Updater {
     try {
       const base = this.baseUrl()
       this.emit({ status: 'checking', message: 'Verificando atualizações...', progress: 0 })
-      const response = await this.fetchFn(`${base}/api/releases/latest`, {
+      const source = manifestUrl(base)
+      const response = await this.fetchFn(source, {
         headers: { accept: 'application/json' }
       })
       if (!response.ok) throw new Error(`servidor de atualizações respondeu ${response.status}`)
-      const manifest = normalizeManifest(await response.json())
+      const raw = await response.json()
+      let manifestSource = source
+      let data = raw
+      if (isGitHubReleaseUrl(source)) {
+        manifestSource = githubReleaseAssetUrl(raw)
+        if (!manifestSource) throw new Error('manifesto não encontrado no release')
+        const asset = await this.fetchFn(manifestSource, { headers: { accept: 'application/json' } })
+        if (!asset.ok) throw new Error(`manifesto do release respondeu ${asset.status}`)
+        data = await asset.json()
+      }
+      const manifest = normalizeManifest(data)
       if (!manifest) throw new Error('manifesto de atualização inválido')
       this.manifest = null
+      this.manifestSource = manifestSource
       if (isNewerVersion(manifest.version, this.options.currentVersion)) {
         this.manifest = manifest
         const ready =
@@ -161,7 +177,7 @@ export class Updater {
         throw new Error('nenhuma atualização disponível')
       }
       const manifest = this.manifest
-      const url = resolveArtifactUrl(this.baseUrl(), manifest.artifact.url)
+      const url = resolveArtifactUrl(this.manifestSource || this.baseUrl(), manifest.artifact.url)
       const response = await this.fetchFn(url)
       if (!response.ok) throw new Error(`download respondeu ${response.status}`)
       const body = response.body

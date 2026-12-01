@@ -11,7 +11,7 @@ function readArg(name, fallback = '') {
 }
 
 /** Manifesto versionado a partir de um instalador já gerado. */
-export function buildManifest({ exePath, version, notes = '', publishedAt = new Date().toISOString() }) {
+export function buildManifest({ exePath, version, notes = '', publishedAt = new Date().toISOString(), artifactUrl = '' }) {
   const bytes = readFileSync(exePath)
   const cleanVersion = String(version ?? '').trim().replace(/^v/i, '')
   if (!/^\d+(\.\d+)*$/.test(cleanVersion)) throw new Error('versão inválida')
@@ -20,7 +20,7 @@ export function buildManifest({ exePath, version, notes = '', publishedAt = new 
     notes: String(notes ?? '').trim(),
     publishedAt,
     artifact: {
-      url: `/api/releases/download/${encodeURIComponent(basename(exePath))}`,
+      url: artifactUrl || `/api/releases/download/${encodeURIComponent(basename(exePath))}`,
       sha256: createHash('sha256').update(bytes).digest('hex'),
       size: bytes.length
     }
@@ -28,8 +28,8 @@ export function buildManifest({ exePath, version, notes = '', publishedAt = new 
 }
 
 /** Copia o exe e grava `latest.json` no diretório servido pelo servidor local. */
-export function publishRelease({ exePath, version, notes, outDir, publishedAt }) {
-  const manifest = buildManifest({ exePath, version, notes, publishedAt })
+export function publishRelease({ exePath, version, notes, outDir, publishedAt, artifactUrl = '' }) {
+  const manifest = buildManifest({ exePath, version, notes, publishedAt, artifactUrl })
   const dir = resolve(String(outDir))
   mkdirSync(dir, { recursive: true })
   copyFileSync(exePath, join(dir, basename(exePath)))
