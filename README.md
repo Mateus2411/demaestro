@@ -7,6 +7,8 @@
 
 Workspace espacial para agentes de IA no Windows: um canvas infinito onde terminais, notas e portais web vivem lado a lado, conectados por cordas e controlados por um CLI local.
 
+![Demaestro - workspace espacial para agentes de IA](Imagem-Principal.png)
+
 ## Instalação
 
 Baixe o instalador mais recente na página de
