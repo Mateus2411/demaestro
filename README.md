@@ -16,9 +16,9 @@ Baixe o instalador mais recente na página de
 O app verifica atualizações automaticamente e também em
 **Configurações → Atualizações** (`Ctrl+,`), ou pelo comando `omaestri update`.
 
-Por padrão, a checagem usa o manifesto público da última release
-(`latest.json` em [releases](https://github.com/Mateus2411/demaestro/releases)),
-sem exigir conta ou servidor de nuvem configurado. O campo **URL de atualização**
+Por padrão, a checagem consulta a API do último release no GitHub e lê o
+manifesto `latest.json` publicado nele, sem exigir conta ou servidor de nuvem
+configurado. O campo **URL de atualização**
 nas configurações permite apontar para outro servidor; deixe em branco para usar
 o padrão. O download só aceita artefatos cujo SHA-256 e tamanho conferem com o
 manifesto, e a instalação é concluída na próxima abertura do app.
