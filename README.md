@@ -9,6 +9,8 @@ Workspace espacial para agentes de IA no Windows: um canvas infinito onde termin
 
 ![Demaestro - workspace espacial para agentes de IA](Imagem-Principal.png)
 
+**Comece aqui:** [guia passo a passo para vincular notas, nuvem e agentes](TUTORIAL.md).
+
 ## Instalação
 
 Baixe o instalador mais recente na página de

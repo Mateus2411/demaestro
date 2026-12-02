@@ -68,6 +68,7 @@ describe('comandos e painel de atualização', () => {
     const dialog = read('src/renderer/src/canvas/SettingsDialog.tsx')
     expect(dialog).toContain('Atualizações')
     expect(dialog).toContain('id="update-url"')
+    expect(dialog).toContain('Usa o release do GitHub')
     expect(dialog).toContain('id="update-auto"')
     expect(dialog).toContain('id="update-check"')
     expect(dialog).toContain('id="update-download"')

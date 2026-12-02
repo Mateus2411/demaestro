@@ -448,6 +448,18 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             />
           </div>
           <div className="settings-row">
+            <label htmlFor="settings-cloud-token">Token da nuvem</label>
+            <input
+              id="settings-cloud-token"
+              className="dialog-input"
+              type="password"
+              value={settings.cloudToken}
+              placeholder="Cole o token do login na nuvem"
+              autoComplete="off"
+              onChange={(event) => setSettings({ cloudToken: event.target.value })}
+            />
+          </div>
+          <div className="settings-row">
             <span>Status</span>
             <span className="settings-status">{cloudStatus}</span>
           </div>
@@ -484,7 +496,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               id="update-url"
               className="dialog-input"
               value={settings.updateUrl}
-              placeholder="Usa a URL da nuvem"
+              placeholder="Usa o release do GitHub"
               onChange={(event) => setSettings({ updateUrl: event.target.value })}
             />
           </div>

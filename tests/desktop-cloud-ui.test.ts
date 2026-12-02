@@ -11,6 +11,8 @@ describe('UI de nuvem no desktop', () => {
     expect(source).toContain('<h3 className="settings-section-title">Nuvem</h3>')
     expect(source).toContain('settings-cloud-url')
     expect(source).toContain('settings-cloud-email')
+    expect(source).toContain('settings-cloud-token')
+    expect(source).toContain('Token da nuvem')
     expect(source).toContain('Conectar')
     expect(source).toContain('Desconectar')
     expect(source).toContain('Conectado')
