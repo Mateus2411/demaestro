@@ -15,6 +15,7 @@ export const COMMANDS: Command[] = [
   { id: 'minimap', label: 'Minimapa', hint: 'Mostrar ou ocultar minimapa', event: 'demaestro:toggle-minimap' },
   { id: 'sidebar', label: 'Sidebar', hint: 'Mostrar ou ocultar a sidebar', event: 'demaestro:toggle-sidebar' },
   { id: 'settings', label: 'Configurações', hint: 'Abrir configurações', event: 'demaestro:open-settings' },
+  { id: 'guide', label: 'Guia de primeiros passos', hint: 'Aprender a vincular notas, nuvem e agentes', event: 'demaestro:open-guide' },
   { id: 'cloud-connect', label: 'Nuvem: conectar', hint: 'Conectar a conta na nuvem', event: 'demaestro:cloud-connect' },
   { id: 'cloud-sync', label: 'Nuvem: sincronizar agora', hint: 'Enviar workspace e registry para a nuvem', event: 'demaestro:cloud-sync' },
   { id: 'flow', label: 'Fluxo: criar a partir de descrição', hint: 'Pedir à IA para montar nós e conexões', event: 'demaestro:create-flow' },

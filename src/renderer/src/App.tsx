@@ -15,6 +15,7 @@ import { VaultComposeDialog } from './canvas/VaultComposeDialog'
 import { VaultExplorerDialog } from './canvas/VaultExplorerDialog'
 import { PresetChatDialog } from './canvas/PresetChatDialog'
 import { AgentAwarenessDialog } from './canvas/AgentAwarenessDialog'
+import { GuideDialog } from './canvas/GuideDialog'
 import { ConnectedLayersPanel } from './canvas/LayersPanel'
 import { CommandPalette } from './canvas/CommandPalette'
 import { portals } from './canvas/portalRegistry'
@@ -52,6 +53,7 @@ export default function App() {
   const [editorNodeId, setEditorNodeId] = useState<string | null>(null)
   const [presetChatOpen, setPresetChatOpen] = useState(false)
   const [awarenessOpen, setAwarenessOpen] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   const [layersOpen, setLayersOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -77,6 +79,7 @@ export default function App() {
     }
     const openPresetChat = () => setPresetChatOpen(true)
     const openAwareness = () => setAwarenessOpen(true)
+    const openGuide = () => setGuideOpen(true)
     const openVaultExplorer = () => setExplorerOpen(true)
     const toggleLayers = () => setLayersOpen((open) => !open)
     const toggleMinimap = () => setMinimapOpen((open) => !open)
@@ -109,6 +112,7 @@ export default function App() {
     window.addEventListener('demaestro:open-note-editor', openNoteEditor)
     window.addEventListener('demaestro:open-preset-chat', openPresetChat)
     window.addEventListener('demaestro:open-awareness', openAwareness)
+    window.addEventListener('demaestro:open-guide', openGuide)
     window.addEventListener('demaestro:toggle-layers', toggleLayers)
     window.addEventListener('demaestro:toggle-minimap', toggleMinimap)
     window.addEventListener('demaestro:create-terminal', createTerminal)
@@ -119,6 +123,7 @@ export default function App() {
       window.removeEventListener('demaestro:open-note-editor', openNoteEditor)
       window.removeEventListener('demaestro:open-preset-chat', openPresetChat)
       window.removeEventListener('demaestro:open-awareness', openAwareness)
+      window.removeEventListener('demaestro:open-guide', openGuide)
       window.removeEventListener('demaestro:toggle-layers', toggleLayers)
       window.removeEventListener('demaestro:toggle-minimap', toggleMinimap)
       window.removeEventListener('demaestro:create-flow', createFlow)
@@ -354,6 +359,14 @@ export default function App() {
       />
       <PresetChatDialog open={presetChatOpen} onClose={() => setPresetChatOpen(false)} />
       <AgentAwarenessDialog open={awarenessOpen} onClose={() => setAwarenessOpen(false)} />
+      <GuideDialog
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        onOpenSettings={() => {
+          setGuideOpen(false)
+          setSettingsOpen(true)
+        }}
+      />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <datalist id="demaestro-node-names">
         {NODE_NAME_SUGGESTIONS.map((name) => <option key={name} value={name} />)}

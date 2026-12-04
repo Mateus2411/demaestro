@@ -4,6 +4,10 @@ Este guia é para quem nunca usou o Demaestro. Aqui, **vincular** significa liga
 algo que você já tem — uma pasta de notas, uma conta na nuvem ou um agente de IA —
 ao canvas do app. Não é preciso saber programar.
 
+> **Dentro do app:** clique no ícone **?** na barra lateral, use `Ctrl+K` →
+> **Guia de primeiros passos** ou abra **Configurações → Ajuda → Abrir guia**.
+> O guia dentro do app tem os mesmos passos, sem precisar de internet.
+
 ![Canvas do Demaestro](docs/screens/canvas-light.png)
 
 ## Antes de começar

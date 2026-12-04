@@ -39,7 +39,14 @@ export function EmptyState() {
           </button>
         ))}
       </div>
-      <span className="empty-hint">Arraste para navegar · Ctrl+scroll para zoom</span>
+      <div className="empty-footer">
+        <span className="empty-hint">Arraste para navegar · Ctrl+scroll para zoom</span>
+        <button
+          type="button"
+          className="empty-help"
+          onClick={() => window.dispatchEvent(new Event('demaestro:open-guide'))}
+        >Primeiros passos</button>
+      </div>
     </div>
   )
 }

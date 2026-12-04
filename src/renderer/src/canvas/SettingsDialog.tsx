@@ -248,10 +248,31 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
     }
   }
 
+  const openGuide = () => {
+    closeDialog()
+    window.dispatchEvent(new Event('demaestro:open-guide'))
+  }
+
   return (
     <div className="dialog-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialog() }}>
       <section className="settings-dialog dialog" role="dialog" aria-modal="true" aria-label="Configurações">
         <h2 className="dialog-title">Configurações</h2>
+
+        <div className="settings-section" id="settings-guide">
+          <h3 className="settings-section-title">Ajuda</h3>
+          <div className="settings-row">
+            <span>Primeiros passos</span>
+            <button
+              type="button"
+              id="settings-open-guide"
+              className="btn-secondary"
+              onClick={openGuide}
+            >Abrir guia</button>
+          </div>
+          <p className="settings-hint">
+            Aprenda a vincular notas, nuvem e agentes, sem precisar programar.
+          </p>
+        </div>
 
         <div className="settings-section">
           <h3 className="settings-section-title">Aparência</h3>

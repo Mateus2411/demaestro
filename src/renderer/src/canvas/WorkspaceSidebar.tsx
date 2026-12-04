@@ -52,6 +52,15 @@ export function WorkspaceSidebar({ open = true, onToggle = () => {} }: Workspace
           <button
             type="button"
             className="sidebar-settings"
+            onClick={() => window.dispatchEvent(new Event('demaestro:open-guide'))}
+            title="Guia de primeiros passos"
+            aria-label="Guia de primeiros passos"
+          >
+            <Icon name="help" size={15} />
+          </button>
+          <button
+            type="button"
+            className="sidebar-settings"
             onClick={() => window.dispatchEvent(new Event('demaestro:open-settings'))}
             title="Configurações"
             aria-label="Configurações"
