@@ -58,6 +58,7 @@ interface Bridge {
   updateDownload(): Promise<UpdateState>
   updateInstall(): Promise<UpdateState>
   onUpdateStatus(cb: (state: UpdateState) => void): () => void
+  onTogglePalette(cb: () => void): () => void
 }
 
 const globalBridge = typeof window === 'undefined'
@@ -106,5 +107,6 @@ export const api: Bridge = {
   updateCheck: () => bridge.updateCheck(),
   updateDownload: () => bridge.updateDownload(),
   updateInstall: () => bridge.updateInstall(),
-  onUpdateStatus: (cb) => bridge.onUpdateStatus(cb)
+  onUpdateStatus: (cb) => bridge.onUpdateStatus(cb),
+  onTogglePalette: (cb) => bridge.onTogglePalette(cb)
 }

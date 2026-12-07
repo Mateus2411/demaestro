@@ -22,6 +22,7 @@ import { portals } from './canvas/portalRegistry'
 import { originAllowed } from '@shared/origins'
 import { resolveStartupWorkspaceId } from '@shared/workspaces'
 import { isCommandPaletteShortcut, isRenameShortcut, isSettingsShortcut, isTextEntryTarget } from '@shared/shortcuts'
+import { worldFromScreen, clampZoom } from './canvas/geometry'
 import { NODE_NAME_SUGGESTIONS } from '@shared/nodeNames'
 import { addCanvasNode } from './canvas/createNode'
 import { handleNote } from './cliHandlers/notes'
@@ -57,6 +58,11 @@ export default function App() {
   const [layersOpen, setLayersOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [paletteOpen, setPaletteOpen] = useState(false)
+
+  useEffect(() => {
+    const dispose = api.onTogglePalette(() => setPaletteOpen((open) => !open))
+    return () => dispose()
+  }, [])
   const [ready, setReady] = useState(false)
   const toggleSidebar = () => setSidebarOpen((open) => !open)
 
@@ -107,6 +113,7 @@ export default function App() {
     window.addEventListener('demaestro:toggle-sidebar', toggleSidebar)
     const createTerminal = () => { addCanvasNode('terminal') }
     const createNote = () => { addCanvasNode('note') }
+    const createPortal = () => { addCanvasNode('portal') }
     window.addEventListener('demaestro:open-vault-compose', openCompose)
     window.addEventListener('demaestro:open-vault-explorer', openVaultExplorer)
     window.addEventListener('demaestro:open-note-editor', openNoteEditor)
@@ -117,6 +124,7 @@ export default function App() {
     window.addEventListener('demaestro:toggle-minimap', toggleMinimap)
     window.addEventListener('demaestro:create-terminal', createTerminal)
     window.addEventListener('demaestro:create-note', createNote)
+    window.addEventListener('demaestro:create-portal', createPortal)
     return () => {
       window.removeEventListener('demaestro:open-vault-compose', openCompose)
       window.removeEventListener('demaestro:open-vault-explorer', openVaultExplorer)
@@ -132,6 +140,7 @@ export default function App() {
       window.removeEventListener('demaestro:toggle-sidebar', toggleSidebar)
       window.removeEventListener('demaestro:create-terminal', createTerminal)
       window.removeEventListener('demaestro:create-note', createNote)
+      window.removeEventListener('demaestro:create-portal', createPortal)
     }
   }, [])
 
@@ -272,6 +281,24 @@ export default function App() {
       if (isCommandPaletteShortcut(event)) {
         event.preventDefault()
         setPaletteOpen((open) => !open)
+        return
+      }
+      if (event.ctrlKey && (event.key === '=' || event.key === '+')) {
+        event.preventDefault()
+        const vp = useWorkspace.getState().workspace.viewport
+        const center = { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+        const world = worldFromScreen(center, vp)
+        const newZoom = clampZoom(vp.zoom * 1.25)
+        useWorkspace.getState().setViewport({ x: center.x - world.x * newZoom, y: center.y - world.y * newZoom, zoom: newZoom })
+        return
+      }
+      if (event.ctrlKey && event.key === '-') {
+        event.preventDefault()
+        const vp = useWorkspace.getState().workspace.viewport
+        const center = { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+        const world = worldFromScreen(center, vp)
+        const newZoom = clampZoom(vp.zoom / 1.25)
+        useWorkspace.getState().setViewport({ x: center.x - world.x * newZoom, y: center.y - world.y * newZoom, zoom: newZoom })
         return
       }
       if (isRenameShortcut(event)) {

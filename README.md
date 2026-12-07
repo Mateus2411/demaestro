@@ -10,7 +10,7 @@ Workspace espacial para agentes de IA no Windows: um canvas infinito onde termin
 ![Demaestro - workspace espacial para agentes de IA](Imagem-Principal.png)
 
 **Comece aqui:** abra o **Guia de primeiros passos** dentro do app (ícone **?** na
-barra lateral, `Ctrl+K` ou Configurações → Ajuda) ou leia o
+barra lateral, `Ctrl+P` ou Configurações → Ajuda) ou leia o
 [guia passo a passo com imagens](TUTORIAL.md).
 
 ## Instalação
@@ -165,7 +165,7 @@ O ícone de **Camadas** na dock inferior direita abre um painel com os nós em o
 
 O ícone de painel no canto superior direito da sidebar esconde a sidebar; um botão no canto superior esquerdo a traz de volta. O comando **Sidebar** na paleta faz o mesmo.
 
-`Ctrl+K` (ou `Cmd+K`) abre a paleta de comandos: digite para filtrar, use `↑`/`↓` para navegar, `Enter` para executar e `Esc` para fechar. Os comandos são **Novo terminal**, **Nova nota**, **Nota no vault**, **Explorador da vault**, **Chat de preset**, **Camadas**, **Minimapa**, **Sidebar** e **Configurações** — nenhum botão novo foi adicionado à toolbar principal.
+`Ctrl+P` (ou `Cmd+P`) abre a paleta de comandos, uma janela flutuante central com busca instantânea, categorias e comandos recentes. Digite para filtrar, use `↑`/`↓` para navegar, `Tab` para trocar de categoria, `Enter` para executar e `Esc` para fechar. A paleta encontra ações e configurações do app; os eventos continuam sendo os mesmos da toolbar — nenhum botão novo foi adicionado à toolbar principal.
 
 ## Atalhos do canvas
 
@@ -173,7 +173,7 @@ O ícone de painel no canto superior direito da sidebar esconde a sidebar; um bo
 - Botão do meio ou Espaço + arrastar: pan
 - Clique em um nó: selecionar; modo Conectar + clique em outro nó: criar corda
 - Delete: remover nó selecionado; Ctrl+0: resetar zoom
-- Ctrl+K / Cmd+K: abrir ou fechar a paleta de comandos
+- Ctrl+P / Cmd+P: abrir ou fechar a paleta de comandos
 
 As cordas entre nós usam um solver Verlet leve: leve queda, amortecimento e pontas presas às bordas. Ao arrastar um nó, a corda balança a partir da posição atual em vez de reiniciar.
 

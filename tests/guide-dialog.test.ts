@@ -15,7 +15,7 @@ describe('Guia de primeiros passos dentro do app', () => {
     expect(dialog).toContain('Agentes e terminais')
     expect(dialog).toContain('Atualizações')
     expect(dialog).toContain('Nunca mostre o token')
-    expect(dialog).toContain('Ctrl + K')
+    expect(dialog).toContain('Ctrl + P')
   })
 
   it('pode ser aberto pela paleta, pela sidebar, pela tela vazia e pelas configurações', () => {

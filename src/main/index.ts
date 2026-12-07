@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
 import { join } from 'path'
 import { randomBytes } from 'crypto'
 import { pathToFileURL } from 'url'
@@ -258,8 +258,27 @@ app.whenReady().then(async () => {
   const cliBridge = new CliBridge(pty, askRenderer, app.getVersion(), bus, () => settings, pageController, obsidian, updater)
   bridge = cliBridge
   server = await startServer(token, (req: CliRequest) => cliBridge.handle(req))
+  // Remove o menu padrão do Electron: ele traz o acelerador Ctrl/Cmd+P para
+  // "Imprimir", que interceptava o atalho antes do renderer abrir a paleta.
+  const menu = Menu.buildFromTemplate([
+    { label: 'Arquivo', submenu: [{ role: 'quit' }] },
+    { role: 'editMenu' },
+    { role: 'viewMenu' },
+    { role: 'windowMenu' },
+    { role: 'help' }
+  ])
+  Menu.setApplicationMenu(menu)
   createWindow()
-
+  // Ctrl/Cmd+P não pode ser interceptado pelo Chromium (impressão) nem pelo
+  // menu padrão: capturamos no processo principal e avisamos o renderer.
+  if (mainWindow) {
+    mainWindow.webContents.on('before-input-event', (_event, input) => {
+      if ((input.control || input.meta) && input.key.toLowerCase() === 'p') {
+        _event.preventDefault()
+        sendToRenderer('demaestro:toggle-palette', null)
+      }
+    })
+  }
   void updater.applyPending().then((applied) => {
     if (applied || !settings.autoCheckEnabled) return
     updater?.startAutoCheck()

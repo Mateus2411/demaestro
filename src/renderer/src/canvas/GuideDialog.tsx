@@ -112,7 +112,7 @@ export function GuideDialog({ open, onClose, onOpenSettings }: GuideDialogProps)
         <h4 className="guide-subtitle-title">Dois atalhos que resolvem quase tudo</h4>
         <div className="guide-shortcuts">
           <span><Shortcut>Ctrl + ,</Shortcut> abre as Configurações</span>
-          <span><Shortcut>Ctrl + K</Shortcut> abre a Paleta de comandos</span>
+          <span><Shortcut>Ctrl + P</Shortcut> abre a Paleta de comandos</span>
         </div>
 
         <Callout warn>
@@ -140,7 +140,7 @@ export function GuideDialog({ open, onClose, onOpenSettings }: GuideDialogProps)
           <li>Abra as <strong>Configurações</strong> e procure a seção <strong>Obsidian</strong>.</li>
           <li>Clique em <strong>Escolher vault…</strong> e selecione a pasta onde ficam suas notas.</li>
           <li>Confira se aparece <strong>Conectado</strong> com o caminho da pasta e a quantidade de notas.</li>
-          <li>Pressione <Shortcut>Ctrl + K</Shortcut>, escolha <strong>Nota no vault</strong> e crie sua primeira nota.</li>
+          <li>Pressione <Shortcut>Ctrl + P</Shortcut>, escolha <strong>Nota no vault</strong> e crie sua primeira nota.</li>
         </ol>
 
         <Callout>
@@ -218,7 +218,7 @@ export function GuideDialog({ open, onClose, onOpenSettings }: GuideDialogProps)
         <ol className="guide-steps">
           <li>Instale o CLI do agente que você usa: <strong>Claude Code</strong>, <strong>Codex</strong>, <strong>Gemini CLI</strong> ou <strong>OpenCode</strong>.</li>
           <li>Abra um terminal comum e digite o nome do comando para confirmar que ele funciona.</li>
-          <li>No Demaestro, use o botão <strong>Terminal</strong> ou <Shortcut>Ctrl + K</Shortcut> → <strong>Novo terminal</strong>.</li>
+          <li>No Demaestro, use o botão <strong>Terminal</strong> ou <Shortcut>Ctrl + P</Shortcut> → <strong>Novo terminal</strong>.</li>
           <li>Escolha um preset e escreva a instrução para o agente no terminal.</li>
           <li>Renomeie com duplo clique no título, com <Shortcut>F2</Shortcut> ou pelo comando abaixo.</li>
         </ol>

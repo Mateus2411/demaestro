@@ -49,7 +49,8 @@ const bridge = {
   updateCheck: () => ipcRenderer.invoke('update:check'),
   updateDownload: () => ipcRenderer.invoke('update:download'),
   updateInstall: () => ipcRenderer.invoke('update:install'),
-  onUpdateStatus: (cb: AnyFn) => listener('update:status', cb)
+  onUpdateStatus: (cb: AnyFn) => listener('update:status', cb),
+  onTogglePalette: (cb: AnyFn) => listener('demaestro:toggle-palette', cb)
 }
 
 contextBridge.exposeInMainWorld('demaestro', bridge)

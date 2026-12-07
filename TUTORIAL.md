@@ -4,7 +4,7 @@ Este guia é para quem nunca usou o Demaestro. Aqui, **vincular** significa liga
 algo que você já tem — uma pasta de notas, uma conta na nuvem ou um agente de IA —
 ao canvas do app. Não é preciso saber programar.
 
-> **Dentro do app:** clique no ícone **?** na barra lateral, use `Ctrl+K` →
+> **Dentro do app:** clique no ícone **?** na barra lateral, use `Ctrl+P` →
 > **Guia de primeiros passos** ou abra **Configurações → Ajuda → Abrir guia**.
 > O guia dentro do app tem os mesmos passos, sem precisar de internet.
 
@@ -18,7 +18,7 @@ ao canvas do app. Não é preciso saber programar.
    **Mais informações → Executar assim mesmo** (o instalador ainda não é assinado).
 3. Guarde estes dois atalhos:
    - `Ctrl+,` abre as **Configurações**.
-   - `Ctrl+K` abre a **Paleta de comandos** (digite o que quer fazer e pressione `Enter`).
+   - `Ctrl+P` abre a **Paleta de comandos** (digite o que quer fazer e pressione `Enter`).
 
 > Não confunda as coisas: **vincular uma nota** é ligar um arquivo `.md` do seu
 > computador ao canvas. **Conectar dois nós** é desenhar uma corda entre eles.
@@ -37,7 +37,7 @@ plugin do Obsidian, nem de conta, nem de internet.
 3. Confira o status: **Conectado: C:\... · N notas**. Se aparecer
    "Nenhum vault conectado", repita o passo 2.
 4. Feche as configurações com **Fechar**.
-5. Pressione `Ctrl+K`, digite **Nota no vault** e execute.
+5. Pressione `Ctrl+P`, digite **Nota no vault** e execute.
 6. No editor de três colunas:
    - à esquerda, clique na pasta onde quer salvar;
    - no meio, escreva o título e o conteúdo;
@@ -66,7 +66,7 @@ omaestri obsidian disconnect
 | --- | --- |
 | "Nenhum vault selecionado" | `Ctrl+,` → Obsidian → **Escolher vault…** |
 | "Nenhum vault conectado" | A pasta escolhida não existe mais; escolha de novo |
-| Arquivo não aparece | Use **Explorador da vault** na paleta (`Ctrl+K`) para procurar |
+| Arquivo não aparece | Use **Explorador da vault** na paleta (`Ctrl+P`) para procurar |
 | Quer trazer a versão do disco | Selecione a nota e clique em **Sincronizar nota** |
 
 ---
@@ -127,7 +127,7 @@ que aparecer — ele precisa ser colado no desktop.
 4. Clique em **Sincronizar agora** para enviar workspace, configurações e
    registro de workspaces.
 
-Depois disso, `Ctrl+K` também oferece **Nuvem: conectar** e
+Depois disso, `Ctrl+P` também oferece **Nuvem: conectar** e
 **Nuvem: sincronizar agora**. Para parar, use **Desconectar**.
 
 **Atenção:** para usar terminal/portal pelo celular, o PC com o Demaestro precisa
@@ -142,7 +142,7 @@ remoto, não roda terminal por conta própria.
    OpenCode) e confirme que ele está no `PATH` abrindo um terminal comum e
    digitando o nome do comando.
 2. No Demaestro, use o botão **Terminal** da barra principal ou
-   `Ctrl+K` → **Novo terminal**.
+   `Ctrl+P` → **Novo terminal**.
 3. Escolha um preset e escreva a instrução. O agente responde dentro daquele
    terminal; você pode renomeá-lo com duplo clique no título, `F2` ou
    `omaestri rename "Terminal" "Orquestrador"`.
