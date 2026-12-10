@@ -186,7 +186,9 @@ export default function App() {
     })
     applyTheme(useSettings.getState().settings)
     const offSystemTheme = onSystemThemeChange(() => {
-      applyTheme(useSettings.getState().settings)
+      const settings = useSettings.getState().settings
+      if (!settings.followSystem) return
+      applyTheme(settings)
     })
     let settingsTimer: ReturnType<typeof setTimeout> | undefined
     let settingsDirty = false

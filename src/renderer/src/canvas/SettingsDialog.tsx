@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { PRESETS, PRESET_IDS } from '@shared/types'
+import { DEFAULT_CUSTOM_THEME } from '@shared/types'
 import type { CustomThemeTokens, PresetId, ThemePresetId } from '@shared/types'
 import { useSettings } from '../settings'
 import { boundedNumber } from '@shared/settings'
@@ -305,6 +306,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
             <div className="theme-grid" role="group" aria-labelledby="settings-theme-label">
               {THEME_OPTIONS.map((option, index) => {
                 const active = settings.preset === option.id
+                const followsSystem = option.id === 'light' || option.id === 'dark'
                 const swatch = option.id === 'custom'
                   ? [settings.custom.bgCanvas, settings.custom.surface, settings.custom.text]
                   : option.swatch
@@ -316,7 +318,20 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
                     autoFocus={index === 0}
                     className="theme-card"
                     aria-pressed={active}
-                    disabled={settings.followSystem && option.id !== 'light'}
+                    disabled={settings.followSystem && !followsSystem}
+                    onKeyDown={(event) => {
+                      const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('.theme-grid .theme-card'))
+                      const index = cards.indexOf(event.currentTarget)
+                      if (index < 0) return
+                      let next = index
+                      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % cards.length
+                      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + cards.length) % cards.length
+                      else if (event.key === 'Home') next = 0
+                      else if (event.key === 'End') next = cards.length - 1
+                      else return
+                      event.preventDefault()
+                      cards[next]?.focus()
+                    }}
                     onClick={() => setSettings({
                       preset: option.id,
                       followSystem: false,
@@ -398,6 +413,19 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               ))}
             </div>
           )}
+          <div className="settings-row">
+            <span className="settings-label">Restaurar padrão</span>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setSettings({
+                accent: THEME_OPTIONS.find((option) => option.id === settings.preset)?.accent ?? settings.accent,
+                ...(settings.preset === 'custom' ? { custom: { ...DEFAULT_CUSTOM_THEME } } : {})
+              })}
+            >
+              Restaurar tema e cores
+            </button>
+          </div>
           <p className="settings-hint">
             O tema vale para o canvas, os painéis e a cor de destaque. O terminal segue escuro para manter a leitura.
           </p>

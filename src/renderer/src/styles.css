@@ -17,6 +17,7 @@
   --text-tertiary: #73737c;
   --accent: #0a84ff;
   --accent-soft: rgba(10, 132, 255, .10);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --green: #34c759;
   --amber: #ff9f0a;
   --red: #ff3b30;
@@ -90,6 +91,7 @@
   --text-tertiary: #9aa3b0;
   --accent: #5aa9ff;
   --accent-soft: rgba(90, 169, 255, .14);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --green: #34c759;
   --amber: #ff9f0a;
   --red: #ff3b30;
@@ -150,6 +152,7 @@
   --text-tertiary: #aebacf;
   --accent: #88c0d0;
   --accent-soft: rgba(136, 192, 208, .16);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --green: #a3be8c;
   --amber: #ebcb8b;
   --red: #bf616a;
@@ -210,6 +213,7 @@
   --text-tertiary: #4f646b;
   --accent: #268bd2;
   --accent-soft: rgba(38, 139, 210, .12);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --green: #859900;
   --amber: #b58900;
   --red: #dc322f;
@@ -270,6 +274,7 @@
   --text-tertiary: #b8b8b8;
   --accent: #ffd60a;
   --accent-soft: rgba(255, 214, 10, .18);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --green: #33ff77;
   --amber: #ffb300;
   --red: #ff5c5c;

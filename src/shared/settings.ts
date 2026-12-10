@@ -51,9 +51,9 @@ export function normalizeSettings(raw: unknown): AppSettings {
   let preset: ThemePresetId = THEME_PRESETS.includes(presetCandidate as ThemePresetId)
     ? (presetCandidate as ThemePresetId)
     : LEGACY_THEME_PRESETS[legacyTheme] ?? DEFAULT_SETTINGS.preset
-  const followSystem = typeof value.followSystem === 'boolean'
-    ? value.followSystem
-    : legacyTheme === 'system'
+  const followSystem = legacyTheme === 'system'
+    ? true
+    : (typeof value.followSystem === 'boolean' ? value.followSystem : false)
   if (followSystem) preset = 'light'
   const accent = normalizeHex(value.accent) ?? DEFAULT_SETTINGS.accent
   const custom = normalizeCustomTheme(value.custom)

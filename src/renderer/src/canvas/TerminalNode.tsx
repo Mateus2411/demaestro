@@ -20,6 +20,7 @@ export function TerminalNode({ node }: { node: TNode | any }) {
   const termRef = useRef<XtermTerminal | null>(null)
   const fitRef = useRef<XtermFitAddon | null>(null)
   const fontSize = useSettings((s) => s.settings.terminalFontSize)
+  const accent = useSettings((s) => s.settings.accent)
   const startupNodeIds = useWorkspace((s) => s.startupNodeIds)
   const [started, setStarted] = useState(() => useWorkspace.getState().startupNodeIds.includes(n.id))
   const shouldStart = started || startupNodeIds.includes(n.id)
@@ -114,6 +115,12 @@ export function TerminalNode({ node }: { node: TNode | any }) {
     termRef.current.options.fontSize = fontSize
     try { fitRef.current?.fit() } catch { /* ignore */ }
   }, [fontSize])
+
+  useEffect(() => {
+    if (!termRef.current) return
+    const current = termRef.current.options.theme
+    termRef.current.options.theme = { ...current, cursor: accent }
+  }, [accent])
 
   return (
     <NodeShell node={node}>
