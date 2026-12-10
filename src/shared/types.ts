@@ -20,10 +20,31 @@ export const PRESETS: Record<PresetId, Preset> = {
 
 export const PRESET_IDS = Object.keys(PRESETS) as PresetId[]
 
-export type ThemeMode = 'light' | 'dark' | 'system'
+export type ThemePresetId = 'light' | 'dark' | 'nord' | 'solarized' | 'contrast' | 'custom'
+
+export interface CustomThemeTokens {
+  base: 'light' | 'dark'
+  bgCanvas: string
+  surface: string
+  text: string
+  textSecondary: string
+  border: string
+}
+
+export const DEFAULT_CUSTOM_THEME: CustomThemeTokens = {
+  base: 'light',
+  bgCanvas: '#ffffff',
+  surface: '#ffffff',
+  text: '#1d1d1f',
+  textSecondary: '#6e6e73',
+  border: '#e6e6e6'
+}
 
 export interface AppSettings {
-  theme: ThemeMode
+  preset: ThemePresetId
+  accent: string
+  followSystem: boolean
+  custom: CustomThemeTokens
   showGrid: boolean
   terminalFontSize: number
   defaultPreset: PresetId
@@ -42,7 +63,10 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'light',
+  preset: 'light',
+  accent: '#0a84ff',
+  followSystem: false,
+  custom: DEFAULT_CUSTOM_THEME,
   showGrid: true,
   terminalFontSize: 13,
   defaultPreset: 'shell',

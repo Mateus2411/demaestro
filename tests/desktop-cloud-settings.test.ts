@@ -23,7 +23,7 @@ describe('configurações de nuvem', () => {
     expect(normalized.cloudUrl).toBe('https://nuvem.example')
     expect(normalized.cloudEmail).toBe('user@example.com')
     expect(normalized.cloudToken).toBe('token-abc')
-    expect(normalized.theme).toBe(DEFAULT_SETTINGS.theme)
+    expect(normalized.preset).toBe(DEFAULT_SETTINGS.preset)
   })
 
   it('usa defaults quando os campos não são strings', () => {
@@ -37,7 +37,7 @@ describe('configurações de nuvem', () => {
     const { cloudUrl: _url, cloudEmail: _email, cloudToken: _token, ...legacy } = DEFAULT_SETTINGS
     const normalized = normalizeSettings(legacy)
     expect(normalized.cloudUrl).toBe('')
-    expect(normalized.theme).toBe(DEFAULT_SETTINGS.theme)
+    expect(normalized.preset).toBe(DEFAULT_SETTINGS.preset)
   })
 
   it('o tipo AppSettings declara os campos de nuvem', () => {

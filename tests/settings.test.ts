@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { DEFAULT_SETTINGS } from '../src/shared/types'
+import { DEFAULT_CUSTOM_THEME, DEFAULT_SETTINGS } from '../src/shared/types'
 import { boundedNumber, normalizeSettings } from '../src/shared/settings'
 
 describe('settings', () => {
   it('has the approved defaults', () => {
     expect(DEFAULT_SETTINGS).toEqual({
-      theme: 'light', showGrid: true, terminalFontSize: 13, defaultPreset: 'shell',
+      preset: 'light', accent: '#0a84ff', followSystem: false, custom: DEFAULT_CUSTOM_THEME,
+      showGrid: true, terminalFontSize: 13, defaultPreset: 'shell',
       busEnabled: true, allowedOrigins: ['*'], busReplyTimeout: 10000,
       pageControlEnabled: true, pageActionTimeout: 5000, obsidianVaultPath: '', startupWorkspaceId: '',
       cloudUrl: '', cloudEmail: '', cloudToken: '',
@@ -15,7 +16,7 @@ describe('settings', () => {
 
   it('normalizes invalid settings', () => {
     expect(normalizeSettings({
-      theme: 'neon', terminalFontSize: 99, defaultPreset: 'x',
+      preset: 'neon', terminalFontSize: 99, defaultPreset: 'x',
       allowedOrigins: 'https://a.test', busReplyTimeout: -1, showGrid: 'no'
     })).toEqual({
       ...DEFAULT_SETTINGS,
@@ -25,7 +26,7 @@ describe('settings', () => {
   })
 
   it('keeps valid values', () => {
-    expect(normalizeSettings({ theme: 'dark', terminalFontSize: 11 }).theme).toBe('dark')
+    expect(normalizeSettings({ theme: 'dark', terminalFontSize: 11 }).preset).toBe('dark')
     expect(normalizeSettings({ terminalFontSize: 11 }).terminalFontSize).toBe(11)
   })
 
