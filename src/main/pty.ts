@@ -67,7 +67,7 @@ export class PtyManager extends EventEmitter {
       cwd: o.cwd || undefined,
       env: o.env,
       encoding: 'utf8',
-      useConpty: true
+      useConpty: process.platform === 'win32'
     })
 
     const session: Session = {

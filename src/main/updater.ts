@@ -51,7 +51,10 @@ function safeName(url: string): string {
     decoded = 'demaestro-update.exe'
   }
   const name = basename(decoded).replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^_+|_+$/g, '')
-  return name.toLowerCase().endsWith('.exe') ? name : 'demaestro-update.exe'
+  if (process.platform === 'win32') return name.toLowerCase().endsWith('.exe') ? name : 'demaestro-update.exe'
+  // Linux/macOS: preserve known installer extensions; default to a generic name.
+  if (/\.(appimage|deb|rpm|tar\.gz|zip|dmg|pkg)$/i.test(name)) return name
+  return name || 'demaestro-update'
 }
 
 export class Updater {

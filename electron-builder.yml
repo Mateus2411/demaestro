@@ -15,12 +15,19 @@ asarUnpack:
   - "**/node-pty/**/*.node"
   - "**/node-pty/**/*.dll"
   - "**/node-pty/**/*.exe"
+  - "**/node-pty/**/*.so"
 extraResources:
   - from: cli
     to: cli
 win:
   target:
     - nsis
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Development
+  maintainer: Mateus2411
   # Assinatura: defina CSC_LINK (.pfx) e CSC_KEY_PASSWORD antes do build.
   # electron-builder descobre as credenciais do ambiente automaticamente.
   # Veja docs/signing.md.

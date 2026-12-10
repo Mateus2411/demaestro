@@ -179,7 +179,7 @@ function registerIpc() {
       MAESTRI_TERMINAL_ID: o.id,
       MAESTRI_PORT: String(server?.port ?? ''),
       MAESTRI_TOKEN: token,
-      PATH: cliDir() + ';' + (process.env.PATH ?? '')
+      PATH: cliDir() + (process.platform === 'win32' ? ';' : ':') + (process.env.PATH ?? '')
     }
     pty.create({ ...o, env })
   })
