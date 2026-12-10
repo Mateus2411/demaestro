@@ -8,6 +8,12 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 
 ### Adicionado
 
+### Corrigido
+
+## [0.3.0] - 2026-12-10
+
+### Adicionado
+
 - Sistema de temas com presets Claro, Escuro, Nord, Solarized e Alto contraste,
   cor de destaque configurável, tema personalizado e opção de seguir o sistema.
 - Boot sem flash: o tema salvo é aplicado antes do bundle do renderer.
@@ -23,6 +29,10 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 ### Corrigido
 
 - Contraste WCAG AA validado nos cinco presets e no tema claro/escuro padrão.
+- Token da nuvem criptografado em repouso e mascarado no carregamento de
+  configurações.
+- Origens permitidas negam por padrão (antes aceitavam `*`).
+- Validação de entrada em `page:attach`.
 - Instalação silenciosa no Windows agora encerra o app antigo e relança após
   atualizar (`/S --updated --force-run`).
 - `pending.json` com hash inválido é descartado para evitar boot-loop.
