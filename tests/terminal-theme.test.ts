@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { TERMINAL_THEME, terminalOptions } from '../src/renderer/src/canvas/terminalTheme'
+import { TERMINAL_THEME, terminalOptions, terminalOptionsFor } from '../src/renderer/src/canvas/terminalTheme'
 
 describe('terminal theme', () => {
   it('uses the refined dark xterm palette', () => {
@@ -22,5 +22,10 @@ describe('terminal theme', () => {
       fontFamily: expect.stringContaining('Cascadia Code'),
       theme: TERMINAL_THEME
     })
+  })
+
+  it('faz o cursor seguir o accent do tema', () => {
+    expect(terminalOptionsFor(13).theme?.cursor).toBe('#0a84ff')
+    expect(terminalOptionsFor(13, '#ff0000').theme?.cursor).toBe('#ff0000')
   })
 })

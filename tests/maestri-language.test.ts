@@ -27,7 +27,7 @@ describe('linguagem visual do Maestri', () => {
     const primary = block('.btn-primary')
     const secondary = block('.btn-secondary')
     expect(primary).toContain('background: var(--accent)')
-    expect(primary).toContain('color: #fff')
+    expect(primary).toContain('color: var(--on-accent)')
     expect(primary).toContain('font-weight: 600')
     expect(block('.btn-primary, .btn-secondary')).toContain('height: 30px')
     expect(secondary).toContain('border: 1px solid var(--border)')

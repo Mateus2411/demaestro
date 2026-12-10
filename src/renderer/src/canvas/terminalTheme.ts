@@ -33,6 +33,6 @@ export const terminalOptions: ITerminalOptions = {
   allowTransparency: false
 }
 
-export function terminalOptionsFor(fontSize: number): ITerminalOptions {
-  return { ...terminalOptions, fontSize }
+export function terminalOptionsFor(fontSize: number, accent = '#0a84ff'): ITerminalOptions {
+  return { ...terminalOptions, fontSize, theme: { ...TERMINAL_THEME, cursor: accent } }
 }

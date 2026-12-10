@@ -37,7 +37,10 @@ export function TerminalNode({ node }: { node: TNode | any }) {
     if (!container || !shouldStart) return
     const id = n.id
 
-    const term = new Terminal(terminalOptionsFor(useSettings.getState().settings.terminalFontSize))
+    const term = new Terminal(terminalOptionsFor(
+      useSettings.getState().settings.terminalFontSize,
+      useSettings.getState().settings.accent
+    ))
     const fit = new FitAddon()
     termRef.current = term
     fitRef.current = fit

@@ -28,15 +28,15 @@ export function Minimap({ visible }: MinimapProps) {
       title="Clique para centralizar"
     >
       <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
-        <rect x={layout.viewportRect.x} y={layout.viewportRect.y} width={layout.viewportRect.w} height={layout.viewportRect.h} fill="rgba(10,132,255,.25)" stroke="#0a84ff" strokeWidth={1.5} />
+        <rect className="minimap-viewport" x={layout.viewportRect.x} y={layout.viewportRect.y} width={layout.viewportRect.w} height={layout.viewportRect.h} strokeWidth={1.5} />
         {layout.nodes.map((n) => (
           <rect
             key={n.id}
+            className="minimap-node"
             x={n.x}
             y={n.y}
             width={n.w}
             height={n.h}
-            fill="rgba(255,255,255,.5)"
             rx={2}
           />
         ))}

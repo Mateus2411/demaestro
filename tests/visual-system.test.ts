@@ -38,7 +38,7 @@ describe('visual system', () => {
 
   it('uses a neutral workspace badge', () => {
     const badge = css.match(/\.workspace-badge \{[\s\S]*?\}/)?.[0] ?? ''
-    expect(badge).toContain('background: rgba(0, 0, 0, .08)')
+    expect(badge).toContain('background: var(--hover-fill)')
     expect(badge).toContain('color: var(--text-secondary)')
   })
 
