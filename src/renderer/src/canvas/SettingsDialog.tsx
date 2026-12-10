@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { PRESETS, PRESET_IDS } from '@shared/types'
-import type { PresetId, ThemePresetId } from '@shared/types'
+import type { CustomThemeTokens, PresetId, ThemePresetId } from '@shared/types'
 import { useSettings } from '../settings'
 import { boundedNumber } from '@shared/settings'
 import { createEmptyWorkspace } from '@shared/workspace'
@@ -27,6 +27,30 @@ function parseOrigins(value: string): string[] {
   return value.split(/[\n,]/).map((item) => item.trim()).filter(Boolean)
 }
 
+interface ThemeOption {
+  id: ThemePresetId
+  label: string
+  accent: string
+  swatch: [string, string, string]
+}
+
+const THEME_OPTIONS: ThemeOption[] = [
+  { id: 'light', label: 'Claro', accent: '#0a84ff', swatch: ['#ffffff', '#f1f1f1', '#1d1d1f'] },
+  { id: 'dark', label: 'Escuro', accent: '#5aa9ff', swatch: ['#111318', '#1c2028', '#eef1f5'] },
+  { id: 'nord', label: 'Nord', accent: '#88c0d0', swatch: ['#2e3440', '#3b4252', '#eceff4'] },
+  { id: 'solarized', label: 'Solarized', accent: '#268bd2', swatch: ['#fdf6e3', '#eee8d5', '#073642'] },
+  { id: 'contrast', label: 'Alto contraste', accent: '#ffd60a', swatch: ['#000000', '#0a0a0a', '#ffffff'] },
+  { id: 'custom', label: 'Personalizado', accent: '#0a84ff', swatch: ['#ffffff', '#eeeeee', '#1d1d1f'] }
+]
+
+const CUSTOM_FIELDS: Array<{ field: keyof CustomThemeTokens; label: string; id: string }> = [
+  { field: 'bgCanvas', label: 'Fundo', id: 'settings-custom-canvas' },
+  { field: 'surface', label: 'Superfície', id: 'settings-custom-surface' },
+  { field: 'text', label: 'Texto', id: 'settings-custom-text' },
+  { field: 'textSecondary', label: 'Texto secundário', id: 'settings-custom-text-secondary' },
+  { field: 'border', label: 'Borda', id: 'settings-custom-border' }
+]
+
 export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const settings = useSettings((s) => s.settings)
   const setSettings = useSettings((s) => s.setSettings)
@@ -41,7 +65,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [registry, setRegistry] = useState<WorkspaceRegistry | null>(null)
   const [newWorkspaceName, setNewWorkspaceName] = useState('')
   const [workspaceMenu, setWorkspaceMenu] = useState<{ x: number; y: number; id: string | null } | null>(null)
-  const themeRef = useRef<HTMLSelectElement | null>(null)
+  const themeRef = useRef<HTMLButtonElement | null>(null)
   const menuRef = useRef<HTMLDivElement | null>(null)
   const workspaceMenuRef = useRef(workspaceMenu)
   workspaceMenuRef.current = workspaceMenu
@@ -276,27 +300,107 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
 
         <div className="settings-section">
           <h3 className="settings-section-title">Aparência</h3>
-          <div className="settings-row">
-            <label htmlFor="settings-theme">Tema</label>
-            <select
-              id="settings-theme"
-              ref={themeRef}
-              className="dialog-select"
-              value={settings.preset}
-              onChange={(event) => setSettings({
-                preset: event.target.value as ThemePresetId,
-                followSystem: false
+          <div className="settings-row settings-row-stack">
+            <span className="settings-label" id="settings-theme-label">Tema</span>
+            <div className="theme-grid" role="group" aria-labelledby="settings-theme-label">
+              {THEME_OPTIONS.map((option, index) => {
+                const active = settings.preset === option.id
+                const swatch = option.id === 'custom'
+                  ? [settings.custom.bgCanvas, settings.custom.surface, settings.custom.text]
+                  : option.swatch
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    ref={index === 0 ? themeRef : undefined}
+                    autoFocus={index === 0}
+                    className="theme-card"
+                    aria-pressed={active}
+                    disabled={settings.followSystem && option.id !== 'light'}
+                    onClick={() => setSettings({
+                      preset: option.id,
+                      followSystem: false,
+                      accent: option.id === 'custom' ? settings.accent : option.accent
+                    })}
+                  >
+                    <span className="theme-swatch" aria-hidden="true">
+                      {swatch.map((color, position) => (
+                        <span key={position} style={{ background: color }} />
+                      ))}
+                    </span>
+                    <span className="theme-card-label">{option.label}</span>
+                  </button>
+                )
               })}
-              autoFocus
-            >
-              <option value="light">Claro</option>
-              <option value="dark">Escuro</option>
-              <option value="nord">Nord</option>
-              <option value="solarized">Solarized</option>
-              <option value="contrast">Alto contraste</option>
-              <option value="custom">Personalizado</option>
-            </select>
+            </div>
           </div>
+          <div className="settings-row">
+            <label htmlFor="settings-accent">Cor de destaque</label>
+            <span className="accent-control">
+              <input
+                id="settings-accent"
+                type="color"
+                value={settings.accent}
+                onChange={(event) => setSettings({ accent: event.target.value })}
+              />
+              <button
+                type="button"
+                className="btn-secondary accent-reset"
+                onClick={() => {
+                  const option = THEME_OPTIONS.find((item) => item.id === settings.preset)
+                  if (option && option.id !== 'custom') setSettings({ accent: option.accent })
+                }}
+              >
+                Restaurar padrão do preset
+              </button>
+            </span>
+          </div>
+          <div className="settings-row">
+            <label htmlFor="settings-follow-system">Seguir o tema do sistema</label>
+            <input
+              id="settings-follow-system"
+              type="checkbox"
+              checked={settings.followSystem}
+              onChange={(event) => setSettings({
+                followSystem: event.target.checked,
+                ...(event.target.checked ? { preset: 'light' as ThemePresetId } : {})
+              })}
+            />
+          </div>
+          {settings.preset === 'custom' && !settings.followSystem && (
+            <div className="custom-theme-editor">
+              <div className="settings-row">
+                <label htmlFor="settings-custom-base">Base</label>
+                <select
+                  id="settings-custom-base"
+                  className="dialog-select"
+                  value={settings.custom.base}
+                  onChange={(event) => setSettings({
+                    custom: { ...settings.custom, base: event.target.value as 'light' | 'dark' }
+                  })}
+                >
+                  <option value="light">Clara</option>
+                  <option value="dark">Escura</option>
+                </select>
+              </div>
+              {CUSTOM_FIELDS.map(({ field, label, id }) => (
+                <div className="settings-row" key={field}>
+                  <label htmlFor={id}>{label}</label>
+                  <input
+                    id={id}
+                    type="color"
+                    value={settings.custom[field]}
+                    onChange={(event) => setSettings({
+                      custom: { ...settings.custom, [field]: event.target.value }
+                    })}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="settings-hint">
+            O tema vale para o canvas, os painéis e a cor de destaque. O terminal segue escuro para manter a leitura.
+          </p>
         </div>
 
         <div className="settings-section">

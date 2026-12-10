@@ -25,6 +25,16 @@ describe('settings dialog', () => {
     expect(html).toContain('autofocus=""')
   })
 
+  it('oferece os seis presets em cartões com accent e modo sistema', () => {
+    const html = renderToStaticMarkup(createElement(SettingsDialog, { open: true, onClose: () => {} }))
+    for (const label of ['Claro', 'Escuro', 'Nord', 'Solarized', 'Alto contraste', 'Personalizado']) {
+      expect(html).toContain(label)
+    }
+    expect(html).toContain('aria-pressed="true"')
+    expect(html).toContain('id="settings-accent"')
+    expect(html).toContain('Seguir o tema do sistema')
+  })
+
   it('renders nothing when closed', () => {
     expect(renderToStaticMarkup(createElement(SettingsDialog, { open: false, onClose: () => {} }))).toBe('')
   })
