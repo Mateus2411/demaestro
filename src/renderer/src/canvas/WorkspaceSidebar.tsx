@@ -1,6 +1,13 @@
+import { useEffect, useRef, useState } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useWorkspace } from '../store'
+import { useSettings } from '../settings'
 import { Icon } from './Icons'
 import { createCanvasNode } from './createNode'
+import NewTerminalDialog from './NewTerminalDialog'
+import SidebarCreateMenu from './SidebarCreateMenu'
+import { PRESETS } from '@shared/types'
+import type { PresetId } from '@shared/types'
 
 export function sidebarBadge(count: number): string {
   return String(count)
@@ -11,15 +18,69 @@ interface WorkspaceSidebarProps {
   onToggle?(): void
 }
 
+interface TerminalOptions {
+  title?: string
+  preset?: PresetId
+  cwd?: string | null
+}
+
 export function WorkspaceSidebar({ open = true, onToggle = () => {} }: WorkspaceSidebarProps) {
   const name = useWorkspace((s) => s.workspace.name)
   const count = useWorkspace((s) => s.workspace.nodes.length)
+  const defaultPreset = useSettings((s) => s.settings.defaultPreset)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const groupRef = useRef<HTMLDivElement | null>(null)
+  const toggleRef = useRef<HTMLButtonElement | null>(null)
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([])
 
-  function addTerminal() {
+  function addTerminal(preset: PresetId = defaultPreset, options: TerminalOptions = {}) {
     const store = useWorkspace.getState()
-    const node = createCanvasNode('terminal', store.workspace.nodes, store.workspace.viewport)
+    const node = createCanvasNode('terminal', store.workspace.nodes, store.workspace.viewport, {
+      preset,
+      title: options.title ?? (preset === 'shell' ? undefined : PRESETS[preset].label),
+      cwd: options.cwd ?? null
+    })
     store.addNode(node)
     store.select(node.id)
+    setMenuOpen(false)
+  }
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (event: MouseEvent) => {
+      if (!groupRef.current?.contains(event.target as Node)) setMenuOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      toggleRef.current?.focus()
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
+
+  function onMenuKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const items = itemRefs.current.filter((item): item is HTMLButtonElement => Boolean(item))
+    if (!items.length) return
+    const index = items.indexOf(document.activeElement as HTMLButtonElement)
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      items[(index + 1) % items.length].focus()
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      items[(index - 1 + items.length) % items.length].focus()
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      items[0].focus()
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      items[items.length - 1].focus()
+    }
   }
 
   if (!open) {
@@ -45,10 +106,38 @@ export function WorkspaceSidebar({ open = true, onToggle = () => {} }: Workspace
           <i className="traffic green" />
         </div>
         <div className="sidebar-header-actions">
-          <button type="button" className="sidebar-plus" onClick={addTerminal} title="Novo terminal" aria-label="Criar terminal">
-            <Icon name="plus" size={14} />
-            <span className="sidebar-plus-chevron" aria-hidden="true"><Icon name="chevron-down" size={10} /></span>
-          </button>
+          <div className="sidebar-plus-group" ref={groupRef}>
+            <button
+              type="button"
+              className="sidebar-plus"
+              onClick={() => addTerminal()}
+              title={`Novo terminal (${PRESETS[defaultPreset].label})`}
+              aria-label="Criar terminal"
+            >
+              <Icon name="plus" size={14} />
+            </button>
+            <button
+              type="button"
+              className={`sidebar-plus-toggle${menuOpen ? ' open' : ''}`}
+              ref={toggleRef}
+              onClick={() => setMenuOpen((value) => !value)}
+              title="Novo terminal com agente"
+              aria-label="Novo terminal com agente"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+            >
+              <Icon name="chevron-down" size={11} />
+            </button>
+            {menuOpen && (
+              <SidebarCreateMenu
+                defaultPreset={defaultPreset}
+                itemRefs={itemRefs}
+                onKeyDown={onMenuKeyDown}
+                onSelect={(preset) => addTerminal(preset)}
+                onCustomize={() => { setMenuOpen(false); setDialogOpen(true) }}
+              />
+            )}
+          </div>
           <button
             type="button"
             className="sidebar-settings"
@@ -92,6 +181,14 @@ export function WorkspaceSidebar({ open = true, onToggle = () => {} }: Workspace
         </span>
         <span className="workspace-badge" aria-label={`${count} nós`}>{sidebarBadge(count)}</span>
       </div>
+
+      {dialogOpen && (
+        <NewTerminalDialog
+          open
+          onClose={() => setDialogOpen(false)}
+          onCreate={(options) => addTerminal(options.preset, options)}
+        />
+      )}
     </aside>
   )
 }
