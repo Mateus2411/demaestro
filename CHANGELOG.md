@@ -8,6 +8,11 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 
 ### Adicionado
 
+- Sistema de temas com presets Claro, Escuro, Nord, Solarized e Alto contraste,
+  cor de destaque configurável, tema personalizado e opção de seguir o sistema.
+- Boot sem flash: o tema salvo é aplicado antes do bundle do renderer.
+- Escala tipográfica com piso de 11px e alvos mínimos de 24px nos controles
+  pequenos.
 - Servidor de nuvem, PWA mobile e cliente de nuvem no desktop.
 - Fluxos guiados por IA para notas, presets e vault.
 - Consciência do agente e painel de administração.
@@ -17,6 +22,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 
 ### Corrigido
 
+- Contraste WCAG AA validado nos cinco presets e no tema claro/escuro padrão.
 - Instalação silenciosa no Windows agora encerra o app antigo e relança após
   atualizar (`/S --updated --force-run`).
 - `pending.json` com hash inválido é descartado para evitar boot-loop.
