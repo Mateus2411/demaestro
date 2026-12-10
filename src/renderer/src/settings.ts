@@ -55,7 +55,8 @@ export function applyTheme(settings: AppSettings): void {
       theme: base,
       preset: settings.preset,
       accent: settings.accent,
-      followSystem: settings.followSystem
+      followSystem: settings.followSystem,
+      custom: settings.custom
     }))
   } catch {
     // localStorage indisponível: o tema já foi aplicado, o boot cai nos defaults.

@@ -37,4 +37,26 @@ describe('theme-init', () => {
     expect(run('{not json')).toEqual({ dataset: {}, style: {} })
     expect(run(JSON.stringify({ preset: 'neon', theme: 'x', accent: 'red' })).dataset).toEqual({})
   })
+
+  it('aplica as cores do tema personalizado no boot', () => {
+    const custom = {
+      base: 'dark', bgCanvas: '#101010', surface: '#181818', text: '#f5f5f5',
+      textSecondary: '#c0c0c0', border: '#303030'
+    }
+    const out = run(JSON.stringify({ preset: 'custom', theme: 'dark', accent: '#ff9f0a', custom }))
+    expect(out.dataset.preset).toBe('custom')
+    expect(out.style['--bg-canvas']).toBe('#101010')
+    expect(out.style['--surface']).toBe('#181818')
+    expect(out.style['--text']).toBe('#f5f5f5')
+    expect(out.style['--text-secondary']).toBe('#c0c0c0')
+    expect(out.style['--border']).toBe('#303030')
+  })
+
+  it('descarta custom inválido sem aplicar nada', () => {
+    const out = run(JSON.stringify({
+      preset: 'custom', theme: 'dark', accent: '#ff9f0a',
+      custom: { base: 'neon', bgCanvas: '#101010' }
+    }))
+    expect(out).toEqual({ dataset: {}, style: {} })
+  })
 })
