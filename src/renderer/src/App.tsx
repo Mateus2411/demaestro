@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
 import { useWorkspace } from './store'
-import { applyTheme, useSettings } from './settings'
+import { applyTheme, onSystemThemeChange, useSettings } from './settings'
 import { Canvas } from './canvas/Canvas'
 import { Toolbar } from './canvas/Toolbar'
 import { WorkspaceSidebar } from './canvas/WorkspaceSidebar'
@@ -185,6 +185,9 @@ export default function App() {
       if (alive) setReady(true)
     })
     applyTheme(useSettings.getState().settings)
+    const offSystemTheme = onSystemThemeChange(() => {
+      applyTheme(useSettings.getState().settings)
+    })
     let settingsTimer: ReturnType<typeof setTimeout> | undefined
     let settingsDirty = false
     const saveSettings = () => {
@@ -342,6 +345,7 @@ export default function App() {
       offCli()
       offBus()
       offSettings()
+      offSystemTheme()
       clearTimeout(settingsTimer)
       saveSettings()
       unsubscribe()

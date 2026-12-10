@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { PRESETS, PRESET_IDS } from '@shared/types'
-import type { PresetId, ThemeMode } from '@shared/types'
+import type { PresetId, ThemePresetId } from '@shared/types'
 import { useSettings } from '../settings'
 import { boundedNumber } from '@shared/settings'
 import { createEmptyWorkspace } from '@shared/workspace'
@@ -282,13 +282,19 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               id="settings-theme"
               ref={themeRef}
               className="dialog-select"
-              value={settings.theme}
-              onChange={(event) => setSettings({ theme: event.target.value as ThemeMode })}
+              value={settings.preset}
+              onChange={(event) => setSettings({
+                preset: event.target.value as ThemePresetId,
+                followSystem: false
+              })}
               autoFocus
             >
               <option value="light">Claro</option>
               <option value="dark">Escuro</option>
-              <option value="system">Sistema</option>
+              <option value="nord">Nord</option>
+              <option value="solarized">Solarized</option>
+              <option value="contrast">Alto contraste</option>
+              <option value="custom">Personalizado</option>
             </select>
           </div>
         </div>
