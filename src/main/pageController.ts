@@ -16,15 +16,16 @@ export class PageController {
   ) {}
 
   attach(portalId: string, webContentsId: number): boolean {
+    if (typeof portalId !== 'string' || !portalId.trim()) return false
     const id = Number(webContentsId)
-    if (!Number.isInteger(id)) return false
+    if (!Number.isInteger(id) || id <= 0) return false
     const host = this.getMainWindow()?.webContents
     if (!host) return false
     const contents = webContents.fromId(id)
     if (!contents || contents.isDestroyed?.()) return false
     if (contents.getType() !== 'webview') return false
     if (contents.hostWebContents !== host) return false
-    this.portals.set(String(portalId), id)
+    this.portals.set(portalId.trim(), id)
     return true
   }
 

@@ -613,7 +613,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
               className="dialog-input"
               type="password"
               value={settings.cloudToken}
-              placeholder="Cole o token do login na nuvem"
+              placeholder="Cole um novo token (deixe vazio para manter o atual)"
               autoComplete="off"
               onChange={(event) => setSettings({ cloudToken: event.target.value })}
             />

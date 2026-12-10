@@ -7,7 +7,7 @@ describe('settings', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       preset: 'light', accent: '#0a84ff', followSystem: false, custom: DEFAULT_CUSTOM_THEME,
       showGrid: true, terminalFontSize: 13, defaultPreset: 'shell',
-      busEnabled: true, allowedOrigins: ['*'], busReplyTimeout: 10000,
+      busEnabled: true, allowedOrigins: [], busReplyTimeout: 10000,
       pageControlEnabled: true, pageActionTimeout: 5000, obsidianVaultPath: '', startupWorkspaceId: '',
       cloudUrl: '', cloudEmail: '', cloudToken: '',
       updateUrl: '', autoCheckEnabled: true
@@ -33,7 +33,7 @@ describe('settings', () => {
   it('treats an explicitly empty allowlist as no allowed origins', () => {
     expect(normalizeSettings({ allowedOrigins: [] }).allowedOrigins).toEqual([])
     expect(normalizeSettings({ allowedOrigins: '  \n ' }).allowedOrigins).toEqual([])
-    expect(normalizeSettings({}).allowedOrigins).toEqual(['*'])
+    expect(normalizeSettings({}).allowedOrigins).toEqual([])
   })
 
   it('clamps numbers without turning an empty field into zero', () => {

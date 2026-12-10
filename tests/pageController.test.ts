@@ -83,7 +83,7 @@ describe('PageController', () => {
   it('uses a user gesture only for write actions', async () => {
     const guest = makeGuest()
     fromId.mockReturnValue(guest)
-    const controller = makeController()
+    const controller = makeController({ allowedOrigins: ['*'] })
     controller.attach('p1', 7)
 
     const read = await controller.run(portal, snapshot)
@@ -97,7 +97,7 @@ describe('PageController', () => {
   it('times out a hanging action instead of blocking the CLI', async () => {
     const guest = makeGuest({ executeJavaScript: vi.fn().mockReturnValue(new Promise(() => {})) })
     fromId.mockReturnValue(guest)
-    const controller = makeController({ pageActionTimeout: 500 })
+    const controller = makeController({ pageActionTimeout: 500, allowedOrigins: ['*'] })
     controller.attach('p1', 7)
 
     await expect(controller.run(portal, snapshot)).rejects.toThrow(/expirou/i)

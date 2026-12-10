@@ -71,7 +71,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   terminalFontSize: 13,
   defaultPreset: 'shell',
   busEnabled: true,
-  allowedOrigins: ['*'],
+  allowedOrigins: [],
   busReplyTimeout: 10000,
   pageControlEnabled: true,
   pageActionTimeout: 5000,

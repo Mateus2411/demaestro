@@ -62,9 +62,12 @@ function askRenderer(action: string, payload: any): Promise<any> {
 
 function registerIpc() {
   registerWorkspaceIpc((ws) => { void cloud.push('workspace', ws).catch(() => {}) })
-  ipcMain.handle('settings:load', () => settings)
+  ipcMain.handle('settings:load', () => ({ ...settings, cloudToken: '' }))
   ipcMain.handle('settings:save', (_event, next: AppSettings) => {
-    settings = normalizeSettings(next)
+    const merged = !next.cloudToken && settings.cloudToken
+      ? { ...next, cloudToken: settings.cloudToken }
+      : next
+    settings = normalizeSettings(merged)
     saveSettings(settings)
     if (settings.cloudUrl && settings.cloudToken) {
       void cloud.connect({ url: settings.cloudUrl, token: settings.cloudToken }).catch(() => {})
