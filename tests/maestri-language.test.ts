@@ -54,7 +54,7 @@ describe('linguagem visual do Maestri', () => {
 
   it('usa sidebar flutuante menta e ícone de pasta neutro', () => {
     expect(block('.workspace-sidebar')).toContain(
-      'background: linear-gradient(180deg, var(--sidebar-mint-start), var(--sidebar-mint-end))'
+      'background: linear-gradient(180deg, var(--sidebar-gradient-start), var(--sidebar-gradient-end))'
     )
     expect(block('.workspace-card-icon')).toContain('color: var(--text-secondary)')
   })
