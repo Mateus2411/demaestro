@@ -100,11 +100,12 @@ em troca, zero duplicação de paleta e boot sem flash.
 export type ThemePresetId = 'light' | 'dark' | 'nord' | 'solarized' | 'contrast' | 'custom'
 
 export interface CustomThemeTokens {
-  bgCanvas: string   // hex
-  surface: string    // hex
-  text: string       // hex
-  textSecondary: string
-  border: string
+  base: 'light' | 'dark'   // escolha explícita no editor (não inferida)
+  bgCanvas: string         // hex → --bg-canvas
+  surface: string          // hex → --surface
+  text: string             // hex → --text
+  textSecondary: string    // hex → --text-secondary
+  border: string           // hex → --border
 }
 
 export interface ThemeSettings {
@@ -128,6 +129,7 @@ Defaults: `{ preset: 'light', accent: '#0a84ff', followSystem: false }`.
 ```
 applyTheme(settings):
   base = settings.followSystem ? matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+                                : settings.preset === 'custom' ? settings.custom.base
                                 : settings.preset === 'dark' || settings.preset === 'nord' || settings.preset === 'contrast' ? 'dark'
                                 : 'light'
   root.dataset.theme  = base                      // 'light' | 'dark'
@@ -137,6 +139,16 @@ applyTheme(settings):
   else: remove variáveis inline de custom
   root.style.colorScheme = base
 ```
+
+`followSystem` é **exclusivo** com os presets de paleta fixa: ligar o toggle força o preset para
+`light` (base resolvida em runtime) e desabilita os cartões Nord/Solarized/Alto contraste/
+Personalizado; escolher um desses cartões desliga o toggle automaticamente. Isso evita
+combinações sem sentido (ex.: "seguir o sistema" + "Nord", que é só escuro).
+
+O tema personalizado **não** infere a base pela luminância: o editor tem um seletor explícito
+"Base: Claro/Escuro", salvo em `custom.base` e usado para `data-theme`/`colorScheme`. Tokens
+não editáveis (`--surface-muted`, `--text-tertiary`, `--border-strong`, `--sidebar-*`,
+`--terminal-*`, sombras) herdam da base escolhida.
 
 `data-theme` deixa de ter `system`; o bloco `@media` e os 37 seletores `[data-theme="system"]`
 são removidos. Um listener de `matchMedia('(prefers-color-scheme: dark)')` chama `applyTheme`
@@ -179,6 +191,15 @@ Três camadas, documentadas no topo do CSS:
 
 Paletas oficialmente citadas (Nord, Solarized) usam seus hex canônicos; ajustes de
 `--text-secondary`/`--text-tertiary` devem manter AA (ver §8.5).
+
+Cada bloco `[data-preset="..."]` define o **conjunto completo** de tokens semânticos, não um
+delta — a cascata fica óbvia e o helper de contraste não precisa inventar herança. Para impedir
+a divergência que motivou este spec, um teste de paridade exige que todos os blocos de preset
+definam exatamente o mesmo conjunto de chaves.
+
+Selecionar um cartão de preset aplica **preset + accent padrão daquele preset** (o cartão
+representa um visual completo). Editar o accent depois disso mantém o preset e marca o accent
+como override salvo; o botão "Restaurar padrão do preset" volta ao accent do preset.
 
 ### 8.5 Contraste
 
@@ -229,9 +250,10 @@ Alvos (Apêndice C): `.node-close`, `.portal-button`, `.sidebar-panel`, `.layers
 - `Minimap.tsx`: `fill`/`stroke` passam a `currentColor`/classe CSS (`--minimap-bg`,
   `--minimap-viewport`), em vez de literais.
 - `Connections.tsx`: corda usa `stroke: var(--rope-stroke)` via classe.
-- `terminalTheme.ts`: xterm recebe tema derivado de `data-theme` (fundo, foreground, cursor,
-  seleção); o terminal continua escuro nos temas claros (decisão existente) e acompanha
-  `--terminal-bg`/`--terminal-fg`.
+- `terminalTheme.ts`: o terminal continua **sempre escuro** (decisão existente), inclusive em
+  Claro/Solarized; o cursor segue `--accent`. Contrato mantido: `terminalOptionsFor(preset)`
+  continua exportado com a mesma assinatura e `TERMINAL_THEME` continua existindo; a função
+  ganha parâmetro opcional `{ accent?: string }` só para o cursor. Nada muda para quem já chama.
 - `PRESETS` (cores dos agentes) permanece como dado de domínio, mas ganha contraste mínimo
   contra superfície; documentado como "cores de identidade, não de tema".
 
@@ -247,6 +269,22 @@ Alvos (Apêndice C): `.node-close`, `.portal-button`, `.sidebar-panel`, `.layers
 - Novo `tests/ui-sizing.test.ts`: nenhum `font-size` < 11px; alvos interativos ≥ 24px (lista
   explícita de seletores).
 - `tests/settings.test.ts` atualizado para os novos defaults.
+- Novo `tests/theme-parity.test.ts`: todos os blocos `[data-preset]` definem o mesmo conjunto
+  de tokens; nenhum preset tem chave faltando em relação a `:root`.
+- Novo `tests/theme-init.test.ts`: o script de boot aplica atributos válidos a partir do cache e
+  não lança quando o cache está ausente/corrompido.
+
+### 8.10 Boot sem flash (mecanismo)
+
+`applyTheme` espelha o estado resolvido em `localStorage` (`demaestro.theme` =
+`{ theme, preset, accent }`). Um script **síncrono e sem dependências**, `src/renderer/theme-init.js`,
+carregado no `index.html` antes do bundle (script clássico, não módulo), lê esse cache e escreve
+`data-theme`, `data-preset` e `--accent` no `document.documentElement` antes do primeiro paint.
+Se o cache faltar ou estiver corrompido, o script não faz nada e o app cai no default do CSS.
+
+Não se usa `ipcRenderer.sendSync` nem inline script (CSP): arquivo próprio + `<script src>`
+resolvem o flash sem tocar no preload nem no contrato de IPC. O `applyTheme` normal reconcilia
+o estado quando os settings chegam do main.
 
 ## 9. Critérios de aceite
 
@@ -275,8 +313,6 @@ Alvos (Apêndice C): `.node-close`, `.portal-button`, `.sidebar-panel`, `.layers
   contraste passe (usar o teste, não o olho).
 - Nome final dos tokens novos e se `--sidebar-mint-*` é renomeado para
   `--sidebar-gradient-*` (recomendado).
-- Estrutura do editor de tema personalizado (5 cores fixas vs. todos os semânticos) — começar
-  com 5 e expandir se o custo for baixo.
 - Ordem de execução: tokens/CSS → settings/migração → applyTheme/seletor → testes →
   passada de screenshots.
 
@@ -323,3 +359,21 @@ bloqueia `..`/absoluto/`\`/NUL/dotfiles; resta TOCTOU local); "contraste 3.2:1" 
 real ≈ 4.3–4.9).
 
 Segurança fica no patch 2; não bloqueia este trabalho.
+
+## Apêndice E — respostas ao builder check (decisões do autor)
+
+O check apontou 7 lacunas. Todas foram resolvidas aqui, sem depender do usuário:
+
+1. **Boot sem flash** → `theme-init.js` síncrono + cache em `localStorage` (não `sendSync`,
+   não inline script). §8.10.
+2. **Accent ao trocar preset** → o cartão aplica preset + accent padrão; edição posterior é
+   override salvo; "Restaurar" volta ao accent do preset. §8.4.
+3. **Base do tema personalizado** → seletor explícito Claro/Escuro (`custom.base`), não
+   inferência por luminância. §8.1 e §8.2.
+4. **Mapeamento dos 5 tokens custom** → `bgCanvas→--bg-canvas`, `surface→--surface`,
+   `text→--text`, `textSecondary→--text-secondary`, `border→--border`; o resto herda da base. §8.2.
+5. **Blocos de preset** → conjunto completo de tokens (não delta), com teste de paridade. §8.4.
+6. **API do terminal** → `terminalOptionsFor(preset)` preservada; parâmetro opcional
+   `{ accent }` só para o cursor; terminal sempre escuro; `TERMINAL_THEME` mantido. §8.8.
+7. **`followSystem` × preset** → exclusivos: ligar o toggle força `light` e desabilita os
+   presets de paleta fixa; escolher preset desliga o toggle. §8.2.
