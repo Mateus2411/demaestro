@@ -1,5 +1,6 @@
 appId: com.demaestro.app
 productName: Demaestro
+icon: build/icon.png
 compression: maximum
 electronLanguages:
   - en
