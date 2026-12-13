@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
 import { spawn } from 'node:child_process'
 import {
@@ -281,6 +281,10 @@ export class Updater {
     // `--updated` faz o NSIS encerrar o app antigo antes de substituir os arquivos;
     // `--force-run` relança o Demaestro ao final, mesmo em instalação silenciosa.
     const args = this.options.platform === 'win32' ? ['/S', '--updated', '--force-run'] : []
+    // No Linux/macOS o instalador (AppImage/deb) precisa ser executável.
+    if (this.options.platform !== 'win32') {
+      try { chmodSync(target, 0o755) } catch { /* best-effort */ }
+    }
     // O marcador só sai depois de o processo ser criado: se o spawn falhar, a
     // próxima abertura tenta de novo em vez de perder a atualização.
     const child = this.spawnFn(target, args)
