@@ -18,6 +18,7 @@ import { api } from '../api'
 import type { VaultStatus } from '../api'
 import { updateMessage } from '@shared/updates'
 import type { UpdateState } from '@shared/updates'
+import { Icon } from './Icons'
 
 interface SettingsDialogProps {
   open: boolean
@@ -281,8 +282,22 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   return (
     <div className="dialog-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialog() }}>
       <section className="settings-dialog dialog" role="dialog" aria-modal="true" aria-label="Configurações">
-        <h2 className="dialog-title">Configurações</h2>
+        <header className="settings-header">
+          <div className="settings-heading">
+            <p className="settings-eyebrow">Preferências</p>
+            <h2 className="dialog-title">Configurações</h2>
+          </div>
+          <button
+            type="button"
+            className="dialog-close"
+            onClick={closeDialog}
+            aria-label="Fechar configurações"
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </header>
 
+        <div className="settings-body">
         <div className="settings-section" id="settings-guide">
           <h3 className="settings-section-title">Ajuda</h3>
           <div className="settings-row">
@@ -848,7 +863,9 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
           </div>
         )}
 
-        <div className="dialog-actions">
+        </div>
+
+        <div className="dialog-actions settings-actions-bar">
           <button type="button" className="btn-primary" onClick={closeDialog}>Fechar</button>
         </div>
       </section>

@@ -25,14 +25,14 @@ describe('command palette', () => {
   it('renderiza campo, categorias, ícones e atalhos', () => {
     const html = renderToStaticMarkup(createElement(CommandPalette, { open: true, onClose: () => {} }))
     expect(html).toContain('id="command-palette-input"')
-    expect(html).toContain('Search commands, actions and settings...')
+    expect(html).toContain('Buscar comandos, ações e ajustes…')
     expect(html).toContain('aria-label="Paleta de comandos"')
     expect(html).toContain('Nota no vault')
     expect(html).toContain('Explorador da vault')
     expect(html).toContain('Ctrl+P')
-    expect(html).toContain('>General<')
+    expect(html).toContain('>Geral<')
     expect(html).toContain('>Workspace<')
-    expect(html).toContain('>Settings<')
+    expect(html).toContain('>Ajustes<')
     expect(html).toContain('palette-item-icon')
   })
 

@@ -49,12 +49,20 @@ export function Toolbar() {
       >
         <Icon name="cursor" />
       </button>
+      <span className="toolbar-divider" aria-hidden="true" />
       <button className="toolbar-icon" type="button" onClick={() => setDialogOpen(true)} title="Terminal (Ctrl+N)" data-tip="Terminal" aria-label="Criar terminal">
         <Icon name="terminal" />
+      </button>
+      <button className="toolbar-icon" type="button" onClick={() => setDialogOpen(true)} title="Novo terminal em diretório" data-tip="Diretório" aria-label="Criar terminal em diretório">
+        <Icon name="folder" />
       </button>
       <button className="toolbar-icon" type="button" onClick={() => createNode('note')} title="Nova nota" data-tip="Nota" aria-label="Criar nota">
         <Icon name="note" />
       </button>
+      <button className="toolbar-icon" type="button" onClick={() => createNode('portal')} title="Novo portal" data-tip="Portal" aria-label="Criar portal">
+        <Icon name="globe" />
+      </button>
+      <span className="toolbar-divider" aria-hidden="true" />
       <button
         className={`toolbar-icon${connectFrom ? ' active' : ''}`}
         type="button"
@@ -66,12 +74,7 @@ export function Toolbar() {
       >
         <Icon name="paperclip" />
       </button>
-      <button className="toolbar-icon" type="button" onClick={() => setDialogOpen(true)} title="Novo terminal em diretório" data-tip="Diretório" aria-label="Criar terminal em diretório">
-        <Icon name="folder" />
-      </button>
-      <button className="toolbar-icon" type="button" onClick={() => createNode('portal')} title="Novo portal" data-tip="Portal" aria-label="Criar portal">
-        <Icon name="globe" />
-      </button>
+      <span className="toolbar-divider" aria-hidden="true" />
       <button
         className="toolbar-icon"
         type="button"

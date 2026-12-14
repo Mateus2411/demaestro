@@ -18,10 +18,10 @@ describe('toolbar visual parity', () => {
     expect(labels).toEqual([
       'Selecionar',
       'Criar terminal',
-      'Criar nota',
-      'Conectar nós',
       'Criar terminal em diretório',
+      'Criar nota',
       'Criar portal',
+      'Conectar nós',
       'Renomear selecionado',
       'Editar selecionado'
     ])

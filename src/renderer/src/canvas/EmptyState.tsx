@@ -1,12 +1,13 @@
 import { useWorkspace } from '../store'
 import { Icon } from './Icons'
+import { BrandMark } from './BrandMark'
 import { createCanvasNode } from './createNode'
 import type { NodeType } from '@shared/types'
 
-const ACTIONS: Array<{ type: NodeType; name: string; icon: 'terminal' | 'note' | 'portal'; shortcut: string }> = [
-  { type: 'terminal', name: 'Terminal', icon: 'terminal', shortcut: '⌘/Ctrl + N' },
-  { type: 'note', name: 'Nota', icon: 'note', shortcut: 'Clique para criar' },
-  { type: 'portal', name: 'Portal', icon: 'portal', shortcut: 'Clique para criar' }
+const ACTIONS: Array<{ type: NodeType; name: string; icon: 'terminal' | 'note' | 'portal'; hint: string }> = [
+  { type: 'terminal', name: 'Terminal', icon: 'terminal', hint: 'Ctrl+N' },
+  { type: 'note', name: 'Nota', icon: 'note', hint: 'Markdown' },
+  { type: 'portal', name: 'Portal', icon: 'portal', hint: 'Web' }
 ]
 
 export function EmptyState() {
@@ -22,7 +23,7 @@ export function EmptyState() {
 
   return (
     <div className="empty-state">
-      <div className="empty-mark"><Icon name="portal" size={44} /></div>
+      <div className="empty-mark"><BrandMark size={44} /></div>
       <h1 className="empty-title">Demaestro</h1>
       <p className="empty-tagline">Seu canvas espacial para agentes de IA</p>
       <div className="empty-actions">
@@ -30,12 +31,12 @@ export function EmptyState() {
           <button
             key={action.type}
             type="button"
-            className="empty-card"
+            className={`empty-card${action.type === 'terminal' ? ' primary' : ''}`}
             onClick={() => create(action.type)}
           >
-            <span className="empty-card-icon"><Icon name={action.icon} size={18} /></span>
+            <span className="empty-card-icon"><Icon name={action.icon} size={16} /></span>
             <span className="empty-card-name">{action.name}</span>
-            <span className="empty-shortcut">{action.shortcut}</span>
+            <span className="empty-shortcut">{action.hint}</span>
           </button>
         ))}
       </div>

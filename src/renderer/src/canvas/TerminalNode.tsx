@@ -125,16 +125,25 @@ export function TerminalNode({ node }: { node: TNode | any }) {
   return (
     <NodeShell node={node}>
       <div id={'terminal-' + n.id} ref={containerRef} className="terminal-body" />
-      <div className="terminal-footer">
-        <Icon name="folder" size={11} />
-        <span>{PRESETS[n.preset]?.label ?? n.preset} · {n.cwd ?? '~'}</span>
-        {!shouldStart && (
+      {!shouldStart && (
+        <div className="terminal-idle">
+          <span className="terminal-idle-mark" aria-hidden="true">
+            <Icon name="terminal" size={18} />
+          </span>
+          <p className="terminal-idle-title">Terminal pausado</p>
+          <p className="terminal-idle-hint">
+            {PRESETS[n.preset]?.label ?? n.preset} pronto para iniciar
+          </p>
           <button
             type="button"
             className="terminal-start"
             onClick={() => window.dispatchEvent(new CustomEvent('demaestro:start-terminal', { detail: { id: n.id } }))}
           >Iniciar terminal</button>
-        )}
+        </div>
+      )}
+      <div className="terminal-footer">
+        <Icon name="folder" size={11} />
+        <span>{PRESETS[n.preset]?.label ?? n.preset} · {n.cwd ?? '~'}</span>
       </div>
     </NodeShell>
   )

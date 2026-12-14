@@ -22,7 +22,7 @@ export function ZoomControls({ minimapOpen, onToggleMinimap, layersOpen, onToggl
   }
 
   return (
-    <>
+    <div className="zoom-dock">
       <button
         type="button"
         className={`dock-icon${layersOpen ? ' active' : ''}`}
@@ -53,7 +53,7 @@ export function ZoomControls({ minimapOpen, onToggleMinimap, layersOpen, onToggl
           <Icon name="plus" size={13} />
         </button>
       </div>
-    </>
+    </div>
   )
 }
 

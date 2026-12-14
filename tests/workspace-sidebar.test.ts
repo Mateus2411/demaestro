@@ -10,12 +10,13 @@ import { PRESETS, PRESET_IDS } from '../src/shared/types'
 const source = readFileSync(resolve(__dirname, '../src/renderer/src/canvas/WorkspaceSidebar.tsx'), 'utf8')
 
 describe('workspace sidebar', () => {
-  it('renders the window dots, search field and workspace card', () => {
+  it('renders the brand mark and workspace card', () => {
     const html = renderToStaticMarkup(createElement(WorkspaceSidebar))
-    expect(html).toContain('sidebar-traffic-lights')
-    expect(html).toContain('placeholder="Search Workspaces"')
+    expect(html).toContain('sidebar-brand')
+    expect(html).toContain('sidebar-brand-name')
     expect(html).toContain('My Workspace')
-    expect(html).toContain('~/')
+    expect(html).toContain('Canvas local')
+    expect(html).toContain('workspace-badge')
   })
 
   it('exposes a labelled create-terminal button and a real dropdown trigger', () => {

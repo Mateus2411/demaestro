@@ -19,6 +19,18 @@ interface CommandPaletteProps {
 
 const CATEGORY_TABS: Array<'All' | 'Recent' | CommandCategory> = ['All', 'Recent', ...COMMAND_CATEGORIES]
 
+const CATEGORY_LABEL: Record<'All' | 'Recent' | CommandCategory, string> = {
+  All: 'Todos',
+  Recent: 'Recentes',
+  General: 'Geral',
+  Workspace: 'Workspace',
+  Terminals: 'Terminais',
+  Notes: 'Notas',
+  Portals: 'Portais',
+  Agents: 'Agentes',
+  Settings: 'Ajustes'
+}
+
 function groupByCategory(commands: Command[]): Array<{ category: CommandCategory; items: Command[] }> {
   const groups = new Map<CommandCategory, Command[]>()
   for (const command of commands) {
@@ -162,7 +174,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             ref={inputRef}
             type="text"
             value={query}
-            placeholder="Search commands, actions and settings..."
+            placeholder="Buscar comandos, ações e ajustes…"
             aria-label="Buscar comando"
             spellCheck={false}
             autoComplete="off"
@@ -185,7 +197,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
               className={`palette-tab${tab === name ? ' active' : ''}`}
               onClick={() => { setTab(name); setActive(0); inputRef.current?.focus() }}
             >
-              {name}
+              {CATEGORY_LABEL[name]}
             </button>
           ))}
         </div>
@@ -193,12 +205,12 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         <div className="palette-list" role="listbox" aria-label="Comandos">
           {flat.length === 0 ? (
             <div className="palette-empty">
-              <p className="palette-empty-title">No results</p>
-              <p className="palette-empty-hint">Try searching for a command, action or setting.</p>
+              <p className="palette-empty-title">Nenhum resultado</p>
+              <p className="palette-empty-hint">Tente buscar por um comando, ação ou ajuste.</p>
             </div>
           ) : sections.map((section) => (
             <div key={section.category} className="palette-group">
-              <p className="palette-group-title">{section.category}</p>
+              <p className="palette-group-title">{CATEGORY_LABEL[section.category]}</p>
               {section.items.map((command) => {
                 cursor += 1
                 const index = cursor
@@ -228,10 +240,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         </div>
 
         <footer className="palette-footer">
-          <span><kbd>↑↓</kbd> navigate</span>
-          <span><kbd>Tab</kbd> category</span>
-          <span><kbd>↵</kbd> run</span>
-          <span><kbd>Esc</kbd> close</span>
+          <span><kbd>↑↓</kbd> navegar</span>
+          <span><kbd>Tab</kbd> categoria</span>
+          <span><kbd>↵</kbd> executar</span>
+          <span><kbd>Esc</kbd> fechar</span>
         </footer>
       </section>
     </div>

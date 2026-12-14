@@ -204,6 +204,7 @@ function createWindow(): BrowserWindow {
     minHeight: 480,
     backgroundColor: '#0b0e13',
     title: 'Demaestro',
+    autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -264,13 +265,15 @@ app.whenReady().then(async () => {
   // Remove o menu padrão do Electron: ele traz o acelerador Ctrl/Cmd+P para
   // "Imprimir", que interceptava o atalho antes do renderer abrir a paleta.
   const menu = Menu.buildFromTemplate([
-    { label: 'Arquivo', submenu: [{ role: 'quit' }] },
-    { role: 'editMenu' },
-    { role: 'viewMenu' },
-    { role: 'windowMenu' },
-    { role: 'help' }
+    { label: 'Arquivo', submenu: [{ role: 'quit', label: 'Sair' }] },
+    { label: 'Editar', role: 'editMenu' },
+    { label: 'Visualizar', role: 'viewMenu' },
+    { label: 'Janela', role: 'windowMenu' },
+    { label: 'Ajuda', role: 'help' }
   ])
   Menu.setApplicationMenu(menu)
+  // A barra nativa aparece só com Alt; a UI desenha o próprio chrome.
+  mainWindow?.setMenuBarVisibility(false)
   createWindow()
   // Ctrl/Cmd+P não pode ser interceptado pelo Chromium (impressão) nem pelo
   // menu padrão: capturamos no processo principal e avisamos o renderer.

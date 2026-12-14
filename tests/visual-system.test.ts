@@ -7,13 +7,13 @@ const css = readFileSync(resolve(__dirname, '../src/renderer/src/styles.css'), '
 describe('visual system', () => {
   it('defines the Maestri light canvas tokens', () => {
     for (const token of [
-      '--bg-canvas: #fff',
-      '--grid: #f1f1f1',
-      '--sidebar-bg: #eaf4fb',
-      '--surface: rgba(255, 255, 255, .78)',
+      '--bg-canvas: #f8f9fb',
+      '--grid: #e6e9ef',
+      '--sidebar-bg: #eef1f6',
+      '--surface: rgba(255, 255, 255, .86)',
       '--text: #1d1d1f',
       '--accent: #0a84ff',
-      '--shadow-node: 0 3px 10px rgba(0, 0, 0, .15)',
+      '--shadow-node: 0 1px 2px rgba(15, 23, 42, .05), 0 10px 26px rgba(15, 23, 42, .10)',
       '--font:'
     ]) {
       expect(css, `missing ${token}`).toContain(token)
@@ -44,10 +44,11 @@ describe('visual system', () => {
 
   it('styles the workspace sidebar and the inline controls dock', () => {
     expect(css).toContain('.workspace-sidebar {')
-    expect(css).toContain('.sidebar-traffic-lights')
-    expect(css).toContain('.sidebar-search')
+    expect(css).toContain('.sidebar-brand')
+    expect(css).toContain('.workspace-card {')
     expect(css).toContain('.workspace-badge')
     expect(css).toContain('.dock-icon')
+    expect(css).toContain('.zoom-dock')
     expect(css).toContain('flex-direction: row')
   })
 
@@ -59,10 +60,12 @@ describe('visual system', () => {
     expect(css).toContain(':root[data-theme="dark"] {\n  color-scheme: dark;')
   })
 
-  it('uses a fine 16px grid and dashed blue selection', () => {
+  it('uses a fine 16px grid and an accent selection ring', () => {
     expect(css).toContain('background-size: 16px 16px')
-    expect(css).toContain('outline: 2px dashed var(--accent)')
-    expect(css).toContain('outline-offset: 3px')
+    const selected = css.match(/\.node\.selected \{[\s\S]*?\}/)?.[0] ?? ''
+    expect(selected).toContain('box-shadow: 0 0 0 3px var(--accent-soft)')
+    expect(selected).toContain('color-mix(in srgb, var(--accent) 55%, var(--border))')
+    expect(css).not.toContain('outline: 2px dashed var(--accent)')
   })
 
   it('provides labelled icons for every toolbar action', async () => {

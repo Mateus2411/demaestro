@@ -1,6 +1,10 @@
 import { Icon } from './Icons'
+import { useWorkspace } from '../store'
 
 export function QuickActions() {
+  const hasNodes = useWorkspace((s) => s.workspace.nodes.length > 0)
+  if (!hasNodes) return null
+
   return (
     <div className="quick-dock" role="group" aria-label="Ações rápidas do Obsidian">
       <button

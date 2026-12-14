@@ -3,6 +3,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useWorkspace } from '../store'
 import { useSettings } from '../settings'
 import { Icon } from './Icons'
+import { BrandMark } from './BrandMark'
 import { createCanvasNode } from './createNode'
 import NewTerminalDialog from './NewTerminalDialog'
 import SidebarCreateMenu from './SidebarCreateMenu'
@@ -100,86 +101,95 @@ export function WorkspaceSidebar({ open = true, onToggle = () => {} }: Workspace
   return (
     <aside className="workspace-sidebar" aria-label="Workspaces">
       <div className="sidebar-header">
-        <div className="sidebar-traffic-lights" aria-hidden="true">
-          <i className="traffic red" />
-          <i className="traffic yellow" />
-          <i className="traffic green" />
+        <div className="sidebar-brand">
+          <BrandMark size={22} className="sidebar-brand-mark" />
+          <span className="sidebar-brand-name">Demaestro</span>
         </div>
-        <div className="sidebar-header-actions">
-          <div className="sidebar-plus-group" ref={groupRef}>
-            <button
-              type="button"
-              className="sidebar-plus"
-              onClick={() => addTerminal()}
-              title={`Novo terminal (${PRESETS[defaultPreset].label})`}
-              aria-label="Criar terminal"
-            >
-              <Icon name="plus" size={14} />
-            </button>
-            <button
-              type="button"
-              className={`sidebar-plus-toggle${menuOpen ? ' open' : ''}`}
-              ref={toggleRef}
-              onClick={() => setMenuOpen((value) => !value)}
-              title="Novo terminal com agente"
-              aria-label="Novo terminal com agente"
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-            >
-              <Icon name="chevron-down" size={11} />
-            </button>
-            {menuOpen && (
-              <SidebarCreateMenu
-                defaultPreset={defaultPreset}
-                itemRefs={itemRefs}
-                onKeyDown={onMenuKeyDown}
-                onSelect={(preset) => addTerminal(preset)}
-                onCustomize={() => { setMenuOpen(false); setDialogOpen(true) }}
-              />
-            )}
-          </div>
+        <div className="sidebar-plus-group" ref={groupRef}>
           <button
             type="button"
-            className="sidebar-settings"
-            onClick={() => window.dispatchEvent(new Event('demaestro:open-guide'))}
-            title="Guia de primeiros passos"
-            aria-label="Guia de primeiros passos"
+            className="sidebar-plus"
+            onClick={() => addTerminal()}
+            title={`Novo terminal (${PRESETS[defaultPreset].label})`}
+            aria-label="Criar terminal"
           >
-            <Icon name="help" size={15} />
+            <Icon name="plus" size={14} />
           </button>
           <button
             type="button"
-            className="sidebar-settings"
-            onClick={() => window.dispatchEvent(new Event('demaestro:open-settings'))}
-            title="Configurações"
-            aria-label="Configurações"
+            className={`sidebar-plus-toggle${menuOpen ? ' open' : ''}`}
+            ref={toggleRef}
+            onClick={() => setMenuOpen((value) => !value)}
+            title="Novo terminal com agente"
+            aria-label="Novo terminal com agente"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
           >
-            <Icon name="settings" size={15} />
+            <Icon name="chevron-down" size={11} />
           </button>
-          <button
-            type="button"
-            className="sidebar-panel"
-            onClick={onToggle}
-            title="Ocultar sidebar"
-            aria-label="Ocultar sidebar"
-          >
-            <Icon name="panel" size={15} />
-          </button>
+          {menuOpen && (
+            <SidebarCreateMenu
+              defaultPreset={defaultPreset}
+              itemRefs={itemRefs}
+              onKeyDown={onMenuKeyDown}
+              onSelect={(preset) => addTerminal(preset)}
+              onCustomize={() => { setMenuOpen(false); setDialogOpen(true) }}
+            />
+          )}
         </div>
       </div>
 
-      <label className="sidebar-search">
-        <Icon name="search" size={14} />
-        <input type="search" placeholder="Search Workspaces" aria-label="Buscar workspaces" readOnly />
-      </label>
+      <div className="sidebar-section">
+        <p className="sidebar-section-title">Workspace</p>
+        <div className="workspace-card">
+          <span className="workspace-card-icon"><Icon name="folder" size={18} /></span>
+          <span className="workspace-card-info">
+            <span className="workspace-name">{name}</span>
+            <span className="workspace-path">Canvas local</span>
+          </span>
+          <span className="workspace-badge" aria-label={`${count} nós`}>{sidebarBadge(count)}</span>
+        </div>
+      </div>
 
-      <div className="workspace-card">
-        <span className="workspace-card-icon"><Icon name="folder" size={18} /></span>
-        <span className="workspace-card-info">
-          <span className="workspace-name">{name}</span>
-          <span className="workspace-path">~/</span>
-        </span>
-        <span className="workspace-badge" aria-label={`${count} nós`}>{sidebarBadge(count)}</span>
+      <div className="sidebar-spacer" />
+
+      <div className="sidebar-shortcuts" aria-label="Atalhos de teclado">
+        <p className="sidebar-section-title">Atalhos</p>
+        <div className="sidebar-shortcut"><span>Novo terminal</span><kbd>Ctrl N</kbd></div>
+        <div className="sidebar-shortcut"><span>Comandos</span><kbd>Ctrl P</kbd></div>
+        <div className="sidebar-shortcut"><span>Ajustes</span><kbd>Ctrl ,</kbd></div>
+      </div>
+
+      <div className="sidebar-footer">
+        <button
+          type="button"
+          className="sidebar-settings"
+          onClick={() => window.dispatchEvent(new Event('demaestro:open-guide'))}
+          title="Guia de primeiros passos"
+          aria-label="Guia de primeiros passos"
+        >
+          <Icon name="help" size={15} />
+          <span>Guia</span>
+        </button>
+        <button
+          type="button"
+          className="sidebar-settings"
+          onClick={() => window.dispatchEvent(new Event('demaestro:open-settings'))}
+          title="Configurações"
+          aria-label="Configurações"
+        >
+          <Icon name="settings" size={15} />
+          <span>Ajustes</span>
+        </button>
+        <button
+          type="button"
+          className="sidebar-panel"
+          onClick={onToggle}
+          title="Ocultar sidebar"
+          aria-label="Ocultar sidebar"
+        >
+          <Icon name="panel" size={15} />
+        </button>
       </div>
 
       {dialogOpen && (
